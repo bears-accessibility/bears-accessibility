@@ -1,13 +1,13 @@
 <?php
 /*
-Plugin Name:       BEARS Accessibility
+Plugin Name:       BEARS – Block Editor Accessibility Repair System
 Description:       A semi-automated, user-approved accessibility repair system for the Gutenberg block editor.
 Author:            Kristóf Varga, Balázs Csontos
 Author URI:        https://dcs.uni-pannon.hu/
-Tags:              gutenberg, accessibility, repair, tool, a11y, wcag
-Requires at least: 6.6.2
+Tags:              gutenberg, accessibility, repair, tool, a11y
+Requires at least: 6.6
 Tested up to:      7.0
-Version:           1.0.0
+Version:           1.0.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:       bears-accessibility
@@ -22,7 +22,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Bears_Accessibility_Repair_System {
     public function __construct() {
         add_action( 'enqueue_block_editor_assets', [$this, 'enqueue_assets'] );
-        add_action( 'init', [$this, 'set_script_translations'] );
+        add_action( 'init', [$this, 'load_textdomain'] );
+    }
+
+    function load_textdomain() {
+        load_plugin_textdomain( 'bears-accessibility' );
     }
 
     function enqueue_assets() {
@@ -44,15 +48,13 @@ class Bears_Accessibility_Repair_System {
             true
         );
 
+        wp_set_script_translations( 'bears-accessibility-script', 'bears-accessibility' );
+
         wp_enqueue_style(
             'bears-accessibility-style',
             plugins_url( 'build/index.css', __FILE__ ),
             [],
             $version );
-    }
-
-    function set_script_translations() {
-        wp_set_script_translations( 'bears-accessibility-script', 'bears-accessibility' );
     }
 }
 

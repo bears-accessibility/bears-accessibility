@@ -80,7 +80,7 @@ const SideBar = ({ iframeBody }) => {
       {(problems.length > 0 && currentIndex < problems.length && (
         <>
           <h2>
-            Issue {currentIndex + 1}/{problems.length}
+            {__("Issue", "bears-accessibility")} {currentIndex + 1}/{problems.length}
           </h2>
           <h2>{__("What", "bears-accessibility")}</h2>
           <p>{problems[currentIndex].what}</p>

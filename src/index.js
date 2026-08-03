@@ -15,7 +15,7 @@ const BearsAccessibilityRepairSystem = () => {
   return (
     <PluginSidebar
       name="bears-accessibility"
-      title={__("Block Editor Accessibility Repair System (BEARS)", "bears-accessibility")}
+      title={__("BEARS – Block Editor Accessibility Repair System", "bears-accessibility")}
       icon={"universal-access-alt"}
     >
       {(isOpen && iframeBody && <SideBar iframeBody={iframeBody} />) ||
