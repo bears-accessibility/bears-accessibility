@@ -5,7 +5,7 @@ import { check } from "@wordpress/icons";
 const ApplyButton = ({ onClick, disabled }) => {
   return (
     <Button
-      variant="secondary"
+      variant="primary"
       onClick={onClick}
       disabled={disabled}
       className="btn-apply"
