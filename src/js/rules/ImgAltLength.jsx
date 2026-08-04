@@ -1,8 +1,9 @@
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { TextareaControl, Button } from "@wordpress/components";
+import { TextareaControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
+import ApplyButton from "../ApplyButton";
 
 const FixComponent = ({ block, iframeBody }) => {
   const [alt, setAlt] = useState(block.attributes.alt);
@@ -11,23 +12,25 @@ const FixComponent = ({ block, iframeBody }) => {
   return (
     <div>
       <TextareaControl
-        label={__("Change the length of the alternative text of the image.", "bears-accessibility")}
+        label={__(
+          "Change the length of the alternative text of the image.",
+          "bears-accessibility",
+        )}
         placeholder={__("Enter alt text", "bears-accessibility")}
         value={alt}
         onChange={(value) => setAlt(value)}
       />
       <p>{alt.length}/120</p>
-      {alt.length === 0 && <p>{__("It cannot be 0 either!", "bears-accessibility")}</p>}
-      <Button
-        disabled={alt.length > 120 || alt.length === 0}
-        variant="secondary"
+      {alt.length === 0 && (
+        <p>{__("It cannot be 0 either!", "bears-accessibility")}</p>
+      )}
+      <ApplyButton
         onClick={() => {
           updateBlockAttributes(block.clientId, { alt });
           HighlightBlock(block, iframeBody, false);
         }}
-      >
-        {__("Apply", "bears-accessibility")}
-      </Button>
+        disabled={alt.length > 120 || alt.length === 0}
+      />
     </div>
   );
 };
@@ -40,10 +43,14 @@ const ImgAltLength = (block, iframeBody) => {
     return null;
   }
 
-  const what =
-    __("Alt attribute text should not contain more than 120 characters.", "bears-accessibility");
-  const why =
-    __("Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image. Alternative text should be simple and concise.", "bears-accessibility");
+  const what = __(
+    "Alt attribute text should not contain more than 120 characters.",
+    "bears-accessibility",
+  );
+  const why = __(
+    "Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image. Alternative text should be simple and concise.",
+    "bears-accessibility",
+  );
 
   return {
     what,

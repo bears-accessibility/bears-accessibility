@@ -12,5 +12,8 @@
   "description": "A semi-automated, user-approved accessibility repair system for the Gutenberg block editor.",
   "devDependencies": {
     "@wordpress/scripts": "^32.4.1"
+  },
+  "dependencies": {
+    "@wordpress/icons": "^15.3.0"
   }
 }

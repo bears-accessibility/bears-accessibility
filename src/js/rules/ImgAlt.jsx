@@ -1,8 +1,9 @@
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { TextControl, Button, CheckboxControl } from "@wordpress/components";
+import { TextControl, CheckboxControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
+import ApplyButton from "../ApplyButton";
 
 const FixComponent = ({ block, iframeBody }) => {
   const [alt, setAlt] = useState("");
@@ -12,7 +13,10 @@ const FixComponent = ({ block, iframeBody }) => {
   return (
     <div>
       <TextControl
-        label={__("Enter alternative text for the image.", "bears-accessibility")}
+        label={__(
+          "Enter alternative text for the image.",
+          "bears-accessibility",
+        )}
         placeholder={__("Enter alternative text", "bears-accessibility")}
         value={alt}
         onChange={(value) => setAlt(value)}
@@ -23,9 +27,7 @@ const FixComponent = ({ block, iframeBody }) => {
         checked={isDecor}
         onChange={(val) => setIsDecor(val)}
       />
-      <Button
-        disabled={!alt && !isDecor}
-        variant="secondary"
+      <ApplyButton
         onClick={() => {
           if (!isDecor) updateBlockAttributes(block.clientId, { alt });
           else
@@ -34,9 +36,8 @@ const FixComponent = ({ block, iframeBody }) => {
             });
           HighlightBlock(block, iframeBody, false);
         }}
-      >
-        {__("Apply", "bears-accessibility")}
-      </Button>
+        disabled={!alt && !isDecor}
+      />
     </div>
   );
 };
@@ -51,10 +52,14 @@ const ImgAlt = (block, iframeBody) => {
     return null;
   }
 
-  const what =
-    __("Images should include an alt attribute describing the image content.", "bears-accessibility");
-  const why =
-    __("Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image.", "bears-accessibility");
+  const what = __(
+    "Images should include an alt attribute describing the image content.",
+    "bears-accessibility",
+  );
+  const why = __(
+    "Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image.",
+    "bears-accessibility",
+  );
 
   return {
     what,

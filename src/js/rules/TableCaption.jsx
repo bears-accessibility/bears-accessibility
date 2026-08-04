@@ -1,8 +1,9 @@
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { TextControl, Button } from "@wordpress/components";
+import { TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
+import ApplyButton from "../ApplyButton";
 
 const FixComponent = ({ block, iframeBody }) => {
   const [caption, setCaption] = useState("");
@@ -15,19 +16,17 @@ const FixComponent = ({ block, iframeBody }) => {
         placeholder={__("Enter caption text", "bears-accessibility")}
         value={caption}
         onChange={(value) => setCaption(value)}
+        
       />
-      <Button
-        disabled={!caption}
-        variant="secondary"
+      <ApplyButton
         onClick={() => {
           updateBlockAttributes(block.clientId, {
             caption,
           });
           HighlightBlock(block, iframeBody, false);
         }}
-      >
-        {__("Apply", "bears-accessibility")}
-      </Button>
+        disabled={!caption}
+      />
     </div>
   );
 };
@@ -40,10 +39,14 @@ const TableCaption = (block, iframeBody) => {
     return null;
   }
 
-  const what =
-    __("Tables should include a caption describing the contents of the table.", "bears-accessibility");
-  const why =
-    __("Screen readers cannot interpret tables without the proper structure. Table captions describe the context and general understanding of the table.", "bears-accessibility");
+  const what = __(
+    "Tables should include a caption describing the contents of the table.",
+    "bears-accessibility",
+  );
+  const why = __(
+    "Screen readers cannot interpret tables without the proper structure. Table captions describe the context and general understanding of the table.",
+    "bears-accessibility",
+  );
 
   return {
     what,

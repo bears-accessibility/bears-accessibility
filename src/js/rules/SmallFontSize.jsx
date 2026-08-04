@@ -1,19 +1,20 @@
 import { useEffect, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { Button, FontSizePicker, Notice } from "@wordpress/components";
+import { FontSizePicker, Notice } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
+import ApplyButton from "../ApplyButton";
 
 const convertFontSizeToPx = (fontSize, element) => {
   if (typeof fontSize === "number") return fontSize;
   const value = parseFloat(fontSize);
 
   const rootFontSize = parseFloat(
-    window.getComputedStyle(document.documentElement).fontSize
+    window.getComputedStyle(document.documentElement).fontSize,
   );
 
   const parentFontSize = parseFloat(
-    window.getComputedStyle(element.parentElement).fontSize
+    window.getComputedStyle(element.parentElement).fontSize,
   );
 
   if (fontSize.endsWith("px")) return value;
@@ -64,9 +65,8 @@ const FixComponent = ({
         </Notice>
       </div>
 
-      <Button
+      <ApplyButton
         disabled={smallFontSize}
-        variant="secondary"
         onClick={() => {
           updateBlockAttributes(block.clientId, {
             ...block.attributes,
@@ -81,9 +81,7 @@ const FixComponent = ({
 
           HighlightBlock(block, iframeBody, false);
         }}
-      >
-        {__("Apply", "bears-accessibility")}
-      </Button>
+      />
     </div>
   );
 };
@@ -100,7 +98,7 @@ const SmallFontSize = (block, iframeBody, editorSettings) => {
   const isValid = () => {
     if (block.attributes?.fontSize) {
       fontSize = presetFontSizes.find(
-        (f) => f.slug == block.attributes.fontSize
+        (f) => f.slug == block.attributes.fontSize,
       ).size;
     } else if (block.attributes?.style?.typography?.fontSize) {
       fontSize = block.attributes.style.typography.fontSize;

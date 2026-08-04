@@ -5,6 +5,7 @@ import SearchForProblems from "./SearchForProblems";
 import { useSelect, useDispatch } from "@wordpress/data";
 import HighlightBlock from "./HighlightBlock";
 import "../index.scss";
+import { arrowLeft, arrowRight } from "@wordpress/icons";
 
 const SideBar = ({ iframeBody }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -30,7 +31,7 @@ const SideBar = ({ iframeBody }) => {
 
   const problems = useMemo(
     () => SearchForProblems(allBlocks, iframeBody, editorSettings),
-    [allBlocks]
+    [allBlocks],
   );
 
   const showNextButton = currentIndex < problems?.length - 1;
@@ -69,7 +70,7 @@ const SideBar = ({ iframeBody }) => {
   useEffect(() => {
     if (problems.length === 0 || currentIndex > problems.length - 1) return;
     problems.forEach((problem) =>
-      HighlightBlock(problem.block, iframeBody, false)
+      HighlightBlock(problem.block, iframeBody, false),
     );
 
     HighlightBlock(problems[currentIndex].block, iframeBody, true);
@@ -80,7 +81,8 @@ const SideBar = ({ iframeBody }) => {
       {(problems.length > 0 && currentIndex < problems.length && (
         <>
           <h2>
-            {__("Issue", "bears-accessibility")} {currentIndex + 1}/{problems.length}
+            {__("Issue", "bears-accessibility")} {currentIndex + 1}/
+            {problems.length}
           </h2>
           <h2>{__("What", "bears-accessibility")}</h2>
           <p>{problems[currentIndex].what}</p>
@@ -93,27 +95,24 @@ const SideBar = ({ iframeBody }) => {
               disabled={!showPrevButton}
               variant="secondary"
               onClick={() => setCurrentIndex(currentIndex - 1)}
+              icon={arrowLeft}
             >
               {__("Previous", "bears-accessibility")}
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() =>
-                HighlightBlock(problems[currentIndex].block, iframeBody, true)
-              }
-            >
-              {__("Show block", "bears-accessibility")}
             </Button>
             <Button
               disabled={!showNextButton}
               variant="secondary"
               onClick={() => setCurrentIndex(currentIndex + 1)}
+              icon={arrowRight}
+              iconPosition="right"
             >
               {__("Next", "bears-accessibility")}
             </Button>
           </section>
         </>
-      )) || <h2>{__("No accessibility issues found.", "bears-accessibility")}</h2>}
+      )) || (
+        <h2>{__("No accessibility issues found.", "bears-accessibility")}</h2>
+      )}
     </PanelBody>
   );
 };

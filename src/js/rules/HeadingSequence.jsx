@@ -1,15 +1,19 @@
 import { __ } from "@wordpress/i18n";
 import { useDispatch } from "@wordpress/data";
-import { Button } from "@wordpress/components";
 import HighlightBlock from "../HighlightBlock";
+import ApplyButton from "../ApplyButton";
 
 const FixComponent = ({ block, iframeBody, correctHeading }) => {
   const { updateBlockAttributes } = useDispatch("core/block-editor");
   return (
     <div>
-      <p>{__(`Transform this into a level ${correctHeading} header.`, "bears-accessibility")}</p>
-      <Button
-        variant="secondary"
+      <p>
+        {__(
+          `Transform this into a level ${correctHeading} header.`,
+          "bears-accessibility",
+        )}
+      </p>
+      <ApplyButton
         onClick={() => {
           updateBlockAttributes(block.clientId, {
             ...block.attributes,
@@ -17,9 +21,7 @@ const FixComponent = ({ block, iframeBody, correctHeading }) => {
           });
           HighlightBlock(block, iframeBody, false);
         }}
-      >
-        {__("Apply", "bears-accessibility")}
-      </Button>
+      />
     </div>
   );
 };
@@ -31,7 +33,7 @@ const HeadingSequence = (block, iframeBody, context) => {
 
     const currentHeading = block.attributes.level;
     if (currentHeading == 1) return false;
-    
+
     const lastHeading = context.lastHeading;
     let isInvalid = false;
 
@@ -55,9 +57,14 @@ const HeadingSequence = (block, iframeBody, context) => {
     return null;
   }
 
-  const what = __("Heading levels should not be skipped.", "bears-accessibility");
-  const why =
-    __("Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should use the proper structure, skipping levels can cause confusion.", "bears-accessibility");
+  const what = __(
+    "Heading levels should not be skipped.",
+    "bears-accessibility",
+  );
+  const why = __(
+    "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should use the proper structure, skipping levels can cause confusion.",
+    "bears-accessibility",
+  );
 
   return {
     what,
