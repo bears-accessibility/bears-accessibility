@@ -1,18 +1,50 @@
+/**
+ * Primary action of every fix form.
+ *
+ * Never rendered disabled: a disabled button does not say what is missing
+ * (and is skipped by keyboard users). Instead, when the form is not ready,
+ * clicking it shows `hint`. After a successful fix a short snackbar confirms it.
+ */
+import { useState } from "@wordpress/element";
 import { Button } from "@wordpress/components";
+import { useDispatch } from "@wordpress/data";
 import { __ } from "@wordpress/i18n";
 import { check } from "@wordpress/icons";
 
-const ApplyButton = ({ onClick, disabled }) => {
+const ApplyButton = ({ onClick, disabled = false, hint, label }) => {
+  const [showHint, setShowHint] = useState(false);
+  const { createSuccessNotice } = useDispatch("core/notices");
+
   return (
-    <Button
-      variant="primary"
-      onClick={onClick}
-      disabled={disabled}
-      className="btn-apply"
-      icon={check}
-    >
-      {__("Apply", "bears-accessibility")}
-    </Button>
+    <>
+      {showHint && disabled && (
+        <p className="bears-apply-hint" role="alert">
+          {hint || __("Complete the fix above first.", "bears-accessibility")}
+        </p>
+      )}
+      <Button
+        variant="primary"
+        className="btn-apply"
+        icon={check}
+        __next40pxDefaultSize
+        onClick={() => {
+          if (disabled) {
+            setShowHint(true);
+            return;
+          }
+          setShowHint(false);
+          const result = onClick?.();
+          if (result !== false) {
+            createSuccessNotice(__("Fixed.", "bears-accessibility"), {
+              type: "snackbar",
+              id: "bears-fixed",
+            });
+          }
+        }}
+      >
+        {label || __("Apply", "bears-accessibility")}
+      </Button>
+    </>
   );
 };
 

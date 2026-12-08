@@ -1,0 +1,904 @@
+msgid ""
+msgstr ""
+"Language: hu_HU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: bears-accessibility\n"
+
+msgid "AI features need WordPress 7.0+ with a configured AI connector."
+msgstr "Az AI-funkciókhoz WordPress 7.0 vagy újabb és beállított AI-csatlakozó kell."
+
+msgid "The AI response could not be processed."
+msgstr "Az AI válaszát nem sikerült feldolgozni."
+
+msgid "No connected AI model supports this request. Check Settings → Connectors."
+msgstr "Egyik bekötött AI-modell sem támogatja ezt a kérést. Ellenőrizd: Beállítások → Csatlakozók."
+
+msgid "AI request failed."
+msgstr "Az AI-kérés nem sikerült."
+
+msgid "The image could not be read (unsupported type, e.g. SVG, or not reachable)."
+msgstr "A kép nem olvasható (nem támogatott típus, pl. SVG, vagy nem elérhető)."
+
+msgid "Settings"
+msgstr "Beállítások"
+
+msgid "Custom mode needs at least one model. Automatic selection will be used until you choose one."
+msgstr "Az egyéni módhoz legalább egy modell kell. Amíg nem választasz, az automatikus kiválasztás működik."
+
+msgid "The WordPress AI Client is not available (WordPress 7.0+ required)."
+msgstr "A WordPress AI-kliens nem érhető el (WordPress 7.0 vagy újabb szükséges)."
+
+msgid "WordPress default selection"
+msgstr "A WordPress alapértelmezett választása"
+
+msgid "used first"
+msgstr "ezt használja először"
+
+msgid "AI features need WordPress 7.0 or newer. The rule-based checks work without them."
+msgstr "Az AI-funkciókhoz WordPress 7.0 vagy újabb kell. A szabályalapú ellenőrzések nélküle is működnek."
+
+msgid "Model list refreshed."
+msgstr "A modellista frissítve."
+
+msgid "Connected AI providers"
+msgstr "Bekötött AI-szolgáltatók"
+
+msgid "No configured AI provider was found. Add an API key under Settings → Connectors, then refresh the model list."
+msgstr "Nincs beállított AI-szolgáltató. Adj meg API-kulcsot a Beállítások → Csatlakozók menüben, majd frissítsd a modellistát."
+
+msgid "%1$d text models, %2$d of them accept images"
+msgstr "%1$d szöveges modell, ebből %2$d képet is fogad"
+
+msgid "Refresh model list"
+msgstr "Modellista frissítése"
+
+msgid "Last fetched: %s"
+msgstr "Utoljára lekérve: %s"
+
+msgid "AI assistance"
+msgstr "AI-segítség"
+
+msgid "Use AI suggestions in the editor"
+msgstr "AI-javaslatok használata a szerkesztőben"
+
+msgid "When off, BEARS uses only its rule-based checks and sends no content to any AI service."
+msgstr "Kikapcsolva a BEARS csak szabályalapú ellenőrzéseket végez, és semmilyen tartalmat nem küld AI-szolgáltatásnak."
+
+msgid "Check the meaning automatically when a post is saved"
+msgstr "Tartalmi ellenőrzés automatikusan, a bejegyzés mentésekor"
+
+msgid "Otherwise editors start the meaning check with a button. Only changed content is sent again."
+msgstr "Egyébként a szerkesztők gombbal indítják a tartalmi ellenőrzést. Csak a megváltozott tartalom megy ki újra."
+
+msgid "Model selection"
+msgstr "Modellválasztás"
+
+msgid "Automatic (recommended)"
+msgstr "Automatikus (ajánlott)"
+
+msgid "Uses the same models as the Media Library “Generate Alt Text” button (WordPress AI plugin), then the WordPress default. Retired models are replaced automatically."
+msgstr "Ugyanazokat a modelleket használja, mint a Médiatár „Generate Alt Text” gombja (WordPress AI bővítmény), majd a WordPress alapértelmezését. A kivezetett modelleket automatikusan lecseréli."
+
+msgid "Custom order"
+msgstr "Egyéni sorrend"
+
+msgid "Choose a preferred model and fallbacks per task. BEARS tries them in this order when a model is overloaded, times out or has been retired."
+msgstr "Feladatonként válassz elsődleges és tartalék modellt. A BEARS ebben a sorrendben próbálja őket, ha egy modell túlterhelt, nem válaszol időben, vagy kivezették."
+
+msgid "Automatic selection"
+msgstr "Automatikus kiválasztás"
+
+msgid "Image descriptions (alt text)"
+msgstr "Képleírások (alt szöveg)"
+
+msgid "Text checks (links, headings, language, tables)"
+msgstr "Szöveges ellenőrzések (linkek, címsorok, nyelv, táblázatok)"
+
+msgid "WordPress default selection (any connected model that fits)"
+msgstr "A WordPress alapértelmezett választása (bármely megfelelő bekötött modell)"
+
+msgid "Test"
+msgstr "Teszt"
+
+msgid "Image descriptions (alt text) – needs a model that accepts images"
+msgstr "Képleírások (alt szöveg) – képet fogadó modell kell"
+
+msgid "Text checks (links, headings, language, tables) – a mid-range model is recommended"
+msgstr "Szöveges ellenőrzések (linkek, címsorok, nyelv, táblázatok) – közepes modell ajánlott"
+
+msgid "The smallest models (often named “mini”, “nano” or “lite”) are cheaper, but they often cannot reword a link without repeating the sentence, especially in languages with many word endings, such as Hungarian. BEARS then rejects their suggestions, and you have to write the text yourself. Add a small model as a fallback, not as the preferred model."
+msgstr "A legkisebb modellek (nevükben gyakran „mini”, „nano” vagy „lite”) olcsóbbak, de sokszor nem tudnak úgy átfogalmazni egy linket, hogy ne ismételjék a mondatot, főleg a sok toldalékot használó nyelveken, például magyarul. Ilyenkor a BEARS elveti a javaslatukat, és a szöveget neked kell megírnod. Kis modellt tartaléknak válassz, ne elsődlegesnek."
+
+msgid "If all chosen models fail, fall back to automatic selection"
+msgstr "Ha egyik kiválasztott modell sem működik, térjen vissza az automatikus kiválasztásra"
+
+msgid "Advanced"
+msgstr "Haladó"
+
+msgid "Language check"
+msgstr "Nyelvi ellenőrzés"
+
+msgid "Thorough: send every paragraph to the AI, not only those the local detector flags"
+msgstr "Alapos: minden bekezdés menjen az AI-hoz, ne csak azok, amelyeket a helyi felismerő megjelöl"
+
+msgid "Finds more short foreign phrases, but uses more AI requests. Useful for evaluation."
+msgstr "Több rövid idegen nyelvű kifejezést talál, de több AI-kérést használ. Kiértékeléshez hasznos."
+
+msgid "Timeout for images (s)"
+msgstr "Időkorlát képekhez (mp)"
+
+msgid "Timeout for text (s)"
+msgstr "Időkorlát szöveghez (mp)"
+
+msgid "Last working models"
+msgstr "Utoljára működő modellek"
+
+msgid "BEARS remembers the model that last answered and tries it first next time. Forget it if you change providers or models."
+msgstr "A BEARS megjegyzi az utoljára válaszoló modellt, és legközelebb azzal kezd. Szolgáltató- vagy modellváltáskor töröld."
+
+msgid "Forget"
+msgstr "Elfelejtés"
+
+msgid "Preferred"
+msgstr "Elsődleges"
+
+msgid "Fallback 1"
+msgstr "1. tartalék"
+
+msgid "Fallback 2"
+msgstr "2. tartalék"
+
+msgid "— none —"
+msgstr "— nincs —"
+
+msgid "not available any more"
+msgstr "már nem érhető el"
+
+msgid "Testing…"
+msgstr "Tesztelés…"
+
+msgid "Choose a model first."
+msgstr "Előbb válassz modellt."
+
+msgid "works"
+msgstr "működik"
+
+msgid "failed"
+msgstr "nem sikerült"
+
+msgid "BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues."
+msgstr "A BEARS a vizuális szerkesztőben ellenőrzi a tartalmat. Válts vissza a vizuális szerkesztőre a hibák megtekintéséhez."
+
+msgid "Structure: %s"
+msgstr "Szerkezet: %s"
+
+msgid "Structure: no issues"
+msgstr "Szerkezet: nincs hiba"
+
+msgid "Fix the errors before saving."
+msgstr "Mentés előtt javítsd a hibákat."
+
+msgid "Checked automatically while you edit."
+msgstr "Szerkesztés közben automatikusan ellenőrizve."
+
+msgid "BEARS settings"
+msgstr "BEARS beállítások"
+
+msgid "%d error"
+msgid_plural "%d errors"
+msgstr[0] "%d hiba"
+msgstr[1] "%d hiba"
+
+msgid "%d warning"
+msgid_plural "%d warnings"
+msgstr[0] "%d figyelmeztetés"
+msgstr[1] "%d figyelmeztetés"
+
+msgid "%d suggestion"
+msgid_plural "%d suggestions"
+msgstr[0] "%d javaslat"
+msgstr[1] "%d javaslat"
+
+msgid "Complete the fix above first."
+msgstr "Előbb töltsd ki a fenti javítást."
+
+msgid "Fixed."
+msgstr "Javítva."
+
+msgid "Apply"
+msgstr "Alkalmaz"
+
+msgid "Error"
+msgstr "Hiba"
+
+msgid "Warning"
+msgstr "Figyelmeztetés"
+
+msgid "Suggestion"
+msgstr "Javaslat"
+
+msgid "%1$d / %2$d · %3$s"
+msgstr "%1$d / %2$d · %3$s"
+
+msgid "AI"
+msgstr "AI"
+
+msgid "Previous issue"
+msgstr "Előző probléma"
+
+msgid "Next issue"
+msgstr "Következő probléma"
+
+msgid "More information"
+msgstr "Bővebben"
+
+msgid "WCAG %1$s (level %2$s)"
+msgstr "WCAG %1$s (%2$s szint)"
+
+msgid "Paragraph"
+msgstr "Bekezdés"
+
+msgid "After the fix:"
+msgstr "A javítás után:"
+
+msgid "becomes"
+msgstr "ebből lesz"
+
+msgid "(removed)"
+msgstr "(törölve)"
+
+msgid "Previous heading:"
+msgstr "Előző címsor:"
+
+msgid "Tried: %s"
+msgstr "Kipróbált modellek: %s"
+
+msgid "The AI model has been retired by the provider and BEARS found no working replacement. Choose an available model in Settings → Connectors or in the BEARS model list."
+msgstr "A szolgáltató kivezette az AI-modellt, és a BEARS nem talált működő utódot. Válassz elérhető modellt a Beállítások → Csatlakozók menüben vagy a BEARS modellistájában."
+
+msgid "AI is not configured."
+msgstr "Az AI nincs beállítva."
+
+msgid "The AI model is overloaded right now (503). Please try again in a minute."
+msgstr "Az AI-modell most túlterhelt (503). Próbáld újra egy perc múlva."
+
+msgid "Too many AI requests (rate limit). Please wait a little."
+msgstr "Túl sok AI-kérés (korlát). Várj egy kicsit."
+
+msgid "The AI service did not answer in time (timeout)."
+msgstr "Az AI-szolgáltatás nem válaszolt időben (időtúllépés)."
+
+msgid "The AI request failed."
+msgstr "Az AI-kérés nem sikerült."
+
+msgid "The AI service is busy, retrying (%d)…"
+msgstr "Az AI-szolgáltatás foglalt, újrapróbálás (%d)…"
+
+msgid "Generating suggestion…"
+msgstr "Javaslat készül…"
+
+msgid "Try again"
+msgstr "Újra"
+
+msgid "Meaning: checking…"
+msgstr "Tartalom: ellenőrzés folyamatban…"
+
+msgid "The AI service is busy, retrying…"
+msgstr "Az AI-szolgáltatás foglalt, újrapróbálás…"
+
+msgid "Headings, links, language and tables are being checked by AI."
+msgstr "Az AI ellenőrzi a címsorokat, a linkeket, a nyelvet és a táblázatokat."
+
+msgid "Meaning: the check failed"
+msgstr "Tartalom: az ellenőrzés nem sikerült"
+
+msgid "Retry"
+msgstr "Újra"
+
+msgid "The unchanged parts keep their earlier AI results."
+msgstr "A változatlan részeknél megmarad az AI korábbi eredménye."
+
+msgid "Check changes"
+msgstr "Változások ellenőrzése"
+
+msgid "Meaning: checked"
+msgstr "Tartalom: ellenőrizve"
+
+msgid "Meaning: no issues found"
+msgstr "Tartalom: nem találtunk hibát"
+
+msgid "Checked by AI."
+msgstr "Az AI ellenőrizte."
+
+msgid "Results of the last AI check; the content has not changed since."
+msgstr "Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott."
+
+msgid "Check again"
+msgstr "Újraellenőrzés"
+
+msgid "Meaning: not checked yet"
+msgstr "Tartalom: még nincs ellenőrizve"
+
+msgid "Are headings, links and image texts clear? This needs AI."
+msgstr "Érthetők-e a címsorok, a linkek és a képszövegek? Ehhez AI kell."
+
+msgid "Check meaning with AI"
+msgstr "Tartalom ellenőrzése AI-val"
+
+msgid "Meaning: not checked"
+msgstr "Tartalom: nincs ellenőrizve"
+
+msgid "No AI provider is connected."
+msgstr "Nincs bekötött AI-szolgáltató."
+
+msgid "AI is turned off."
+msgstr "Az AI ki van kapcsolva."
+
+msgid "Meaning: %d change since the last check"
+msgid_plural "Meaning: %d changes since the last check"
+msgstr[0] "Tartalom: %d változás az utolsó ellenőrzés óta"
+msgstr[1] "Tartalom: %d változás az utolsó ellenőrzés óta"
+
+msgid "Meaning: %d suggestion"
+msgid_plural "Meaning: %d suggestions"
+msgstr[0] "Tartalom: %d javaslat"
+msgstr[1] "Tartalom: %d javaslat"
+
+msgid "Checked by AI. Its advice on %d issue is shown on the card."
+msgid_plural "Checked by AI. Its advice on %d issues is shown on the cards."
+msgstr[0] "Az AI ellenőrizte. %d problémához adott tanácsát a kártyán látod."
+msgstr[1] "Az AI ellenőrizte. %d problémához adott tanácsát a kártyákon látod."
+
+msgid "Results of the last AI check; the content has not changed since. Its advice on %d issue is shown on the card."
+msgid_plural "Results of the last AI check; the content has not changed since. Its advice on %d issues is shown on the cards."
+msgstr[0] "Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott. %d problémához adott tanácsát a kártyán látod."
+msgstr[1] "Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott. %d problémához adott tanácsát a kártyákon látod."
+
+msgid "Suggest caption with AI"
+msgstr "Felirat írása AI-val"
+
+msgid "Table caption"
+msgstr "Táblázat felirata"
+
+msgid "Enter caption text"
+msgstr "Írd be a feliratot"
+
+msgid "Write a caption first."
+msgstr "Előbb írj feliratot."
+
+msgid "Tables should include a caption describing the contents of the table."
+msgstr "A táblázatoknak legyen a tartalmukat leíró felirata."
+
+msgid "Screen readers cannot interpret tables without the proper structure. Table captions describe the context and general understanding of the table."
+msgstr "Megfelelő szerkezet nélkül a képernyőolvasók nem tudják értelmezni a táblázatokat. A felirat a táblázat témáját és célját írja le."
+
+msgid "Keep as it is"
+msgstr "Maradjon így"
+
+msgid "Suggested heading"
+msgstr "Javasolt címsor"
+
+msgid "Use this heading"
+msgstr "Ezt a címsort kérem"
+
+msgid "Write the new heading first."
+msgstr "Előbb írd be az új címsort."
+
+msgid "An empty heading is announced as a heading with no name. Remove it, or type the heading text in the editor."
+msgstr "Az üres címsort a képernyőolvasó név nélküli címsorként olvassa fel. Töröld, vagy írd be a címsor szövegét a szerkesztőben."
+
+msgid "Remove the empty heading"
+msgstr "Üres címsor törlése"
+
+msgid "Make it a paragraph"
+msgstr "Legyen bekezdés"
+
+msgid "Heading level"
+msgstr "Címsorszint"
+
+msgid "Make it a heading"
+msgstr "Legyen címsor"
+
+msgid "Screen reader users navigate by headings. A heading must describe the topic of the content that follows it, and visual titles must be marked up as headings."
+msgstr "A képernyőolvasót használók címsoronként haladnak. A címsornak az utána következő tartalom témáját kell leírnia, a vizuális címeket pedig címsorként kell jelölni."
+
+msgid "This heading is empty."
+msgstr "Ez a címsor üres."
+
+msgid "This text does not look like a section heading."
+msgstr "Ez a szöveg nem tűnik szakaszcímnek."
+
+msgid "The heading does not match the content below it."
+msgstr "A címsor nem illik az alatta lévő tartalomhoz."
+
+msgid "The heading “%s” is too vague to describe its section."
+msgstr "A(z) „%s” címsor túl általános, nem írja le a szakaszt."
+
+msgid "This paragraph looks like a heading but is not marked up as one."
+msgstr "Ez a bekezdés címsornak látszik, de nincs címsorként jelölve."
+
+msgid "The post title is already the H1 of the page."
+msgstr "Az oldal H1 címsora már a bejegyzés címe."
+
+msgid "Change to H2"
+msgstr "Legyen H2"
+
+msgid "The first heading on a page should be an H2."
+msgstr "Az oldal első címsora H2 legyen."
+
+msgid "Webpages should only have a single H1, which is automatically used by the page's Title. The first heading in your content should be an H2."
+msgstr "Egy oldalon csak egy H1 lehet, ezt automatikusan az oldal címe kapja. A tartalom első címsora ezért H2 legyen."
+
+msgid "Change the color of the element to increase its contrast."
+msgstr "Változtasd meg az elem színét a kontraszt növeléséhez."
+
+msgid "Use the closest compliant colour"
+msgstr "A legközelebbi megfelelő szín használata"
+
+msgid "The contrast is still too small!"
+msgstr "A kontraszt még mindig túl kicsi!"
+
+msgid "Text larger than 18pt (or bold 14pt) should display a minimum contrast ratio of 3:1."
+msgstr "A 18 pontnál (félkövéren 14 pontnál) nagyobb szövegnél a kontrasztarány legalább 3:1 legyen."
+
+msgid "Text is difficult to read without sufficient contrast between the text and the background, especially for those with low vision."
+msgstr "Elegendő kontraszt nélkül a szöveg nehezen olvasható, különösen gyengénlátók számára."
+
+msgid "Shorten with AI"
+msgstr "Rövidítés AI-val"
+
+msgid "Some information did not fit into the short alt text. Consider adding a longer description in the text near the image or in the caption."
+msgstr "Néhány információ nem fért bele a rövid alternatív szövegbe. Érdemes hosszabb leírást adni a kép melletti szövegben vagy a képaláírásban."
+
+msgid "Change the length of the alternative text of the image."
+msgstr "Rövidítsd a kép alternatív szövegét."
+
+msgid "Enter alt text"
+msgstr "Írd be az alternatív szöveget"
+
+msgid "%1$d characters (recommended maximum: %2$d)"
+msgstr "%1$d karakter (ajánlott legfeljebb %2$d)"
+
+msgid "It cannot be 0 either!"
+msgstr "Üres sem lehet!"
+
+msgid "Shorten the text to 125 characters or fewer."
+msgstr "Rövidítsd legfeljebb 125 karakterre."
+
+msgid "Alt attribute text should not contain more than 125 characters."
+msgstr "Az alternatív szöveg ne legyen hosszabb 125 karakternél."
+
+msgid "Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image. Alternative text should be simple and concise."
+msgstr "A képernyőolvasók alternatív szöveg nélkül nem tudják megállapítani, mi látható a képen. Az alternatív szöveg legyen egyszerű és tömör."
+
+msgid "Decorative"
+msgstr "Dekoratív"
+
+msgid "Functional (link/button)"
+msgstr "Funkcionális (link/gomb)"
+
+msgid "Image of text"
+msgstr "Szöveget tartalmazó kép"
+
+msgid "Complex (chart, diagram)"
+msgstr "Összetett (grafikon, ábra)"
+
+msgid "Informative"
+msgstr "Informatív"
+
+msgid "The suggestion is longer than 125 characters."
+msgstr "A javaslat hosszabb 125 karakternél."
+
+msgid "The suggestion repeats the caption."
+msgstr "A javaslat megismétli a képaláírást."
+
+msgid "The suggestion looks like a file name."
+msgstr "A javaslat fájlnévnek tűnik."
+
+msgid "Detailed description of the image"
+msgstr "A kép részletes leírása"
+
+msgid "Text alternative"
+msgstr "Alternatív szöveg"
+
+msgid "What does the image show, or what is it for?"
+msgstr "Mit mutat vagy mire való a kép?"
+
+msgid "Too long: %1$d characters (recommended maximum: %2$d). Screen readers read the whole text."
+msgstr "Túl hosszú: %1$d karakter (ajánlott legfeljebb %2$d). A képernyőolvasó az egészet felolvassa."
+
+msgid "Decorative image"
+msgstr "Dekoratív kép"
+
+msgid "Decoration only – screen readers skip it."
+msgstr "Csak díszítő elem – a képernyőolvasó átugorja."
+
+msgid "Write another with AI"
+msgstr "Másik változat AI-val"
+
+msgid "Write it with AI"
+msgstr "Írja meg az AI"
+
+msgid "The site language is %1$s, but the text around the image is in %2$s. The suggestion was written in %1$s."
+msgstr "A webhely nyelve %1$s, de a kép körüli szöveg nyelve %2$s. A javaslat %1$s nyelven készült."
+
+msgid "Generate in the content language (%s)"
+msgstr "Írás a tartalom nyelvén (%s)"
+
+msgid "Screen readers also read the whole page with the site language. Fix it under Settings → General → Site Language (or the post language of your multilingual plugin)."
+msgstr "A képernyőolvasó az egész oldalt a webhely nyelvén olvassa fel. Javítsd a Beállítások → Általános → A webhely nyelve menüben (vagy a többnyelvű bővítmény bejegyzésnyelvénél)."
+
+msgid "Please review this suggestion before applying it."
+msgstr "Alkalmazás előtt ellenőrizd a javaslatot."
+
+msgid "The content language could not be determined reliably."
+msgstr "A tartalom nyelve nem állapítható meg biztosan."
+
+msgid "Text in an image cannot be resized, translated or found by search, and screen readers cannot step through it. Real text on the page is best (WCAG 1.4.5)."
+msgstr "A képen lévő szöveget nem lehet nagyítani, lefordítani, a kereső sem találja meg, és a képernyőolvasóval sem lehet soronként végiglépkedni rajta. A legjobb, ha valódi szövegként szerepel az oldalon (WCAG 1.4.5)."
+
+msgid "How should readers get the text of this image?"
+msgstr "Hogyan kapják meg az olvasók a kép szövegét?"
+
+msgid "As a table on the page; the image becomes decorative (recommended)"
+msgstr "Táblázatként az oldalon, a kép dekoratív lesz (ajánlott)"
+
+msgid "As text on the page; the image becomes decorative (recommended)"
+msgstr "Szövegként az oldalon, a kép dekoratív lesz (ajánlott)"
+
+msgid "Replace the image with the text (the image is removed)"
+msgstr "A kép cseréje szövegre (a kép törlődik)"
+
+msgid "Short alt text, full text in a details box below the image"
+msgstr "Rövid alt szöveg, a teljes szöveg egy lenyitható dobozban a kép alatt"
+
+msgid "All the text in the alt text (short text only)"
+msgstr "A teljes szöveg az alt szövegben (csak rövid szövegnél)"
+
+msgid "Insert the data as a table below the image (in a details box)"
+msgstr "Az adatok beszúrása táblázatként a kép alá (lenyitható dobozban)"
+
+msgid "Full text of the image"
+msgstr "A kép teljes szövege"
+
+msgid "Long description (text alternative for complex image)"
+msgstr "Részletes leírás (összetett kép szöveges megfelelője)"
+
+msgid "Insert the long description below the image"
+msgstr "A részletes leírás beszúrása a kép alá"
+
+msgid "Compare the numbers, times and phone numbers with the image before applying: the AI may misread them, and a wrong number misleads readers."
+msgstr "Alkalmazás előtt vesd össze a számokat, időpontokat és telefonszámokat a képpel: az AI elolvashatja őket rosszul, és egy hibás szám félrevezeti az olvasókat."
+
+msgid "Replace the image with the text"
+msgstr "Kép cseréje szövegre"
+
+msgid "Put the text on the page"
+msgstr "Szöveg kitétele az oldalra"
+
+msgid "Write a text alternative, let the AI write one, or mark the image as decorative."
+msgstr "Írj alternatív szöveget, írasd meg az AI-val, vagy jelöld a képet dekoratívnak."
+
+msgid "This linked image has no text alternative"
+msgstr "Ennek a linkként működő képnek nincs alternatív szövege"
+
+msgid "Screen reader users won't know where the link goes."
+msgstr "Aki képernyőolvasót használ, nem tudja meg, hová visz a link."
+
+msgid "This linked image has no alternative text, so the link has no accessible name."
+msgstr "A linkként működő képnek nincs alternatív szövege, így a linknek nincs neve."
+
+msgid "Images should include an alt attribute describing the image content."
+msgstr "A képeknek tartalmazniuk kell a tartalmukat leíró alt attribútumot."
+
+msgid "For an image that is the only content of a link, the alternative text must say where the link goes or what it does."
+msgstr "Ha a kép egy link egyetlen tartalma, az alternatív szövegnek azt kell megmondania, hová visz a link, vagy mit csinál."
+
+msgid "Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image."
+msgstr "A képernyőolvasók alternatív szöveg nélkül nem tudják megállapítani, mi látható a képen. Az alternatív szöveg írja le a kép tartalmát és jelentését."
+
+msgid "This image is marked decorative but has a text alternative"
+msgstr "A kép dekoratívnak van jelölve, mégis van alternatív szövege"
+
+msgid "Screen readers skip decorative images, so the description is never read."
+msgstr "A képernyőolvasó átugorja a dekoratív képeket, így a leírást sosem olvassa fel."
+
+msgid "Decide whether the image is decorative or informative."
+msgstr "Döntsd el, hogy a kép dekoratív vagy információt hordoz."
+
+msgid "A decorative image gets an empty alternative text. If the image carries information, untick “Decorative image” and keep the description."
+msgstr "A dekoratív kép alternatív szövege üres. Ha a kép információt hordoz, vedd ki a pipát a „Dekoratív kép” elől, és tartsd meg a leírást."
+
+msgid "The alternative text looks like a file name."
+msgstr "Az alternatív szöveg fájlnévnek tűnik."
+
+msgid "The alternative text is a generic word that does not describe the image."
+msgstr "Az alternatív szöveg egy általános szó, amely nem írja le a képet."
+
+msgid "The alternative text repeats the caption."
+msgstr "Az alternatív szöveg megismétli a képaláírást."
+
+msgid "Screen reader users hear the alternative text instead of seeing the image; it must convey the image's purpose without repeating nearby text."
+msgstr "A képernyőolvasót használók a kép helyett az alternatív szöveget hallják, ezért annak a kép célját kell közvetítenie, a környező szöveg ismétlése nélkül."
+
+msgid "Change to H%d"
+msgstr "Legyen H%d"
+
+msgid "Heading levels should not be skipped."
+msgstr "A címsorszinteket nem szabad kihagyni."
+
+msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should use the proper structure, skipping levels can cause confusion."
+msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futják át az oldalt, a képernyőolvasót használók pedig a címsorokból értik meg a szerkezetet. A kihagyott szintek összezavarhatják őket."
+
+msgid "Long text is usually a paragraph, not a heading. Make it a paragraph, or shorten it in the editor."
+msgstr "A hosszú szöveg általában bekezdés, nem címsor. Alakítsd bekezdéssé, vagy rövidítsd le a szerkesztőben."
+
+msgid "Headings should not contain more than 120 characters."
+msgstr "A címsor ne legyen hosszabb 120 karakternél."
+
+msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should be concise within the proper structure."
+msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futják át az oldalt, a képernyőolvasót használók pedig a címsorokból értik meg a szerkezetet. A címsorok legyenek tömörek."
+
+msgid "Text smaller than 18pt (or bold 14pt) should display a minimum contrast ratio of 4.5:1."
+msgstr "A 18 pontnál (félkövéren 14 pontnál) kisebb szövegnél a kontrasztarány legalább 4,5:1 legyen."
+
+msgid "This link has no text, so it has no accessible name."
+msgstr "Ennek a linknek nincs szövege, így neve sincs."
+
+msgid "The link text is a bare URL."
+msgstr "A link szövege egy puszta webcím."
+
+msgid "The link text is generic (e.g. “click here”, “read more”) and does not describe its destination."
+msgstr "A link szövege általános (pl. „kattintson ide”, „tovább”), és nem mondja meg, hová visz."
+
+msgid "The same link text points to different destinations on this page."
+msgstr "Ugyanaz a linkszöveg ezen az oldalon különböző helyekre mutat."
+
+msgid "The link opens a file, but the link text does not say which file type."
+msgstr "A link fájlt nyit meg, de a szövege nem mondja meg a fájl típusát."
+
+msgid "The link opens in a new tab without telling the user."
+msgstr "A link új lapon nyílik meg, de erről nem szól."
+
+msgid "The link text may not describe its destination."
+msgstr "Lehet, hogy a link szövege nem írja le, hová visz."
+
+msgid "Link:"
+msgstr "Link:"
+
+msgid "Add “%s”"
+msgstr "„%s” hozzáadása"
+
+msgid "Write a new link text instead"
+msgstr "Inkább új linkszöveget írok"
+
+msgid "This sentence has other formatting, so BEARS keeps the sentence and makes the words that already name the destination the link:"
+msgstr "Ebben a mondatban más formázás is van, ezért a BEARS megtartja a mondatot, és azokból a szavakból készít linket, amelyek már megnevezik a célt:"
+
+msgid "Make these words the link"
+msgstr "Ezek a szavak legyenek a link"
+
+msgid "A new link text alone would repeat the sentence. Rewrite the sentence so the link itself says where it goes:"
+msgstr "Egy új linkszöveg megismételné a mondatot. Fogalmazd át a mondatot, hogy maga a link mondja meg, hová vezet:"
+
+msgid "This sentence has other formatting too, so BEARS does not rewrite it automatically. Edit the sentence in the editor as shown above."
+msgstr "Ebben a mondatban más formázás is van, ezért a BEARS nem írja át automatikusan. Szerkeszd át a mondatot a fenti minta szerint."
+
+msgid "Use this sentence"
+msgstr "Ezt a mondatot kérem"
+
+msgid "The sentence already says where the link goes. Make those words the link and remove the generic text."
+msgstr "A mondat már leírja, hová vezet a link. Ezek a szavak legyenek a link, az általános szöveg pedig kerüljön ki."
+
+msgid "Rewrite the sentence with AI"
+msgstr "Mondat átfogalmazása AI-val"
+
+msgid "Suggest another link text"
+msgstr "Másik linkszöveg javaslata"
+
+msgid "Suggest link text with AI"
+msgstr "Linkszöveg írása AI-val"
+
+msgid "The AI rewrote the sentence as “%s”, but it kept the old link text or cut a word in two, so BEARS did not offer it. Try again or write your own link text."
+msgstr "Az AI így fogalmazta át a mondatot: „%s”, de benne hagyta a régi linkszöveget, vagy kettévágott egy szót, ezért a BEARS nem ajánlotta fel. Próbáld újra, vagy írj saját linkszöveget."
+
+msgid "The AI suggested “%s”, but those words are already in the sentence, so it would say the same thing twice. Let the AI rewrite the sentence, or write your own link text."
+msgstr "Az AI ezt javasolta: „%s”, de ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Fogalmaztasd át a mondatot az AI-val, vagy írj saját linkszöveget."
+
+msgid "New link text"
+msgstr "Új linkszöveg"
+
+msgid "Describe the destination or action. It must still read well in the sentence."
+msgstr "Írd le a célt vagy a műveletet. A mondatban is jól kell hangzania."
+
+msgid "These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link."
+msgstr "Ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Írj más szöveget, vagy a meglévő szavak legyenek a link."
+
+msgid "Make the existing words the link"
+msgstr "A meglévő szavak legyenek a link"
+
+msgid "Write the new link text first."
+msgstr "Előbb írd be az új linkszöveget."
+
+msgid "Use the words already in the sentence"
+msgstr "A mondat meglévő szavait használom"
+
+msgid "Keep the current text"
+msgstr "Maradjon a mostani szöveg"
+
+msgid "The link text does not describe its destination."
+msgstr "A link szövege nem mondja meg, hová visz."
+
+msgid "Screen reader users often navigate by a list of links, out of context. The link text alone should tell where the link goes or what it does."
+msgstr "A képernyőolvasót használók gyakran a linkek listájában, a szövegkörnyezet nélkül böngésznek. A link szövegének önmagában is meg kell mondania, hová visz, vagy mit csinál."
+
+msgid "Language code (e.g. en = English, de = German, la = Latin)"
+msgstr "Nyelvkód (pl. en = angol, de = német, la = latin)"
+
+msgid "The passage could not be marked automatically (the text changed or spans several formats). Select it and add the language manually."
+msgstr "A szakaszt nem sikerült automatikusan megjelölni (a szöveg megváltozott, vagy több formázáson nyúlik át). Jelöld ki, és add meg kézzel a nyelvét."
+
+msgid "Enter a valid language code, e.g. en."
+msgstr "Adj meg érvényes nyelvkódot, pl. en."
+
+msgid "No markup needed (name, loanword…)"
+msgstr "Nem kell jelölni (név, jövevényszó…)"
+
+msgid "Screen readers switch pronunciation based on the lang attribute. Without it, a passage in another language is read with the page language's rules and becomes hard to understand."
+msgstr "A képernyőolvasók a lang attribútum alapján váltanak kiejtést. Nélküle az idegen nyelvű szakaszt az oldal nyelvének szabályai szerint olvassák fel, és nehezen érthető lesz."
+
+msgid "This passage seems to be in another language (%2$s): “%1$s”"
+msgstr "Ez a szakasz más nyelvűnek tűnik (%2$s): „%1$s”"
+
+msgid "Set the site language to %s so that screen readers read the page with the right pronunciation."
+msgstr "Állítsd a webhely nyelvét erre: %s, hogy a képernyőolvasók helyes kiejtéssel olvassák fel az oldalt."
+
+msgid "Open site language settings"
+msgstr "Webhely nyelvének beállítása"
+
+msgid "Ask your site administrator to change the site language."
+msgstr "Kérd meg a webhely adminisztrátorát, hogy módosítsa a webhely nyelvét."
+
+msgid "Until then, BEARS writes its suggestions in %s, the language of the text."
+msgstr "Addig a BEARS a szöveg nyelvén, %s nyelven írja a javaslatait."
+
+msgid "If only this post is in another language on purpose, a multilingual plugin (e.g. Polylang) can set the language per post."
+msgstr "Ha szándékosan csak ez a bejegyzés más nyelvű, egy többnyelvű bővítmény (pl. Polylang) bejegyzésenként is beállítja a nyelvet."
+
+msgid "Skip for now"
+msgstr "Most kihagyom"
+
+msgid "The site language is %1$s, but this text is %2$s"
+msgstr "A webhely nyelve %1$s, ez a szöveg viszont %2$s"
+
+msgid "The page language is announced to screen readers and is also the language BEARS uses for generated text alternatives. Check Settings → General → Site Language, or the post language in your multilingual plugin."
+msgstr "Az oldal nyelvét a képernyőolvasók is megkapják, és a BEARS is ezen a nyelven készíti a szöveges alternatívákat. Ellenőrizd a Beállítások → Általános → A webhely nyelve menüt, vagy a többnyelvű bővítmény bejegyzésnyelvét."
+
+msgid "%s (recommended by AI)"
+msgstr "%s (az AI ezt javasolja)"
+
+msgid "The first row is the header: %s"
+msgstr "Az első sor a fejléc: %s"
+
+msgid "The first column labels the rows: %s"
+msgstr "Az első oszlop címkézi a sorokat: %s"
+
+msgid "Add a new header row"
+msgstr "Új fejlécsor hozzáadása"
+
+msgid "Layout only, not a data table (no header needed)"
+msgstr "Csak tördelésre szolgál, nem adattáblázat (nem kell fejléc)"
+
+msgid "What kind of table is this?"
+msgstr "Milyen táblázat ez?"
+
+msgid "Column %d"
+msgstr "%d. oszlop neve"
+
+msgid "Give every column a name first."
+msgstr "Előbb adj nevet minden oszlopnak."
+
+msgid "Tables should include at least one header."
+msgstr "A táblázatoknak legalább egy fejlécet kell tartalmazniuk."
+
+msgid "Screen readers cannot interpret tables without the proper structure. Table headers provide direction and overview of the content."
+msgstr "Megfelelő szerkezet nélkül a képernyőolvasók nem tudják értelmezni a táblázatokat. A fejlécek adnak eligazítást és áttekintést a tartalomról."
+
+msgid "The font size is too small!"
+msgstr "A betűméret túl kicsi!"
+
+msgid "No text should be smaller than 9pt (12 px) and body text should be at least 12 points (pt), or around 16 pixels (px)"
+msgstr "Egyetlen szöveg se legyen kisebb 9 pontnál (12 px), a törzsszöveg pedig legalább 12 pont (kb. 16 px) legyen."
+
+msgid "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content."
+msgstr "A látássérült felhasználók nehezen olvassák a nagyon kicsi szöveget. A minimális betűméret biztosítja, hogy a tartalom mindenki számára olvasható legyen."
+
+msgid "Images"
+msgstr "Képek"
+
+msgid "Links"
+msgstr "Linkek"
+
+msgid "Headings"
+msgstr "Címsorok"
+
+msgid "Language"
+msgstr "Nyelv"
+
+msgid "Tables"
+msgstr "Táblázatok"
+
+msgid "Text"
+msgstr "Szöveg"
+
+msgid "Screen reader users won't know what the image shows."
+msgstr "Aki képernyőolvasót használ, nem tudja meg, mit ábrázol a kép."
+
+msgid "Screen reader users move around the page by its headings."
+msgstr "A képernyőolvasót használók a címsorok segítségével mozognak az oldalon."
+
+msgid "People with low vision may not be able to read it."
+msgstr "Gyengénlátók számára nehezen vagy egyáltalán nem olvasható."
+
+msgid "This image has no text alternative"
+msgstr "A képnek nincs alternatív szövege"
+
+msgid "The text alternative is very long"
+msgstr "Az alternatív szöveg nagyon hosszú"
+
+msgid "Screen readers read it out in full, which slows users down."
+msgstr "A képernyőolvasó teljes egészében felolvassa, ez lassítja a felhasználót."
+
+msgid "Screen reader users often hear only the link text, without the sentence around it."
+msgstr "A képernyőolvasót használók gyakran csak a link szövegét hallják, a mondat többi része nélkül."
+
+msgid "This heading is very long"
+msgstr "Ez a címsor nagyon hosszú"
+
+msgid "Long headings are hard to scan when moving around by headings."
+msgstr "A hosszú címsorokat nehéz átfutni, amikor valaki címsoronként halad."
+
+msgid "The page title is already the main (H1) heading"
+msgstr "Az oldal címe már a fő (H1) címsor"
+
+msgid "A second H1 makes the page structure unclear."
+msgstr "A második H1 zavarossá teszi az oldal szerkezetét."
+
+msgid "A heading level is skipped"
+msgstr "Kimaradt egy címsorszint"
+
+msgid "It looks like a heading, but screen reader users can't jump to it."
+msgstr "Címsornak látszik, de képernyőolvasóval nem lehet rá ugrani."
+
+msgid "Screen readers would read it with the wrong pronunciation."
+msgstr "A képernyőolvasó rossz kiejtéssel olvasná fel."
+
+msgid "Screen readers read the whole page with the wrong pronunciation."
+msgstr "A képernyőolvasó az egész oldalt rossz kiejtéssel olvassa fel."
+
+msgid "This table has no headers"
+msgstr "A táblázatnak nincs fejléce"
+
+msgid "Screen reader users can't tell which column or row a value belongs to."
+msgstr "Képernyőolvasóval nem derül ki, melyik oszlophoz vagy sorhoz tartozik egy érték."
+
+msgid "This table has no caption"
+msgstr "A táblázatnak nincs felirata"
+
+msgid "A caption tells users what the table is about before they read it."
+msgstr "A felirat előre megmondja, miről szól a táblázat."
+
+msgid "This text is hard to read"
+msgstr "Ez a szöveg nehezen olvasható"
+
+msgid "This large text is hard to read"
+msgstr "Ez a nagy szöveg nehezen olvasható"
+
+msgid "This text is very small"
+msgstr "Ez a szöveg nagyon kicsi"
+
+msgid "Small text is hard to read, especially on phones."
+msgstr "A kis szöveg nehezen olvasható, főleg telefonon."

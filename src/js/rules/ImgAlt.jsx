@@ -1,72 +1,441 @@
+/**
+ * R1 – Image text alternatives (WCAG 1.1.1).
+ *
+ * Detection is deterministic (missing alt / suspicious alt); the AI is only
+ * called on demand, per image, from the fix component ("Suggest with AI").
+ */
 import { useState } from "@wordpress/element";
-import { __ } from "@wordpress/i18n";
-import { TextControl, CheckboxControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
+import { __, sprintf } from "@wordpress/i18n";
+import {
+  CheckboxControl,
+  Notice,
+  RadioControl,
+  TextareaControl,
+} from "@wordpress/components";
+import { select, useDispatch, useSelect } from "@wordpress/data";
+import { getImageResult, STORE } from "../audit/store";
+import { createBlock } from "@wordpress/blocks";
+import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import AiStatus from "../ai/AiStatus";
+import AiButton from "../ai/AiButton";
+import { useAiTask } from "../ai/useAiTask";
+import { isAiAvailable, SEVERITY } from "../core/settings";
+import { toPlainText } from "../core/text";
+import {
+  IMAGE_BLOCKS,
+  decorativeAttributes,
+  isMarkedDecorative,
+} from "../core/registerExtensions";
+import { altKeyOf, buildImagePayload, imageKey, imageRefOf } from "./image/imageContext";
+import { structureText, textBlockSpecs } from "./image/textBlocks";
 
-const FixComponent = ({ block, iframeBody }) => {
-  const [alt, setAlt] = useState("");
-  const [isDecor, setIsDecor] = useState(false);
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+const toBlock = ({ name, attributes, innerBlocks }) => createBlock(name, attributes, innerBlocks.map(toBlock));
+
+/** Image of text: how to give its text to everyone. */
+const TextPreview = ({ structure }) => (
+  <div className="bears-link-preview bears-text-preview">
+    <span className="bears-link-preview__label">{__("After the fix:", "bears-accessibility")}</span>
+    {structure.kind === "table" ? (
+      <table>
+        {structure.title && <caption>{structure.title}</caption>}
+        <thead>
+          <tr>{structure.rows[0].map((c, i) => <th key={i}>{c}</th>)}</tr>
+        </thead>
+        <tbody>
+          {structure.rows.slice(1).map((r, i) => (
+            <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    ) : (
+      structure.title && <strong>{structure.title}</strong>
+    )}
+    {structure.kind === "list" ? (
+      <ul>{structure.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+    ) : (
+      structure.lines.map((l, i) => <p key={i}>{l}</p>)
+    )}
+  </div>
+);
+
+const ROLE_LABELS = {
+  decorative: __("Decorative", "bears-accessibility"),
+  functional: __("Functional (link/button)", "bears-accessibility"),
+  text: __("Image of text", "bears-accessibility"),
+  complex: __("Complex (chart, diagram)", "bears-accessibility"),
+  informative: __("Informative", "bears-accessibility"),
+};
+
+const WARNING_LABELS = {
+  too_long: __("The suggestion is longer than 125 characters.", "bears-accessibility"),
+  same_as_caption: __("The suggestion repeats the caption.", "bears-accessibility"),
+  looks_like_filename: __("The suggestion looks like a file name.", "bears-accessibility"),
+};
+
+export const AltFixComponent = ({ block, iframeBody, ctx }) => {
+  const altKey = altKeyOf(block);
+  // The last AI suggestion for this image survives card changes and reloads (stored per post).
+  const key = imageKey(block, ctx.doc);
+  const stored = useSelect((sel) => getImageResult(sel(STORE).getState(), key), [key]);
+  const { setImageResult } = useDispatch(STORE);
+  const [alt, setAlt] = useState(block.attributes?.[altKey] || stored?.alt || "");
+  const [isDecor, setIsDecor] = useState(stored?.role === "decorative");
+  const [longDesc, setLongDesc] = useState(stored?.long_description || "");
+  const [insertLongDesc, setInsertLongDesc] = useState(!!stored?.long_description_needed);
+  const [langInfo, setLangInfo] = useState(null);
+  // Image of text: "page" = real text + decorative image, "below" = alt + details, "alt" = alt only.
+  const [textMode, setTextMode] = useState(stored?.role === "text" && stored?.text_structure ? "page" : "below");
+  const ai = useAiTask("alt-text");
+  const { updateBlockAttributes, insertBlocks, replaceBlocks } = useDispatch("core/block-editor");
+
+  const generate = async (force = false, langOverride = null) => {
+    const { payload, language } = buildImagePayload(block, ctx);
+    if (langOverride) {
+      // Editor chose the detected content language instead of the site language.
+      payload.lang = langOverride;
+      payload.lang_confident = true;
+      setLangInfo({ ...language, lang: langOverride, warning: null, overridden: true });
+    } else {
+      setLangInfo(language);
+    }
+    const result = await ai.run(payload, { force });
+    if (!result) return;
+    setImageResult(key, result);
+    setIsDecor(result.role === "decorative");
+    setAlt(result.alt || "");
+    setLongDesc(result.long_description || "");
+    setInsertLongDesc(!!result.long_description_needed);
+    setTextMode(result.role === "text" && result.text_structure ? "page" : "below");
+  };
+
+  const apply = () => {
+    const r = ai.result || stored;
+    if (r?.role === "text" && textMode === "replace" && r.text_structure) {
+      // The image only carried text: real text takes its place.
+      replaceBlocks(block.clientId, textBlockSpecs(r.text_structure).map(toBlock));
+      return;
+    }
+    if (r?.role === "text" && textMode === "page" && r.text_structure) {
+      // The text goes on the page as real text; the picture itself becomes decorative.
+      const be = select("core/block-editor");
+      updateBlockAttributes(block.clientId, { ...decorativeAttributes(block, true) });
+      insertBlocks(
+        textBlockSpecs(r.text_structure).map(toBlock),
+        be.getBlockIndex(block.clientId) + 1,
+        be.getBlockRootClientId(block.clientId) || undefined,
+        false,
+      );
+      HighlightBlock(block, iframeBody, false);
+      return;
+    }
+    if (r?.role === "text" && textMode === "alt") {
+      updateBlockAttributes(block.clientId, { ...decorativeAttributes(block, false), [altKey]: alt });
+      HighlightBlock(block, iframeBody, false);
+      return;
+    }
+    if (isDecor) {
+      updateBlockAttributes(block.clientId, decorativeAttributes(block, true));
+    } else {
+      // Clear every decorative flag (BEARS and core) together with the new alt.
+      updateBlockAttributes(block.clientId, { ...decorativeAttributes(block, false), [altKey]: alt });
+    }
+    if (!isDecor && insertLongDesc && (longDesc || (r?.role === "complex" && r.text_structure))) {
+      const be = select("core/block-editor");
+      // Chart data as a real data table; otherwise one paragraph per line.
+      const inner =
+        r?.role === "complex" && r.text_structure
+          ? textBlockSpecs(r.text_structure).map(toBlock)
+          : longDesc
+              .split(/\n+/)
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((line) => createBlock("core/paragraph", { content: escapeHTML(line) }));
+      insertBlocks(
+        createBlock(
+          "core/details",
+          { summary: escapeHTML(__("Detailed description of the image", "bears-accessibility")) },
+          inner,
+        ),
+        be.getBlockIndex(block.clientId) + 1,
+        be.getBlockRootClientId(block.clientId) || undefined,
+        false,
+      );
+    }
+    HighlightBlock(block, iframeBody, false);
+  };
+
+  const r = ai.result || stored;
+  const mismatch = langInfo?.warning?.startsWith("page:")
+    ? (([page, content]) => ({ page, content }))(langInfo.warning.replace("page:", "").split("|content:"))
+    : null;
+
+  // "Real text on the page" makes the image decorative: alt field and checkbox don't apply.
+  const textOnPage = r?.role === "text" && (textMode === "page" || textMode === "replace");
 
   return (
-    <div>
-      <TextControl
-        label={__(
-          "Enter alternative text for the image.",
-          "bears-accessibility",
-        )}
-        placeholder={__("Enter alternative text", "bears-accessibility")}
+    <div className="bears-fix bears-fix--alt">
+      {!textOnPage && (
+      <>
+      <TextareaControl
+        label={__("Text alternative", "bears-accessibility")}
+        placeholder={__("What does the image show, or what is it for?", "bears-accessibility")}
         value={alt}
-        onChange={(value) => setAlt(value)}
+        onChange={setAlt}
         disabled={isDecor}
+        help={
+          <span className="bears-alt-help">
+            <span className={alt.length > 125 ? "bears-error" : ""}>
+              {alt.length > 125
+                ? sprintf(
+                    /* translators: 1: current length, 2: recommended maximum */
+                    __("Too long: %1$d characters (recommended maximum: %2$d). Screen readers read the whole text.", "bears-accessibility"),
+                    alt.length,
+                    125,
+                  )
+                : sprintf(
+                    /* translators: 1: current length, 2: recommended maximum */
+                    __("%1$d characters (recommended maximum: %2$d)", "bears-accessibility"),
+                    alt.length,
+                    125,
+                  )}
+            </span>
+          </span>
+        }
+        __nextHasNoMarginBottom
       />
       <CheckboxControl
-        label={__("Decorative Image", "bears-accessibility")}
+        label={__("Decorative image", "bears-accessibility")}
+        help={__("Decoration only – screen readers skip it.", "bears-accessibility")}
         checked={isDecor}
-        onChange={(val) => setIsDecor(val)}
+        onChange={setIsDecor}
+        __nextHasNoMarginBottom
       />
+      </>
+      )}
+
+      {isAiAvailable() && imageRefOf(block).url && !isDecor && (
+        <AiButton onClick={() => generate(!!r)} busy={ai.status === "loading"}>
+          {r
+            ? __("Write another with AI", "bears-accessibility")
+            : __("Write it with AI", "bears-accessibility")}
+        </AiButton>
+      )}
+      <AiStatus {...ai} onRetry={() => generate(true)} />
+
+      {/* Beyond core: show WHY – role, reason, review warnings. */}
+      {r && (
+        <div className="bears-ai-result">
+          <span className={`bears-role bears-role--${r.role}`}>{ROLE_LABELS[r.role]}</span>
+          {r.reason && <p className="bears-ai-reason">{r.reason}</p>}
+          {mismatch && (
+            <Notice status="warning" isDismissible={false} className="bears-lang-notice">
+              <p>
+                {sprintf(
+                  /* translators: 1: site language, 2: detected content language */
+                  __("The site language is %1$s, but the text around the image is in %2$s. The suggestion was written in %1$s.", "bears-accessibility"),
+                  mismatch.page,
+                  mismatch.content,
+                )}
+              </p>
+              <AiButton onClick={() => generate(true, mismatch.content)} busy={ai.status === "loading"}>
+                {sprintf(
+                  /* translators: %s: language code, e.g. hu */
+                  __("Generate in the content language (%s)", "bears-accessibility"),
+                  mismatch.content,
+                )}
+              </AiButton>
+              <p className="description">
+                {__("Screen readers also read the whole page with the site language. Fix it under Settings → General → Site Language (or the post language of your multilingual plugin).", "bears-accessibility")}
+              </p>
+            </Notice>
+          )}
+          {(r.needs_review && !mismatch && !langInfo?.overridden || r.warnings?.length > 0 || langInfo?.warning === "unknown") && (
+            <Notice status="warning" isDismissible={false}>
+              {__("Please review this suggestion before applying it.", "bears-accessibility")}
+              {(r.warnings || []).map((w) => (
+                <span key={w}> {WARNING_LABELS[w]}</span>
+              ))}
+              {langInfo?.warning === "unknown" &&
+                ` ${__("The content language could not be determined reliably.", "bears-accessibility")}`}
+            </Notice>
+          )}
+        </div>
+      )}
+
+      {!isDecor && r?.role === "text" && (
+        <>
+          <Notice status="info" isDismissible={false}>
+            {__(
+              "Text in an image cannot be resized, translated or found by search, and screen readers cannot step through it. Real text on the page is best (WCAG 1.4.5).",
+              "bears-accessibility",
+            )}
+          </Notice>
+          <RadioControl
+            label={__("How should readers get the text of this image?", "bears-accessibility")}
+            selected={textMode}
+            onChange={setTextMode}
+            options={[
+              ...(r.text_structure
+                ? [
+                    {
+                      value: "page",
+                      label:
+                        r.text_structure.kind === "table"
+                          ? __("As a table on the page; the image becomes decorative (recommended)", "bears-accessibility")
+                          : __("As text on the page; the image becomes decorative (recommended)", "bears-accessibility"),
+                    },
+                  ]
+                : []),
+              ...(r.text_structure
+                ? [{ value: "replace", label: __("Replace the image with the text (the image is removed)", "bears-accessibility") }]
+                : []),
+              { value: "below", label: __("Short alt text, full text in a details box below the image", "bears-accessibility") },
+              ...(structureText(r.text_structure).length <= 125 && (r.long_description || "").length <= 125
+                ? [{ value: "alt", label: __("All the text in the alt text (short text only)", "bears-accessibility") }]
+                : []),
+            ]}
+          />
+          {(textMode === "page" || textMode === "replace") && r.text_structure && (
+            <TextPreview structure={r.text_structure} />
+          )}
+        </>
+      )}
+
+      {!isDecor && r?.role === "complex" && r.text_structure && (
+        <>
+          <TextPreview structure={r.text_structure} />
+          <CheckboxControl
+            label={__("Insert the data as a table below the image (in a details box)", "bears-accessibility")}
+            checked={insertLongDesc}
+            onChange={setInsertLongDesc}
+          />
+        </>
+      )}
+
+      {!isDecor && ((r?.role === "complex" && !r.text_structure) || (r?.role === "text" && textMode === "below")) && (
+        <>
+          <TextareaControl
+            label={
+              r.role === "text"
+                ? __("Full text of the image", "bears-accessibility")
+                : __("Long description (text alternative for complex image)", "bears-accessibility")
+            }
+            value={longDesc}
+            onChange={setLongDesc}
+          />
+          <CheckboxControl
+            label={__("Insert the long description below the image", "bears-accessibility")}
+            checked={insertLongDesc}
+            onChange={setInsertLongDesc}
+          />
+        </>
+      )}
+
+      {!isDecor && (r?.role === "text" || r?.role === "complex") && /\d/.test(
+        [r.long_description, r.alt, structureText(r.text_structure)].join(" "),
+      ) && (
+        <Notice status="warning" isDismissible={false}>
+          {__(
+            "Compare the numbers, times and phone numbers with the image before applying: the AI may misread them, and a wrong number misleads readers.",
+            "bears-accessibility",
+          )}
+        </Notice>
+      )}
+
       <ApplyButton
-        onClick={() => {
-          if (!isDecor) updateBlockAttributes(block.clientId, { alt });
-          else
-            updateBlockAttributes(block.clientId, {
-              bears_accessibility_isDecorativeImage: isDecor,
-            });
-          HighlightBlock(block, iframeBody, false);
-        }}
-        disabled={!alt && !isDecor}
+        label={
+          textOnPage
+            ? textMode === "replace"
+              ? __("Replace the image with the text", "bears-accessibility")
+              : __("Put the text on the page", "bears-accessibility")
+            : undefined
+        }
+        onClick={apply}
+        disabled={!alt.trim() && !isDecor}
+        hint={__("Write a text alternative, let the AI write one, or mark the image as decorative.", "bears-accessibility")}
       />
     </div>
   );
 };
 
-const ImgAlt = (block, iframeBody) => {
-  const isValid = (block) =>
-    (block.name === "core/image" || block.name === "core/cover") &&
-    block?.attributes?.alt === "" &&
-    !block?.attributes?.bears_accessibility_isDecorativeImage;
+const altOf = (block) => {
+  if (block.name === "core/media-text" && block.attributes?.mediaType !== "image") return null;
+  if (!IMAGE_BLOCKS.includes(block.name) || !imageRefOf(block).url) return null;
+  return block.attributes?.[altKeyOf(block)] || "";
+};
 
-  if (!isValid(block)) {
-    return null;
-  }
+/** Missing alt (error). */
+const ImgAlt = (block, iframeBody, ctx) => {
+  const alt = altOf(block);
+  if (alt === null || alt.trim() !== "" || isMarkedDecorative(block)) return null;
 
-  const what = __(
-    "Images should include an alt attribute describing the image content.",
-    "bears-accessibility",
-  );
-  const why = __(
-    "Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image.",
-    "bears-accessibility",
-  );
-
+  const linked = !!block.attributes?.href;
   return {
-    what,
-    why,
-    fixComponent: <FixComponent block={block} iframeBody={iframeBody} />,
+    severity: SEVERITY.ERROR,
+    thumbnail: imageRefOf(block).url,
+    title: linked ? __("This linked image has no text alternative", "bears-accessibility") : undefined,
+    impact: linked ? __("Screen reader users won't know where the link goes.", "bears-accessibility") : undefined,
+    what: linked
+      ? __("This linked image has no alternative text, so the link has no accessible name.", "bears-accessibility")
+      : __("Images should include an alt attribute describing the image content.", "bears-accessibility"),
+    why: linked
+      ? __("For an image that is the only content of a link, the alternative text must say where the link goes or what it does.", "bears-accessibility")
+      : __("Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image.", "bears-accessibility"),
+    fixComponent: <AltFixComponent block={block} iframeBody={iframeBody} ctx={ctx} />,
     block,
   };
 };
+ImgAlt.usesContext = true;
+
+const GENERIC_ALTS = new Set([
+  "image", "img", "picture", "photo", "graphic", "logo", "icon", "banner",
+  "kép", "fotó", "fénykép", "ábra", "grafika", "ikon", "bild", "foto",
+]);
+
+/**
+ * Suspicious alt (warning): file name, generic word, or identical to caption.
+ * Equalize Digital equivalents: img_alt_invalid, img_alt_redundant.
+ */
+export const ImgAltQuality = (block, iframeBody, ctx) => {
+  const alt = (altOf(block) || "").trim();
+  if (!alt) return null;
+
+  // Contradiction: marked decorative (hidden from screen readers) yet described.
+  if (isMarkedDecorative(block)) {
+    return {
+      severity: SEVERITY.WARNING,
+      thumbnail: imageRefOf(block).url,
+      title: __("This image is marked decorative but has a text alternative", "bears-accessibility"),
+      impact: __("Screen readers skip decorative images, so the description is never read.", "bears-accessibility"),
+      what: __("Decide whether the image is decorative or informative.", "bears-accessibility"),
+      why: __("A decorative image gets an empty alternative text. If the image carries information, untick “Decorative image” and keep the description.", "bears-accessibility"),
+      fixComponent: <AltFixComponent block={block} iframeBody={iframeBody} ctx={ctx} />,
+      block,
+    };
+  }
+
+  const lower = alt.toLowerCase();
+  const caption = toPlainText(block.attributes?.caption).toLowerCase();
+  let what = null;
+  if (/\.(jpe?g|png|gif|webp|avif|svg)$/i.test(alt) || /^(img|dsc|image|screenshot)[_\-\s]?\d+/i.test(alt))
+    what = __("The alternative text looks like a file name.", "bears-accessibility");
+  else if (GENERIC_ALTS.has(lower))
+    what = __("The alternative text is a generic word that does not describe the image.", "bears-accessibility");
+  else if (caption && lower === caption)
+    what = __("The alternative text repeats the caption.", "bears-accessibility");
+  if (!what) return null;
+
+  return {
+    severity: SEVERITY.WARNING,
+    thumbnail: imageRefOf(block).url,
+    what,
+    why: __("Screen reader users hear the alternative text instead of seeing the image; it must convey the image's purpose without repeating nearby text.", "bears-accessibility"),
+    fixComponent: <AltFixComponent block={block} iframeBody={iframeBody} ctx={ctx} />,
+    block,
+  };
+};
+ImgAltQuality.usesContext = true;
 
 export default ImgAlt;

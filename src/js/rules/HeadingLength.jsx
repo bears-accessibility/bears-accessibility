@@ -3,14 +3,28 @@ import { Button } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import HighlightBlock from "../HighlightBlock";
+import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
+import HeadingPreview from "../HeadingPreview";
+import { getFreshResult } from "../audit/store";
+import { headingHash } from "../audit/collectors";
 
 const FixComponent = ({ block, iframeBody }) => {
   const { replaceBlock } = useDispatch("core/block-editor");
   return (
-    <div>
-      <p>{__("Transform this into a paragraph.", "bears-accessibility")}</p>
+    <div className="bears-link-fix">
+      <p>
+        {__(
+          "Long text is usually a paragraph, not a heading. Make it a paragraph, or shorten it in the editor.",
+          "bears-accessibility",
+        )}
+      </p>
+      <HeadingPreview
+        from={{ level: block.attributes.level, text: block.attributes.content }}
+        to={{ level: 0, text: block.attributes.content }}
+      />
       <ApplyButton
+        label={__("Make it a paragraph", "bears-accessibility")}
         onClick={() => {
           replaceBlock(
             block.clientId,
@@ -25,13 +39,16 @@ const FixComponent = ({ block, iframeBody }) => {
   );
 };
 
-const HeadingLength = (block, iframeBody) => {
+const HeadingLength = (block, iframeBody, ctx) => {
   const isValid = () =>
-    block.name === "core/heading" && block.attributes.content.length > 120;
+    block.name === "core/heading" && String(block.attributes.content || "").length > 120;
 
   if (!isValid()) {
     return null;
   }
+  // The AI already says "not a heading" with the same fix: one card is enough.
+  const ai = getFreshResult(ctx.audit, "headings", block.clientId, headingHash(ctx.doc, block));
+  if (ai?.verdict === "not_heading") return null;
 
   const what = __(
     "Headings should not contain more than 120 characters.",
@@ -43,11 +60,14 @@ const HeadingLength = (block, iframeBody) => {
   );
 
   return {
+    severity: SEVERITY.WARNING,
     what,
     why,
     fixComponent: <FixComponent block={block} iframeBody={iframeBody} />,
     block,
   };
 };
+
+HeadingLength.usesContext = true;
 
 export default HeadingLength;

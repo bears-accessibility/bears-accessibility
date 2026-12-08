@@ -1,0 +1,358 @@
+/**
+ * R2 – Link purpose (WCAG 2.4.4 / 2.4.9).
+ *
+ *  1. local pre-filter (core/links.js): empty, URL as text, generic phrase,
+ *     same text → different targets, file without type, new tab without warning
+ *  2. batch AI audit (one request for all candidates) → verdict + suggestion
+ *  3. on-demand AI suggestion for a single link from the fix component
+ */
+import { useState } from "@wordpress/element";
+import { __, sprintf } from "@wordpress/i18n";
+import { Button, Notice, TextControl } from "@wordpress/components";
+import { useDispatch } from "@wordpress/data";
+import HighlightBlock from "../HighlightBlock";
+import ApplyButton from "../ApplyButton";
+import AiStatus from "../ai/AiStatus";
+import AiButton from "../ai/AiButton";
+import { useAiTask } from "../ai/useAiTask";
+import { dismissKey, getFreshResult, STORE } from "../audit/store";
+import { buildLinkTextIndex, classifyLink, extractLinks, fileTypeOf, newTabNote } from "../core/links";
+import { contentLanguage } from "../core/language";
+import { appendToLinkText, replaceLinkText } from "../core/edit";
+import {
+  canRelink,
+  markedContext,
+  parseRewrite,
+  previewRelink,
+  previewRewrite,
+  rewriteSentence,
+  previewReplace,
+  relinkWords,
+  repeatsSentence,
+} from "../core/linkfix";
+
+/** Which fix to show first for an AI result. */
+const initialMode = (link, result) => {
+  if (result?.fix === "relink" && canRelink(link, result.anchor)) return "relink";
+  if (result?.fix === "rewrite" && parseRewrite(result.rewrite, link.text) && link.kind !== "button") return "rewrite";
+  return "replace";
+};
+import { isAiAvailable, SEVERITY } from "../core/settings";
+
+const MESSAGES = {
+  empty: [
+    __("This link has no text, so it has no accessible name.", "bears-accessibility"),
+    SEVERITY.ERROR,
+  ],
+  url: [__("The link text is a bare URL.", "bears-accessibility"), SEVERITY.WARNING],
+  generic: [
+    __("The link text is generic (e.g. “click here”, “read more”) and does not describe its destination.", "bears-accessibility"),
+    SEVERITY.WARNING,
+  ],
+  duplicate: [
+    __("The same link text points to different destinations on this page.", "bears-accessibility"),
+    SEVERITY.WARNING,
+  ],
+  file: [
+    __("The link opens a file, but the link text does not say which file type.", "bears-accessibility"),
+    SEVERITY.SUGGESTION,
+  ],
+  new_tab: [
+    __("The link opens in a new tab without telling the user.", "bears-accessibility"),
+    SEVERITY.SUGGESTION,
+  ],
+  short: [
+    __("The link text may not describe its destination.", "bears-accessibility"),
+    SEVERITY.SUGGESTION,
+  ],
+};
+
+/** The paragraph after the fix, with the new link underlined. */
+const Preview = ({ parts }) =>
+  parts ? (
+    <div className="bears-link-preview">
+      <span className="bears-link-preview__label">{__("After the fix:", "bears-accessibility")}</span>{" "}
+      {parts.before}
+      <span className="bears-link-preview__link">{parts.link || "…"}</span>
+      {parts.after}
+    </div>
+  ) : null;
+
+const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
+  const [result, setResult] = useState(aiResult);
+  const [mode, setMode] = useState(initialMode(link, aiResult));
+  const [text, setText] = useState(result?.suggestion || "");
+  // Suggestions the BEARS filter rejected (they repeated the sentence): sent back
+  // to the AI as "do not propose again" and explained to the editor.
+  const [avoid, setAvoid] = useState(result?.rejected ? [result.rejected] : []);
+  const ai = useAiTask("audit-links");
+  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { dismiss } = useDispatch(STORE);
+
+  const apply = (attrs) => {
+    if (!attrs) return false;
+    updateBlockAttributes(block.clientId, attrs);
+    HighlightBlock(block, iframeBody, false);
+    return true;
+  };
+
+  const suggest = async (forceFix = "") => {
+    const response = await ai.run(
+      {
+        lang: contentLanguage(ctx.doc.docText()),
+        items: [
+          {
+            id: link.id,
+            text: link.text,
+            href: link.href,
+            title: link.title,
+            sentence: link.kind === "button" ? link.sentence : markedContext(link),
+            heading: ctx.doc.nearestHeading(block),
+            hint,
+            avoid,
+            force_fix: forceFix,
+          },
+        ],
+      },
+      { force: true },
+    );
+    const item = response?.items?.[link.id];
+    if (!item) return;
+    if (item.rejected) setAvoid((list) => [...new Set([...list, item.rejected])]);
+    setResult(item);
+    setMode(initialMode(link, item));
+    setText(item.suggestion || "");
+  };
+
+  const quickFix =
+    hint === "file"
+      ? ` (${fileTypeOf(link.href)})`
+      : hint === "new_tab"
+        ? // Goes into the page: content language, not the UI language.
+          ` (${newTabNote(contentLanguage(ctx.doc.docText()))})`
+        : null;
+
+  const duplicate = mode === "replace" && text.trim() && repeatsSentence(link, text);
+
+  return (
+    <div className="bears-link-fix">
+      <p>
+        <strong>{__("Link:", "bears-accessibility")}</strong> “{link.text || "—"}” →{" "}
+        <code>{link.href || "—"}</code>
+      </p>
+      {result?.reason && <p className="bears-ai-reason">{result.reason}</p>}
+
+      {quickFix && mode === "replace" && (
+        <>
+          <Preview parts={previewReplace(link, `${link.text}${quickFix}`)} />
+          <ApplyButton
+            label={sprintf(/* translators: %s: e.g. (PDF) */ __("Add “%s”", "bears-accessibility"), quickFix.trim())}
+            onClick={() => apply(appendToLinkText(block, link, quickFix))}
+          />
+          <Button variant="tertiary" onClick={() => setMode("write")}>
+            {__("Write a new link text instead", "bears-accessibility")}
+          </Button>
+        </>
+      )}
+
+      {mode === "rewrite" ? (
+        (() => {
+          // Can the rewrite be applied without losing formatting? If not, and the
+          // new link words already stand in the sentence, link those words instead.
+          const rewriteAttrs = rewriteSentence(block, link, result.rewrite);
+          const anchor = parseRewrite(result.rewrite, link.text)?.link || "";
+          const fallbackRelink = !rewriteAttrs && canRelink(link, anchor);
+          if (fallbackRelink) {
+            return (
+              <>
+                <p>
+                  {__(
+                    "This sentence has other formatting, so BEARS keeps the sentence and makes the words that already name the destination the link:",
+                    "bears-accessibility",
+                  )}
+                </p>
+                <Preview parts={previewRelink(link, anchor)} />
+                <ApplyButton
+                  label={__("Make these words the link", "bears-accessibility")}
+                  onClick={() => apply(relinkWords(block, link, anchor))}
+                />
+                <Button variant="tertiary" onClick={() => setMode("replace")}>
+                  {__("Write a new link text instead", "bears-accessibility")}
+                </Button>
+              </>
+            );
+          }
+          return (
+            <>
+              <p>
+                {__(
+                  "A new link text alone would repeat the sentence. Rewrite the sentence so the link itself says where it goes:",
+                  "bears-accessibility",
+                )}
+              </p>
+              <Preview parts={previewRewrite(link, result.rewrite)} />
+              {!rewriteAttrs && (
+                <Notice status="warning" isDismissible={false}>
+                  {__(
+                    "This sentence has other formatting too, so BEARS does not rewrite it automatically. Edit the sentence in the editor as shown above.",
+                    "bears-accessibility",
+                  )}
+                </Notice>
+              )}
+              {rewriteAttrs && (
+                <ApplyButton label={__("Use this sentence", "bears-accessibility")} onClick={() => apply(rewriteAttrs)} />
+              )}
+              <Button variant="tertiary" onClick={() => setMode("replace")}>
+                {__("Write a new link text instead", "bears-accessibility")}
+              </Button>
+            </>
+          );
+        })()
+      ) : mode === "relink" ? (
+        <>
+          <p>
+            {__(
+              "The sentence already says where the link goes. Make those words the link and remove the generic text.",
+              "bears-accessibility",
+            )}
+          </p>
+          <Preview parts={previewRelink(link, result.anchor)} />
+          <ApplyButton
+            label={__("Make these words the link", "bears-accessibility")}
+            onClick={() => apply(relinkWords(block, link, result.anchor))}
+          />
+          <Button variant="tertiary" onClick={() => setMode("replace")}>
+            {__("Write a new link text instead", "bears-accessibility")}
+          </Button>
+        </>
+      ) : quickFix && mode === "replace" ? null : (
+        <>
+          {isAiAvailable() && !quickFix && link.kind !== "button" && result?.rejected && (
+            // A new link text keeps repeating the sentence: ask for a rewritten sentence.
+            <AiButton onClick={() => suggest("rewrite")} busy={ai.status === "loading"}>
+              {__("Rewrite the sentence with AI", "bears-accessibility")}
+            </AiButton>
+          )}
+          {isAiAvailable() && !quickFix && !(result?.rejected && link.kind !== "button") && (
+            <AiButton onClick={() => suggest()} busy={ai.status === "loading"}>
+              {result
+                ? __("Suggest another link text", "bears-accessibility")
+                : __("Suggest link text with AI", "bears-accessibility")}
+            </AiButton>
+          )}
+          <AiStatus {...ai} onRetry={() => suggest()} />
+          {result?.rejected && !text.trim() && (
+            <Notice status="info" isDismissible={false}>
+              {result.rejected_why === "bad_rewrite"
+                ? sprintf(
+                    /* translators: %s: the rejected sentence */
+                    __(
+                      "The AI rewrote the sentence as “%s”, but it kept the old link text or cut a word in two, so BEARS did not offer it. Try again or write your own link text.",
+                      "bears-accessibility",
+                    ),
+                    result.rejected,
+                  )
+                : sprintf(
+                    /* translators: %s: the rejected link text */
+                    __(
+                      "The AI suggested “%s”, but those words are already in the sentence, so it would say the same thing twice. Let the AI rewrite the sentence, or write your own link text.",
+                      "bears-accessibility",
+                    ),
+                    result.rejected,
+                  )}
+            </Notice>
+          )}
+          <TextControl
+            label={__("New link text", "bears-accessibility")}
+            value={text}
+            onChange={setText}
+            help={__("Describe the destination or action. It must still read well in the sentence.", "bears-accessibility")}
+          />
+          {text.trim() && link.kind !== "button" && <Preview parts={previewReplace(link, text.trim())} />}
+          {duplicate && (
+            <Notice status="warning" isDismissible={false}>
+              {__(
+                "These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link.",
+                "bears-accessibility",
+              )}
+            </Notice>
+          )}
+          {duplicate && canRelink(link, text.trim()) && (
+            <Button variant="secondary" onClick={() => apply(relinkWords(block, link, text.trim()))}>
+              {__("Make the existing words the link", "bears-accessibility")}
+            </Button>
+          )}
+          <ApplyButton
+            onClick={() => apply(replaceLinkText(block, link, text.trim()))}
+            disabled={!text.trim()}
+            hint={__("Write the new link text first.", "bears-accessibility")}
+          />
+          {result?.fix === "relink" && canRelink(link, result.anchor) && (
+            <Button variant="tertiary" onClick={() => setMode("relink")}>
+              {__("Use the words already in the sentence", "bears-accessibility")}
+            </Button>
+          )}
+        </>
+      )}
+
+      {hint !== "empty" && (
+        <Button variant="tertiary" onClick={() => dismiss(dismissKey("links", link.id, link.hash))}>
+          {__("Keep the current text", "bears-accessibility")}
+        </Button>
+      )}
+    </div>
+  );
+};
+
+const LinkText = (block, iframeBody, ctx) => {
+  const links = extractLinks(block);
+  if (!links.length) return null;
+
+  // Page-wide index (same text → different targets), computed once per scan.
+  ctx._linkTextIndex =
+    ctx._linkTextIndex || buildLinkTextIndex(ctx.doc.allBlocks.flatMap(extractLinks));
+
+  const problems = [];
+  for (const link of links) {
+    const local = classifyLink(link, ctx._linkTextIndex);
+    const aiResult = getFreshResult(ctx.audit, "links", link.id, link.hash);
+    const dismissed = ctx.audit.dismissed[dismissKey("links", link.id, link.hash)];
+
+    if (dismissed) continue;
+    if (!local && !aiResult) continue;
+    // "short" texts are only reported if the AI confirms the problem.
+    if (local?.hint === "short" && !aiResult) continue;
+
+    const hint = local?.hint || "short";
+    const [what, severity] = MESSAGES[hint];
+    problems.push({
+      key: `LinkText:${link.id}`,
+      // Found by the AI (the rule alone would not report it).
+      source: !local || local.hint === "short" ? "ai" : "rule",
+      // The AI can only RAISE a suggestion to a warning ("fail"); it never lowers
+      // a deterministic error such as an empty link (that must keep blocking saving).
+      severity: aiResult?.verdict === "fail" && severity === SEVERITY.SUGGESTION ? SEVERITY.WARNING : severity,
+      what: aiResult && hint === "short" ? __("The link text does not describe its destination.", "bears-accessibility") : what,
+      why: __(
+        "Screen reader users often navigate by a list of links, out of context. The link text alone should tell where the link goes or what it does.",
+        "bears-accessibility",
+      ),
+      fixComponent: (
+        <FixComponent
+          key={aiResult ? "ai" : "plain"}
+          block={block}
+          iframeBody={iframeBody}
+          link={link}
+          hint={hint}
+          aiResult={aiResult}
+          ctx={ctx}
+        />
+      ),
+      block,
+    });
+  }
+  return problems;
+};
+LinkText.usesContext = true;
+
+export default LinkText;
