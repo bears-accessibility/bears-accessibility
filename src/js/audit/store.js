@@ -1,0 +1,90 @@
+/**
+ * Results of the batch AI audits (links, headings, language, tables).
+ *
+ * Every result is stored with the content hash of the item at audit time.
+ * Rules only show results whose hash still matches the current content, so an
+ * edited heading / link never shows a stale suggestion.
+ */
+import { createReduxStore, register } from "@wordpress/data";
+import { settings } from "../core/settings";
+import { dismissedFromCache, restoredFromCache } from "./persist";
+
+export const STORE = "bears-accessibility/audit";
+
+const DEFAULT_STATE = {
+  runs: {},
+  results: {},
+  // From the last stored check of this post (by content hash), see persist.js.
+  restored: restoredFromCache(settings.auditCache),
+  restoredAt: settings.auditCache?.savedAt || 0,
+  dismissed: dismissedFromCache(settings.auditCache),
+};
+
+const reducer = (state = DEFAULT_STATE, action) => {
+  switch (action.type) {
+    case "SET_RUN":
+      return {
+        ...state,
+        runs: { ...state.runs, [action.audit]: { ...state.runs[action.audit], ...action.run } },
+      };
+    case "SET_RESULTS":
+      return {
+        ...state,
+        results: { ...state.results, [action.audit]: action.results },
+      };
+    case "SET_IMAGE_RESULT":
+      // Alt-text suggestions are per image, keyed by image + context hash (not clientId).
+      return {
+        ...state,
+        results: { ...state.results, images: { ...(state.results.images || {}), [action.key]: action.result } },
+      };
+    case "DISMISS":
+      return { ...state, dismissed: { ...state.dismissed, [action.key]: true } };
+    default:
+      return state;
+  }
+};
+
+const actions = {
+  setRun: (audit, run) => ({ type: "SET_RUN", audit, run }),
+  setResults: (audit, results) => ({ type: "SET_RESULTS", audit, results }),
+  dismiss: (key) => ({ type: "DISMISS", key }),
+  setImageResult: (key, result) => ({ type: "SET_IMAGE_RESULT", key, result }),
+};
+
+const selectors = {
+  getRun: (state, audit) => state.runs[audit] || { status: "idle" },
+  getState: (state) => state,
+};
+
+export const store = createReduxStore(STORE, { reducer, actions, selectors });
+register(store);
+
+/**
+ * Result for an item if it is still valid for the current content: from this
+ * session's check, or else from the stored earlier check (matched by hash).
+ */
+export const getFreshResult = (auditState, audit, id, currentHash) => {
+  let entry = auditState?.results?.[audit]?.[id];
+  if (!entry || entry.hash !== currentHash) {
+    const stored = auditState?.restored?.[audit]?.results?.[currentHash];
+    entry = stored ? { ...stored, hash: currentHash } : null;
+  }
+  if (!entry) return null;
+  if (auditState.dismissed?.[dismissKey(audit, id, currentHash)]) return null;
+  return entry;
+};
+
+/**
+ * Dismissal key that survives a reload: ids start with the block clientId
+ * (new on every load), so only the part after the first "|" is kept.
+ */
+/** Stored alt-text suggestion for an image (this session, or the stored earlier one). */
+export const getImageResult = (auditState, key) =>
+  auditState?.results?.images?.[key] || auditState?.restored?.images?.results?.[key] || null;
+
+export const dismissKey = (audit, id, currentHash) => {
+  const s = String(id);
+  const stable = s.includes("|") ? s.slice(s.indexOf("|") + 1) : "";
+  return `${audit}:${currentHash}:${stable}`;
+};

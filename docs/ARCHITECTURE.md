@@ -1,0 +1,136 @@
+# BEARS 1.1.0 – Architecture and developer guide
+
+> The code base is **JavaScript (JSX)**, compiled by `wp-scripts` (Babel). TypeScript is not used; `wp-scripts` would compile `.ts/.tsx` files too, so files can be migrated one by one later if needed.
+
+## Layers
+
+```
+Editor (browser)                               WordPress (PHP)                         Provider
+─────────────────────────────────────────      ─────────────────────────────────       ─────────
+src/js/rules/*            rules                includes/ai/class-rest-controller.php
+  ├ deterministic detection (instant)          POST /bears-accessibility/v1/ai/{task}
+  └ fixComponent (repair form)                       │
+src/js/audit/*            batch AI audits      includes/ai/class-ai-service.php
+  collectors → 1 request per audit type ────►    timeout, failover, JSON schema,   ──► wp_ai_client_prompt()
+  store (result + content hash)                  transient cache                         (Connectors → Gemini…)
+src/js/ai/client.js       queue (2 parallel),  includes/ai/tasks/*
+  retry (2 s, 6 s + jitter), cache               prompt + schema + validation per task
+```
+
+## Request budget
+
+Checking every heading, link and passage with a separate AI call does not scale (cost, latency, 503/429 errors). BEARS uses a funnel instead:
+
+| Level | What runs | Cost | When |
+|---|---|---|---|
+| 1. Local pre-filter | heuristics in `core/links.js`, `core/language.js`, `audit/collectors.js` | 0 requests | continuously, on every edit |
+| 2. Batch AI audit | `audit-links`, `audit-headings`, `audit-language`, `audit-tables` | **max. 4 requests in total**, candidates only | "Run AI content check" button |
+| 3. Incremental re-run | only items whose content hash changed are re-sent | 0–4 requests | subsequent runs |
+| 4. Single-item suggestion | `alt-text`, `alt-shorten`, `table-caption`, single-item `audit-links` | 1 request per click | inside a fix form |
+
+A batch response returns **both the verdict and the suggestion**, so there is no separate "detect" and "repair" round.
+
+## Adding a rule
+
+1. **JS rule:** `src/js/rules/MyRule.jsx`
+   ```js
+   const MyRule = (block, iframeBody, ctx) => {
+     // ctx.doc:   buildDocumentContext (textOf, surroundingText, nearestHeading, sectionExcerpt…)
+     // ctx.audit: batch AI results (getFreshResult(ctx.audit, "audit-key", id, hash))
+     if (!problem) return null;
+     return { severity: SEVERITY.WARNING, what, why, fixComponent: <Fix … />, block };
+     // or several problems: return [ {...}, {...} ]  (give each a unique `key`)
+   };
+   MyRule.usesContext = true;
+   export default MyRule;
+   ```
+2. Register it in `src/js/rules/BlockRuleCollection.js`: `export { default as MyRule } from "./MyRule";`
+3. **If AI is needed:** add `includes/ai/tasks/class-my-task.php` (extend `Task`: `id()`, `system_instruction()`, `schema()`, `prepare()`, `validate()`) and register it in the `Rest_Controller` constructor or via the `bears_accessibility_ai_tasks` filter.
+   - Single item: call `useAiTask("my-task")` in the fix component.
+   - Many items: add a collector to `src/js/audit/collectors.js` and an entry to `AUDITS`.
+4. Tests: `src/js/__tests__/` (`npm run test:unit`).
+
+## Sidebar UI
+
+- **Header:** "BEARS" (WordPress title row) → full name + ⚙ (admins) → **two-step status**:
+  1. **Structure** – rule-based, always on ("Structure: 1 error, 2 warnings" / "no issues").
+  2. **Meaning** – AI, on request or on save ("not checked yet" + *Check meaning with AI* / "checking…" / "N suggestions · Check again" / "not checked – AI is turned off").
+  A clean structure is never shown as "everything is fine" while the meaning check has not run. Problems carry `source: "rule" | "ai"`; AI-found cards show an "AI" badge.
+- **Issue card (`IssueCard.jsx`):** "● 3 / 9 · Images ‹ ›" (severity dot, position, category, navigation), plain-language title, one sentence on who is affected, optional thumbnail, collapsible "More information" (long explanation + WCAG link), then the rule's fix form.
+- Titles, impact sentences, categories and WCAG references come from `core/ruleMeta.js`; a rule can override `title`, `impact`, `thumbnail` per problem. The long `why` text becomes "More information".
+- **Apply** (`ApplyButton.jsx`) is never disabled: when the form is incomplete it shows the rule's `hint`; after a fix a "Fixed." snackbar confirms it. `onClick` may return `false` when the edit could not be applied.
+
+## Severities
+
+| severity | meaning | blocks saving? |
+|---|---|---|
+| `error` | deterministic, certain WCAG failure (missing alt, empty link, missing table header) | yes |
+| `warning` | likely failure, needs human judgement (generic link text, suspicious alt) | no |
+| `suggestion` | AI or heuristic improvement proposal | no |
+
+Classification rule: **error** = certain WCAG A/AA failure that a deterministic rule can prove; **warning** = probable failure that depends on context; **suggestion** = improvement beyond the minimum, or found by the AI. The AI can never produce an `error`.
+
+Previously every detected issue locked saving. With uncertain AI findings this is not acceptable, so only `error` locks. **Behaviour change:** `ImgAltLength`, `TableCaption`, `HeadingLength`, `SmallFontSize` (no WCAG requirement), `HeadingSequence` and `HeadingStartAtH2` (structure best practice, should not block saving) are now `warning`.
+
+## Two languages, never mixed
+
+| What | Language | Source |
+|---|---|---|
+| BEARS interface, rule texts, AI "reason" explanations | **admin UI language** of the editing user | `get_user_locale()` → `ui_lang` sent with every AI request |
+| Everything inserted into the page: alt text, link text, heading, caption, lang markup baseline | **content language** | element `lang` → post/site language → detected from the text if the setting is clearly wrong (`contentLanguage()`, `resolveLanguage()`) |
+
+Example: English admin editing a Hungarian page → English sidebar and English explanations, Hungarian suggestions. And the other way round.
+
+## Language (step 0 of every text-generating rule)
+
+`core/language.js → resolveLanguage()`:
+
+1. element-level `lang` on the block or an ancestor block (the editor iframe's `<html lang>` is ignored – it reflects the **admin UI** language);
+2. post language (Polylang / WPML / `bears_accessibility_post_language` filter), otherwise the site language (`get_bloginfo('language')`);
+3. otherwise detection from surrounding text (stop-word based, no dependency);
+4. if the configured language reliably differs from the text language → warning + `PageLanguage` rule.
+
+## Reliability (503, cURL error 28, retired models)
+
+- **Timeout:** the core default is 30 s, which vision calls often exceed. BEARS sets `RequestOptions::setTimeout()` per task (text 45 s, vision 75 s).
+- **Smaller image:** the `large` (≈1024 px) size is sent, not the original upload.
+- **Model selection order:** (1) successor learned from an earlier "model retired" error, (2) `text_models` / `vision_models` from the BEARS settings, (3) if none are configured, the preferred models of the WordPress AI plugin – the same list the Media Library "Generate Alt Text" uses, (4) WordPress default selection.
+- **Failover:** on 503/429/timeout the next attempt is used. On a retired model (404 "no longer available … use models/xyz") the successor named in the error is tried immediately and remembered (`bears_accessibility_ai_learned_models` option).
+- **Retry:** client-side (2 s and 6 s with jitter), so a single PHP request never waits for several timeouts in a row. Retired-model errors are not retried.
+- **Cache:** server-side transients (same prompt + image → no new request), client-side memory.
+
+### Settings → BEARS
+
+WordPress 7.0 has no UI for provider/model priority (core ticket #65358): without a preference the first matching model of the first registered provider (≈ plugin activation order) wins, and failures are not retried with another provider. The BEARS settings page fills this gap for BEARS requests:
+
+- **Connected AI providers** – listed from the AI Client provider registry (`Model_Catalog`), cached for 12 h, "Refresh model list" button. Only configured providers (with credentials in Connectors) are shown; models are split into text-only and image-capable.
+- **Automatic (default)** – learned successor → WordPress AI plugin's preferred models (same as the Media Library) → WordPress default. The resolved chain is shown on the page.
+- **Custom order** – preferred model + 2 fallbacks, separately for image descriptions (only image-capable models are offered) and for text checks; optional fallback to the automatic chain.
+- **Test** buttons – a tiny live request per model (`/bears-accessibility/v1/settings/test`), showing which model answered and how fast, or the provider's error.
+- **Advanced** – timeouts; list and reset of automatically learned successor models.
+
+Settings are stored in the `bears_accessibility_ai` option and can still be overridden in code with the `bears_accessibility_ai_settings` filter.
+
+## Stored AI results (persistence)
+
+Block clientIds change on every editor load, so AI results are keyed by a **content hash** of the item (link + paragraph, heading text, table rows, passage, image key = url + caption + link + nearest heading).
+
+- `src/js/audit/persist.js` builds a snapshot `{ audits: { links: { checked: [hash], results: { hash: result } }, … }, dismissed: [...], ui }` of the items that still exist, debounced 1.5 s.
+- Saved with `POST /bears-accessibility/v1/audit-cache/{post_id}` (capability `edit_post`) into the `_bears_ai_audit` post meta (format version `v`, max. 300 KB, max. 500 dismissals). A plain `update_post_meta`: no revision, the post is not marked as changed.
+- PHP prints it into the editor settings (`auditCache`); the audit store starts from it (`restored`, `dismissed`).
+- An unchanged item finds its earlier result by hash; a changed one counts as "changes since the last check" and only these are re-sent ("Check changes"). "Check again" re-sends everything.
+- `ui` records the admin language of the stored `reason` texts; after an admin-language change the reasons are dropped on restore (suggestions are in the content language and stay).
+- AI severities: a result may raise a suggestion to a warning, never lower an error.
+
+## Uninstall
+
+`uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`), the `_bears_ai_audit` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.
+
+## Open items
+
+- [x] **Core "Mark as decorative"**: verified on WordPress 7.0 – the attribute is `isDecorative` (saved as `alt="" role="none"`). BEARS still looks it up at runtime (`coreDecorativeAttr`); when it exists, only the core flag counts.
+- [ ] Parameter format of `using_model_preference()` (string vs. `[provider, model]`) on the installed WordPress version.
+- [x] Hungarian translations: `tools/i18n/hu_HU.py` → `python3 tools/i18n/make-translations.py` builds `languages/*.po/.mo/.json`. Bundled files take precedence over an older wordpress.org language pack. The script fails if a new string has no translation.
+- [ ] Verify the model listing (`Model_Catalog`) and the vision test against the real Google / OpenAI / Anthropic provider plugins.
+- [ ] Optional: also register the tasks as Abilities API abilities (MCP / other plugins).
+- [ ] 1.2: offer both decorative and informative when the image role is uncertain; colour swatches for contrast fixes; remove unused image code.

@@ -1,19 +1,22 @@
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
+import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
+import HeadingPreview from "../HeadingPreview";
 
-const FixComponent = ({ block, iframeBody, correctHeading }) => {
+const FixComponent = ({ block, iframeBody, correctHeading, previous }) => {
   const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const text = block.attributes.content;
   return (
-    <div>
-      <p>
-        {__(
-          `Transform this into a level ${correctHeading} header.`,
-          "bears-accessibility",
-        )}
-      </p>
+    <div className="bears-link-fix">
+      <HeadingPreview
+        from={{ level: block.attributes.level, text }}
+        to={{ level: correctHeading, text }}
+        previous={previous}
+      />
       <ApplyButton
+        label={sprintf(/* translators: %d: heading level */ __("Change to H%d", "bears-accessibility"), correctHeading)}
         onClick={() => {
           updateBlockAttributes(block.clientId, {
             ...block.attributes,
@@ -28,13 +31,20 @@ const FixComponent = ({ block, iframeBody, correctHeading }) => {
 
 const HeadingSequence = (block, iframeBody, context) => {
   let correctHeading = null;
+  let previous = null;
   const isValid = () => {
     if (block.name !== "core/heading") return false;
 
     const currentHeading = block.attributes.level;
-    if (currentHeading == 1) return false;
+    if (currentHeading == 1) {
+      // Not this rule's problem (HeadingStartAtH2), but it is the previous heading of the next one.
+      context.lastHeading = 1;
+      context.lastHeadingText = block.attributes.content;
+      return false;
+    }
 
     const lastHeading = context.lastHeading;
+    previous = context.lastHeadingText ? { level: lastHeading, text: context.lastHeadingText } : null;
     let isInvalid = false;
 
     if (lastHeading === 1 && currentHeading !== 2) {
@@ -48,6 +58,7 @@ const HeadingSequence = (block, iframeBody, context) => {
     }
 
     context.lastHeading = currentHeading;
+    context.lastHeadingText = block.attributes.content;
 
     if (isInvalid) return true;
     return false;
@@ -67,6 +78,7 @@ const HeadingSequence = (block, iframeBody, context) => {
   );
 
   return {
+    severity: SEVERITY.WARNING,
     what,
     why,
     fixComponent: (
@@ -74,6 +86,7 @@ const HeadingSequence = (block, iframeBody, context) => {
         block={block}
         iframeBody={iframeBody}
         correctHeading={correctHeading}
+        previous={previous}
       />
     ),
     block,

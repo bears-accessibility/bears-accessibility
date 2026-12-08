@@ -4,53 +4,301 @@
     padding-top: 5px;
     padding-bottom: 5px;
   }
+}
 
-  h2 {
-    font-size: 18px;
+/* ---------- Sidebar layout (1.1) ---------- */
+.bears-sidebar {
+  font-size: 13px;
+  line-height: 1.5;
+}
+/* Two-step status: 1 = structure (rules), 2 = meaning (AI). */
+.bears-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 16px;
+  font-size: 12px;
+  line-height: 1.4;
+  border-bottom: 1px solid #e0e0e0;
+
+  &__num {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  &__body {
+    flex: 1;
+    min-width: 0;
+    strong { display: block; font-size: 13px; font-weight: 600; }
+    span { display: block; }
+    .components-button.is-link { font-size: 12px; }
+    .components-button.bears-ai-button { margin: 8px 0 0; }
+    .components-spinner { margin: 4px 0 0; }
   }
 
-  h2,
-  label {
-    color: var(--wp-admin-theme-color);
+  &--error { background: #fce8e8; color: #8a1f1f; }
+  &--warning { background: #fcf3dc; color: #6b4e00; }
+  &--suggestion, &--found { background: #e6f0fa; color: #0b4a7c; }
+  &--ok { background: #e7f5ea; color: #1e5b2e; }
+  &--pending, &--off { background: #f6f7f7; color: #1e1e1e; }
+  &--pending span, &--off span { color: #50575e; }
+  &--off .bears-step__num, &--off strong { color: #757575; }
+  &--failed { background: #fce8e8; color: #8a1f1f; }
+}
+.bears-ai-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #e6f0fa;
+  color: #0b4a7c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bears-identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 12px;
+
+  min-height: 32px;
+  &__name { color: #50575e; }
+}
+
+.bears-empty { padding: 16px; margin: 0; }
+
+.bears-issue {
+  padding: 12px 16px 16px;
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #50575e;
+    margin-bottom: 8px;
   }
+  &__head { display: flex; gap: 10px; align-items: flex-start; }
+  &__thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+    border: 1px solid #e0e0e0;
+  }
+  /* Override the editor's uppercase 11px h3 style inside sidebars. */
+  h3.bears-issue__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: none;
+    color: #1e1e1e;
+  }
+  &__impact { margin: 2px 0 0; color: #50575e; }
+  &__more {
+    margin: 8px 0 12px;
+    font-size: 12px;
+    summary { cursor: pointer; color: var(--wp-admin-theme-color, #3858e9); }
+    p { margin: 6px 0 0; color: #50575e; }
+  }
+  &__fix {
+    /* Beat core's .components-button.has-icon.has-text { justify-content: flex-start }. */
+    .components-button.btn-apply,
+    .components-button.btn-apply.has-icon.has-text { width: 100%; justify-content: center; margin-top: 12px; }
+    .components-base-control { margin-bottom: 12px; }
+  }
+}
+.bears-dot { margin-right: 4px; }
+.bears-issue--error .bears-dot { color: #b32d2e; }
+.bears-issue--warning .bears-dot { color: #dba617; }
+.bears-issue--suggestion .bears-dot { color: #2271b1; }
+.bears-apply-hint { color: #b32d2e; font-size: 12px; margin: 8px 0 0; }
 
-  .components-panel__body {
-    h2:first-of-type {
-      text-align: center;
-    }
+.wp-block.bears-accessibility-highlighted-block {
+  outline: 2px solid #d63638;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(214, 54, 56, 0.18);
 
-    h2:not(:first-of-type) {
-      border-bottom: 2px solid var(--wp-admin-theme-color);
-    }
-
-    .btn-apply {
-      width: 100%;
-      justify-content: center;
-    }
-
-    section {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
-
-      button {
-        justify-content: center;
-        flex: 1;
-      }
-    }
-
-    .components-checkbox-control {
-      margin-bottom: 10px;
-    }
-
-    .components-text-control__input {
-      margin-bottom: 10px;
-    }
+  &.bears-accessibility-highlighted-block--warning {
+    outline-color: #dba617;
+    box-shadow: 0 0 0 6px rgba(219, 166, 23, 0.22);
+  }
+  &.bears-accessibility-highlighted-block--suggestion {
+    outline-color: #2271b1;
+    box-shadow: 0 0 0 6px rgba(34, 113, 177, 0.18);
   }
 }
 
-.wp-block.bears-accessibility-highlighted-block {
-  outline: 2px solid red;
-  box-shadow: 0 0 8px 10px rgba(255, 0, 0, 0.4);
+/* ---------- BEARS 1.1: severities, AI panel ---------- */
+.bears-severity {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  &--error { background: #fce8e8; color: #8a1f1f; }
+  &--warning { background: #fcf3dc; color: #6b4e00; }
+  &--suggestion { background: #e6f0fa; color: #0b4a7c; }
+}
+.bears-ai-reason { font-style: italic; color: #3c434a; }
+.bears-ai-status { display: flex; align-items: center; gap: 4px; }
+.bears-audit-help { color: #50575e; font-size: 12px; }
+.bears-audit-runs { margin: 12px 0 0; li { margin-bottom: 6px; } }
+.bears-error { color: #b32d2e; }
+
+/* Core-like AI button + role badge */
+.bears-fix--alt > * + * { margin-top: 12px; }
+/* Higher specificity than core's .components-button.has-icon.has-text (flex-start). */
+.components-button.bears-ai-button,
+.components-button.bears-ai-button.has-icon.has-text {
+  width: 100%;
+  justify-content: center;
+  margin: 8px 0;
+}
+.bears-ai-result {
+  border-left: 3px solid var(--wp-admin-theme-color, #3858e9);
+  padding: 4px 0 4px 10px;
+  margin: 8px 0;
+}
+.bears-role {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f0f0f0;
+  &--decorative { background: #f0f0f0; color: #3c434a; }
+  &--functional { background: #e6f0fa; color: #0b4a7c; }
+  &--complex { background: #fcf3dc; color: #6b4e00; }
+  &--text { background: #fcf3dc; color: #6b4e00; }
+  &--informative { background: #e7f5ea; color: #1e5b2e; }
+}
+.bears-alt-help {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bears-lang-notice .bears-ai-button.components-button { background: #fff; }
+
+/* R5 table header fix: option list + column name inputs */
+.bears-table-fix {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  .bears-ai-reason { margin: 0; }
+  .components-radio-control__group-wrapper,
+  .components-radio-control .components-v-stack { gap: 10px; }
+  .components-radio-control__label,
+  .components-radio-control label { line-height: 1.4; }
+}
+.bears-table-fix__labels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 24px;
+}
+
+/* R2 link fix: preview of the paragraph after the fix */
+.bears-link-fix {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  > p { margin: 0; }
+}
+.bears-link-preview {
+  padding: 8px 10px;
+  border-left: 3px solid #3858e9;
+  background: #f6f7f7;
+  line-height: 1.5;
+}
+.bears-link-preview__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #50575e;
+}
+.bears-link-preview__link {
+  color: #3858e9;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+/* Heading fixes: before → after preview */
+.bears-heading-preview__change {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+.bears-heading-preview__line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.bears-heading-preview__arrow {
+  color: #3858e9;
+  font-weight: 600;
+  padding-left: 6px;
+}
+.bears-heading-preview__removed { color: #b32d2e; font-style: italic; }
+.bears-heading-preview__context {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #dcdcde;
+  font-size: 12px;
+  color: #50575e;
+}
+.bears-level-chip {
+  flex: none;
+  min-width: 26px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #3858e9;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  &.is-paragraph { background: #757575; }
+}
+
+/* Long button labels (translations!) wrap instead of overflowing the sidebar. */
+.bears-link-fix .components-button {
+  white-space: normal;
+  height: auto;
+  min-height: 36px;
+  text-align: center;
+  justify-content: center;
+}
+
+/* Image of text: preview of the real text that goes on the page */
+.bears-text-preview {
+  table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 12px; }
+  caption { text-align: left; font-weight: 600; padding-bottom: 2px; }
+  th, td { border: 1px solid #dcdcde; padding: 2px 4px; text-align: left; vertical-align: top; }
+  th { background: #f0f0f1; }
+  p, ul { margin: 4px 0 0; font-size: 12px; }
+}
+
+.components-panel__body .bears-code-editor-note,
+.bears-code-editor-note {
+  margin: 0;
+  padding: 16px;
+  color: #50575e;
+  line-height: 1.5;
 }

@@ -3,6 +3,7 @@ import { __ } from "@wordpress/i18n";
 import { FontSizePicker, Notice } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
+import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
 
 const convertFontSizeToPx = (fontSize, element) => {
@@ -25,6 +26,9 @@ const convertFontSizeToPx = (fontSize, element) => {
   return null;
 };
 
+/** Default suggestion: 16 px, the usual browser body text size. */
+const READABLE_SIZE = "16px";
+
 const FixComponent = ({
   block,
   iframeBody,
@@ -32,7 +36,9 @@ const FixComponent = ({
   presetFontSizes,
   element,
 }) => {
-  const [fontSize, setFontSize] = useState(currentFontSize);
+  // Start from a readable body size, so one click on Apply fixes it
+  // (starting from the failing size left Apply disabled).
+  const [fontSize, setFontSize] = useState(READABLE_SIZE);
   const [smallFontSize, setSmallFontSize] = useState(false);
 
   const { updateBlockAttributes } = useDispatch("core/block-editor");
@@ -49,7 +55,8 @@ const FixComponent = ({
     <div>
       <FontSizePicker
         value={fontSize}
-        onChange={(value) => setFontSize(value)}
+        // The slider can return a bare number: store it with a unit.
+        onChange={(value) => setFontSize(typeof value === "number" ? `${value}px` : value)}
         withSlider={true}
         withReset={false}
         fontSizes={presetFontSizes}
@@ -113,12 +120,17 @@ const SmallFontSize = (block, iframeBody, editorSettings) => {
     return null;
   }
 
-  const what =
-    "No text should be smaller than 9pt (12 px) and body text should be at least 12 points (pt), or around 16 pixels (px)";
-  const why =
-    "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content.";
+  const what = __(
+    "No text should be smaller than 9pt (12 px) and body text should be at least 12 points (pt), or around 16 pixels (px)",
+    "bears-accessibility",
+  );
+  const why = __(
+    "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content.",
+    "bears-accessibility",
+  );
 
   return {
+    severity: SEVERITY.WARNING,
     what,
     why,
     fixComponent: (

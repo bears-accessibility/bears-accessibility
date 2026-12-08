@@ -1,0 +1,135 @@
+<?php
+/**
+ * Lists the AI models available through the providers connected in
+ * Settings → Connectors (WordPress AI Client provider registry).
+ *
+ * Listing may call the provider's API (e.g. Gemini "models" endpoint),
+ * so the result is cached and refreshed on demand from the settings page.
+ *
+ * @package Bears\Accessibility
+ */
+
+namespace Bears\Accessibility\AI;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+final class Model_Catalog {
+
+	const TRANSIENT = 'bears_accessibility_ai_models';
+
+	/**
+	 * @return array{providers: list<array{id:string,name:string,models:list<array{id:string,name:string,vision:bool}>}>, errors: array<string,string>, fetched: int}
+	 */
+	public static function get( bool $refresh = false ): array {
+		if ( ! $refresh ) {
+			$cached = get_transient( self::TRANSIENT );
+			if ( is_array( $cached ) ) {
+				return $cached;
+			}
+		}
+
+		$result = array(
+			'providers' => array(),
+			'errors'    => array(),
+			'fetched'   => time(),
+		);
+
+		if ( ! class_exists( '\WordPress\AiClient\AiClient' ) ) {
+			return $result;
+		}
+
+		try {
+			$registry = \WordPress\AiClient\AiClient::defaultRegistry();
+			$ids      = $registry->getRegisteredProviderIds();
+		} catch ( \Throwable $e ) {
+			$result['errors']['registry'] = $e->getMessage();
+			return $result;
+		}
+
+		foreach ( $ids as $provider_id ) {
+			try {
+				if ( ! $registry->isProviderConfigured( $provider_id ) ) {
+					continue; // Registered but no credentials in Connectors.
+				}
+				$class    = $registry->getProviderClassName( $provider_id );
+				$provider = $class::metadata();
+				$models   = array();
+
+				foreach ( $class::modelMetadataDirectory()->listModelMetadata() as $model ) {
+					if ( ! self::supports_text_generation( $model ) ) {
+						continue;
+					}
+					$models[] = array(
+						'id'     => $model->getId(),
+						'name'   => $model->getName(),
+						'vision' => self::supports_image_input( $model ),
+					);
+				}
+
+				usort(
+					$models,
+					static function ( $a, $b ) {
+						return strcmp( $a['id'], $b['id'] );
+					}
+				);
+
+				$result['providers'][] = array(
+					'id'     => (string) $provider_id,
+					'name'   => $provider->getName(),
+					'models' => $models,
+				);
+			} catch ( \Throwable $e ) {
+				$result['errors'][ (string) $provider_id ] = $e->getMessage();
+			}
+		}
+
+		set_transient( self::TRANSIENT, $result, 12 * HOUR_IN_SECONDS );
+		return $result;
+	}
+
+	/** "provider::model" keys of all listed models (for validation). */
+	public static function keys( bool $vision_only = false ): array {
+		$keys = array();
+		foreach ( self::get()['providers'] as $provider ) {
+			foreach ( $provider['models'] as $model ) {
+				if ( ! $vision_only || $model['vision'] ) {
+					$keys[] = $provider['id'] . '::' . $model['id'];
+				}
+			}
+		}
+		return $keys;
+	}
+
+	private static function supports_text_generation( $model ): bool {
+		$wanted = class_exists( '\WordPress\AiClient\Providers\Models\Enums\CapabilityEnum' )
+			? \WordPress\AiClient\Providers\Models\Enums\CapabilityEnum::textGeneration()->value
+			: 'text_generation';
+		foreach ( $model->getSupportedCapabilities() as $capability ) {
+			if ( $wanted === $capability->value ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Does the model accept text + image input (needed for alt text)? */
+	private static function supports_image_input( $model ): bool {
+		if ( ! class_exists( '\WordPress\AiClient\Messages\Enums\ModalityEnum' ) ) {
+			return false;
+		}
+		$wanted = array(
+			\WordPress\AiClient\Messages\Enums\ModalityEnum::text(),
+			\WordPress\AiClient\Messages\Enums\ModalityEnum::image(),
+		);
+		// Compare with the SDK's own enum value (it is not the snake_case constant).
+		$option_name = \WordPress\AiClient\Providers\Models\Enums\OptionEnum::inputModalities()->value;
+		foreach ( $model->getSupportedOptions() as $option ) {
+			if ( $option_name === $option->getName()->value ) {
+				return $option->isSupportedValue( $wanted );
+			}
+		}
+		return false;
+	}
+}

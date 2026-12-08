@@ -1,9 +1,13 @@
 import { useState, useEffect } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { ColorPicker, Notice } from "@wordpress/components";
+import { Button, ColorPicker, Notice } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
-import { calculateContrast, getParentWithBackground } from "../ColorHelper";
+import {
+  calculateContrast,
+  getParentWithBackground,
+  suggestAccessibleColor,
+} from "../ColorHelper";
 import ApplyButton from "../ApplyButton";
 
 const FONT_WEIGHT_BOLD = 700;
@@ -41,10 +45,22 @@ const FixComponent = ({
     <div>
       <p>
         {__(
-          "Change the color of the element to increase it's contrast.",
+          "Change the color of the element to increase its contrast.",
           "bears-accessibility",
         )}
       </p>
+      {suggestAccessibleColor(currentColor, backgroundColor, REQUIRED_CONTRAST) && (
+        <p>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              setColor(suggestAccessibleColor(currentColor, backgroundColor, REQUIRED_CONTRAST))
+            }
+          >
+            {__("Use the closest compliant colour", "bears-accessibility")}
+          </Button>
+        </p>
+      )}
       <ColorPicker
         color={color}
         onChange={(val) => {

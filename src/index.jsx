@@ -2,24 +2,85 @@ import { __ } from "@wordpress/i18n";
 import { PluginSidebar } from "@wordpress/editor";
 import { registerPlugin } from "@wordpress/plugins";
 import { useSelect } from "@wordpress/data";
+import { useEffect, useState } from "@wordpress/element";
+import "./js/core/registerExtensions";
+import "./js/audit/store";
 import CleanUpComponent from "./js/CleanUpComponent";
 import SideBar from "./js/SideBar";
 
-const BearsAccessibilityRepairSystem = () => {
-  const isOpen = useSelect((select) =>
-    select("core/edit-post").isPluginSidebarOpened(),
-  );
+/** Body of the editor canvas iframe, or null (code editor, not loaded yet). */
+const findCanvasBody = () => {
+  const frame =
+    document.querySelector('iframe[name="editor-canvas"]') ||
+    document.querySelector("iframe");
+  const body = frame?.contentDocument?.body;
+  return body && body.childElementCount ? body : null;
+};
 
-  const iframeBody = document.querySelector("iframe")?.contentDocument.body;
+/**
+ * Tracks the canvas body. The iframe is destroyed in the code editor and
+ * recreated when switching back, so a one-off querySelector goes stale and
+ * the sidebar stayed empty until the next re-render (e.g. saving).
+ */
+const useCanvasBody = (mode) => {
+  const [body, setBody] = useState(findCanvasBody);
+
+  useEffect(() => {
+    let frame = null;
+    const update = () => {
+      const next = findCanvasBody();
+      setBody((prev) => (prev === next ? prev : next));
+    };
+    const onLoad = () => update();
+    const watchFrame = () => {
+      const f = document.querySelector('iframe[name="editor-canvas"]') || document.querySelector("iframe");
+      if (f !== frame) {
+        frame?.removeEventListener("load", onLoad);
+        frame = f;
+        frame?.addEventListener("load", onLoad);
+      }
+      update();
+    };
+    const observer = new MutationObserver(watchFrame);
+    observer.observe(document.body, { childList: true, subtree: true });
+    watchFrame();
+    // The iframe's body is filled after it is attached; poll briefly.
+    const timer = setInterval(update, 500);
+    return () => {
+      observer.disconnect();
+      clearInterval(timer);
+      frame?.removeEventListener("load", onLoad);
+    };
+  }, [mode]);
+
+  return body && body.isConnected ? body : null;
+};
+
+const BearsAccessibilityRepairSystem = () => {
+  const { isOpen, mode } = useSelect((select) => ({
+    isOpen: select("core/edit-post").isPluginSidebarOpened(),
+    mode:
+      select("core/editor").getEditorMode?.() ??
+      select("core/edit-post").getEditorMode?.(),
+  }));
+
+  const iframeBody = useCanvasBody(mode);
+  const codeEditor = mode === "text";
 
   return (
     <PluginSidebar
       name="bears-accessibility"
-      title={__("BEARS – Block Editor Accessibility Repair System", "bears-accessibility")}
+      title="BEARS"
       icon={"universal-access-alt"}
     >
-      {(isOpen && iframeBody && <SideBar iframeBody={iframeBody} />) ||
-        (iframeBody && <CleanUpComponent iframeBody={iframeBody} />)}
+      {isOpen && codeEditor && (
+        <p className="bears-code-editor-note">
+          {__("BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues.", "bears-accessibility")}
+        </p>
+      )}
+      {!codeEditor &&
+        ((isOpen && iframeBody && <SideBar iframeBody={iframeBody} />) ||
+          (iframeBody && <CleanUpComponent iframeBody={iframeBody} />))}
     </PluginSidebar>
   );
 };

@@ -1,0 +1,88 @@
+/**
+ * Helpers for block rich text (string or RichTextData since WP 6.5).
+ */
+
+export const toHtml = (value) => {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  if (typeof value.toHTMLString === "function") return value.toHTMLString();
+  return String(value);
+};
+
+export const normalizeWs = (text) =>
+  (text || "").replace(/[\s ]+/g, " ").trim();
+
+let parser = null;
+export const parseHtml = (html) => {
+  parser = parser || new window.DOMParser();
+  return parser.parseFromString(`<body>${html || ""}</body>`, "text/html")
+    .body;
+};
+
+export const toPlainText = (value) =>
+  normalizeWs(parseHtml(toHtml(value)).textContent);
+
+export const truncate = (text, max) =>
+  text.length > max ? `${text.slice(0, max - 1)}…` : text;
+
+/** FNV-1a 32 bit – stable content fingerprint for caching / staleness. */
+export const hash = (input) => {
+  const str = typeof input === "string" ? input : JSON.stringify(input);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36);
+};
+
+/** Rich-text attributes of a block that may contain links / foreign text. */
+export const RICH_TEXT_ATTRIBUTES = [
+  "content",
+  "caption",
+  "citation",
+  "value",
+  "summary",
+  "text",
+];
+
+/**
+ * Lists every rich text location of a block as { path, html }.
+ * path is an attribute path usable with setAtPath (e.g. ["body",0,"cells",1,"content"]).
+ */
+export const getRichTextLocations = (block) => {
+  const out = [];
+  const attrs = block?.attributes || {};
+  for (const key of RICH_TEXT_ATTRIBUTES) {
+    if (attrs[key] === undefined || attrs[key] === null) continue;
+    if (block.name === "core/button" && key === "text") continue; // handled separately
+    const html = toHtml(attrs[key]);
+    if (html) out.push({ path: [key], html });
+  }
+  if (block.name === "core/table") {
+    for (const section of ["head", "body", "foot"]) {
+      (attrs[section] || []).forEach((row, r) =>
+        (row.cells || []).forEach((cell, c) => {
+          const html = toHtml(cell.content);
+          if (html) out.push({ path: [section, r, "cells", c, "content"], html });
+        }),
+      );
+    }
+  }
+  return out;
+};
+
+/** Immutable set: returns the partial attributes object for updateBlockAttributes. */
+export const setAtPath = (attributes, path, value) => {
+  const [head, ...rest] = path;
+  if (!rest.length) return { [head]: value };
+  const clone = (v) => (Array.isArray(v) ? [...v] : { ...v });
+  const root = clone(attributes[head]);
+  let cursor = root;
+  for (let i = 0; i < rest.length - 1; i++) {
+    cursor[rest[i]] = clone(cursor[rest[i]]);
+    cursor = cursor[rest[i]];
+  }
+  cursor[rest[rest.length - 1]] = value;
+  return { [head]: root };
+};

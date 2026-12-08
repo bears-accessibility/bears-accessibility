@@ -1,11 +1,17 @@
-import { __ } from "@wordpress/i18n";
-import { PanelBody, Button } from "@wordpress/components";
+import { __, _n, sprintf } from "@wordpress/i18n";
 import { useState, useEffect, useMemo, useRef } from "@wordpress/element";
 import SearchForProblems from "./SearchForProblems";
 import { useSelect, useDispatch } from "@wordpress/data";
 import HighlightBlock from "./HighlightBlock";
 import "../index.scss";
-import { arrowLeft, arrowRight } from "@wordpress/icons";
+import IssueCard from "./IssueCard";
+import { Button } from "@wordpress/components";
+import { cog } from "@wordpress/icons";
+import { STORE as AUDIT_STORE } from "./audit/store";
+import AuditPanel, { MeaningUnavailable } from "./audit/AuditPanel";
+import { buildDocumentContext } from "./core/context";
+import { isAiAvailable, settings, SEVERITY, sortBySeverity } from "./core/settings";
+
 
 const SideBar = ({ iframeBody }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -29,13 +35,32 @@ const SideBar = ({ iframeBody }) => {
     return getAllBlocks(topLevelBlocks);
   });
 
-  const problems = useMemo(
-    () => SearchForProblems(allBlocks, iframeBody, editorSettings),
-    [allBlocks],
+  const auditState = useSelect((select) => select(AUDIT_STORE).getState(), []);
+  const postTitle = useSelect(
+    (select) => select("core/editor").getEditedPostAttribute("title") || "",
+    [],
   );
 
-  const showNextButton = currentIndex < problems?.length - 1;
-  const showPrevButton = currentIndex > 0;
+  const problems = useMemo(
+    () =>
+      sortBySeverity(
+        SearchForProblems(allBlocks, iframeBody, editorSettings, {
+          auditState,
+          postTitle,
+        }),
+      ),
+    [allBlocks, auditState, postTitle],
+  );
+
+  // Only certain (deterministic) errors block saving; AI / heuristic
+  // warnings and suggestions never lock the post.
+  const errorCount = problems.filter((p) => p.severity === SEVERITY.ERROR).length;
+
+  const auditDoc = useMemo(
+    () => buildDocumentContext(allBlocks || [], { postTitle }),
+    [allBlocks, postTitle],
+  );
+
 
   useEffect(() => {
     if (!problems?.length || !iframeBody) return;
@@ -53,7 +78,7 @@ const SideBar = ({ iframeBody }) => {
       });
     }
 
-    if (problems?.length > 0) {
+    if (errorCount > 0) {
       lockPostSaving("problems-lock");
     } else {
       unlockPostSaving("problems-lock");
@@ -65,6 +90,10 @@ const SideBar = ({ iframeBody }) => {
         observerRef.current = null;
       }
     };
+  }, [problems.length, errorCount]);
+
+  useEffect(() => {
+    if (!problems.length) unlockPostSaving("problems-lock");
   }, [problems.length]);
 
   useEffect(() => {
@@ -73,47 +102,76 @@ const SideBar = ({ iframeBody }) => {
       HighlightBlock(problem.block, iframeBody, false),
     );
 
-    HighlightBlock(problems[currentIndex].block, iframeBody, true);
+    HighlightBlock(problems[currentIndex].block, iframeBody, true, problems[currentIndex].severity);
   }, [currentIndex, problems.length]);
 
+  const current = problems[currentIndex];
+  // Step 1 = structure (rules), step 2 = meaning (AI). Counted separately so a
+  // clean structure is never presented as "everything is fine".
+  const ruleProblems = problems.filter((p) => p.source !== "ai");
+  const aiCount = problems.length - ruleProblems.length;
+  const n = (severity) => ruleProblems.filter((p) => p.severity === severity).length;
+  const errors = n(SEVERITY.ERROR);
+  const warnings = n(SEVERITY.WARNING);
+  const suggestions = n(SEVERITY.SUGGESTION);
+
+  const parts = [
+    errors && sprintf(_n("%d error", "%d errors", errors, "bears-accessibility"), errors),
+    warnings && sprintf(_n("%d warning", "%d warnings", warnings, "bears-accessibility"), warnings),
+    suggestions && sprintf(_n("%d suggestion", "%d suggestions", suggestions, "bears-accessibility"), suggestions),
+  ].filter(Boolean);
+
+  const structureTone = errors ? "error" : warnings ? "warning" : suggestions ? "suggestion" : "ok";
+  const structureTitle = parts.length
+    ? sprintf(
+        /* translators: %s: list like "1 error, 2 warnings" */
+        __("Structure: %s", "bears-accessibility"),
+        parts.join(", "),
+      )
+    : __("Structure: no issues", "bears-accessibility");
+  const structureSub = errors
+    ? __("Fix the errors before saving.", "bears-accessibility")
+    : __("Checked automatically while you edit.", "bears-accessibility");
+
   return (
-    <PanelBody>
-      {(problems.length > 0 && currentIndex < problems.length && (
-        <>
-          <h2>
-            {__("Issue", "bears-accessibility")} {currentIndex + 1}/
-            {problems.length}
-          </h2>
-          <h2>{__("What", "bears-accessibility")}</h2>
-          <p>{problems[currentIndex].what}</p>
-          <h2>{__("Why", "bears-accessibility")}</h2>
-          <p>{problems[currentIndex].why}</p>
-          <h2>{__("Fix", "bears-accessibility")}</h2>
-          {problems[currentIndex].fixComponent}
-          <section>
-            <Button
-              disabled={!showPrevButton}
-              variant="secondary"
-              onClick={() => setCurrentIndex(currentIndex - 1)}
-              icon={arrowLeft}
-            >
-              {__("Previous", "bears-accessibility")}
-            </Button>
-            <Button
-              disabled={!showNextButton}
-              variant="secondary"
-              onClick={() => setCurrentIndex(currentIndex + 1)}
-              icon={arrowRight}
-              iconPosition="right"
-            >
-              {__("Next", "bears-accessibility")}
-            </Button>
-          </section>
-        </>
-      )) || (
-        <h2>{__("No accessibility issues found.", "bears-accessibility")}</h2>
+    <div className="bears-sidebar">
+      {/* What this plugin is (under the WordPress title row "BEARS"). */}
+      <div className="bears-identity">
+        <span className="bears-identity__name">Block Editor Accessibility Repair System</span>
+        {settings.ai.canManage && settings.ai.settingsUrl && (
+          <Button
+            href={settings.ai.settingsUrl}
+            icon={cog}
+            size="small"
+            label={__("BEARS settings", "bears-accessibility")}
+          />
+        )}
+      </div>
+
+      {/* Step 1: structure – rule-based, always on. */}
+      <div className={`bears-step bears-step--${structureTone}`} role="status">
+        <span className="bears-step__num" aria-hidden="true">1</span>
+        <div className="bears-step__body">
+          <strong>{structureTitle}</strong>
+          <span>{structureSub}</span>
+        </div>
+      </div>
+
+      {/* Step 2: meaning – AI, on request. */}
+      {isAiAvailable() ? <AuditPanel doc={auditDoc} aiCount={aiCount} /> : <MeaningUnavailable />}
+
+      {current && (
+        <IssueCard
+          key={current.key}
+          problem={current}
+          index={currentIndex}
+          total={problems.length}
+          onPrev={() => setCurrentIndex(Math.max(0, currentIndex - 1))}
+          onNext={() => setCurrentIndex(Math.min(problems.length - 1, currentIndex + 1))}
+        />
       )}
-    </PanelBody>
+
+    </div>
   );
 };
 
