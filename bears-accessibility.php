@@ -6,8 +6,7 @@ Author:            Kristóf Varga, Balázs Csontos
 Author URI:        https://dcs.uni-pannon.hu/
 Tags:              accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
-Tested up to:      7.0
-Version:           1.1.0
+Version:           1.1.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:       bears-accessibility
@@ -50,7 +49,6 @@ class Bears_Accessibility_Repair_System {
 		if ( file_exists( $mofile ) ) {
 			load_textdomain( 'bears-accessibility', $mofile, $locale );
 		}
-		load_plugin_textdomain( 'bears-accessibility', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	}
 
 	function enqueue_assets() {
@@ -142,7 +140,8 @@ class Bears_Accessibility_Repair_System {
 		if ( $post_id && function_exists( 'pll_get_post_language' ) ) {
 			$lang = (string) pll_get_post_language( $post_id, 'locale' );
 		} elseif ( $post_id && has_filter( 'wpml_post_language_details' ) ) {
-			$details = apply_filters( 'wpml_post_language_details', null, $post_id );
+			// WPML's own filter, not a BEARS hook.
+			$details = apply_filters( 'wpml_post_language_details', null, $post_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 			$lang    = is_array( $details ) ? (string) ( $details['locale'] ?? '' ) : '';
 		}
 

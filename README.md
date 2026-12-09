@@ -6,7 +6,7 @@ A WordPress plugin that finds accessibility problems **while you edit** in the b
 - **Optional AI checks** (WordPress 7.0+) handle what rules cannot judge: is this link text meaningful, is this heading vague, what does this image show, is this passage in another language.
 - **Nothing changes without approval.** Every fix shows a preview, and the post is only saved when you save it.
 
-Version: **1.1.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
+Version: **1.1.1** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
 
 ## What it checks
 

@@ -208,8 +208,15 @@ final class Settings_Page {
 	}
 
 	public function enqueue(): void {
-		wp_enqueue_script( 'wp-api-fetch' );
-		wp_add_inline_script( 'wp-api-fetch', self::inline_js() );
+		$file = BEARS_ACCESSIBILITY_DIR . 'includes/admin/settings.js';
+		wp_enqueue_script(
+			'bears-accessibility-settings',
+			plugins_url( 'includes/admin/settings.js', BEARS_ACCESSIBILITY_FILE ),
+			array( 'wp-api-fetch' ),
+			file_exists( $file ) ? (string) filemtime( $file ) : null,
+			true
+		);
+		wp_localize_script( 'bears-accessibility-settings', 'bearsSettings', self::script_data() );
 		wp_add_inline_style( 'common', '.bears-models td{vertical-align:middle}.bears-test-result{margin-left:8px}.bears-ok{color:#008a20}.bears-fail{color:#b32d2e}.bears-auto-list li{margin:2px 0}' );
 	}
 
@@ -443,50 +450,16 @@ final class Settings_Page {
 		<?php
 	}
 
-	private static function inline_js(): string {
-		$path    = '/' . Rest_Controller::NAMESPACE_V1 . '/settings/test';
-		$strings = wp_json_encode(
-			array(
+	/** Data for includes/admin/settings.js. */
+	private static function script_data(): array {
+		return array(
+			'path'    => '/' . Rest_Controller::NAMESPACE_V1 . '/settings/test',
+			'strings' => array(
 				'testing' => __( 'Testing…', 'bears-accessibility' ),
 				'choose'  => __( 'Choose a model first.', 'bears-accessibility' ),
 				'ok'      => __( 'works', 'bears-accessibility' ),
 				'failed'  => __( 'failed', 'bears-accessibility' ),
-			)
+			),
 		);
-		return <<<JS
-document.addEventListener( 'DOMContentLoaded', function () {
-	var t = {$strings};
-	document.querySelectorAll( 'input[name$="[mode]"]' ).forEach( function ( radio ) {
-		radio.addEventListener( 'change', function () {
-			document.getElementById( 'bears-auto' ).hidden = radio.value !== 'auto';
-			document.getElementById( 'bears-custom' ).hidden = radio.value !== 'custom';
-		} );
-	} );
-	document.querySelectorAll( '.bears-test' ).forEach( function ( button ) {
-		button.addEventListener( 'click', function () {
-			var out = button.nextElementSibling;
-			var model = button.dataset.select ? document.getElementById( button.dataset.select ).value : '';
-			if ( button.dataset.select && ! model ) { out.textContent = t.choose; return; }
-			out.className = 'bears-test-result';
-			out.textContent = t.testing;
-			button.disabled = true;
-			wp.apiFetch( { path: '{$path}', method: 'POST', data: { capability: button.dataset.capability, model: model } } )
-				.then( function ( results ) {
-					out.innerHTML = '';
-					results.forEach( function ( r ) {
-						var line = document.createElement( 'div' );
-						line.className = r.ok ? 'bears-ok' : 'bears-fail';
-						line.textContent = r.ok
-							? '✓ ' + ( r.used || r.tried ) + ' – ' + t.ok + ' (' + ( r.ms / 1000 ).toFixed( 1 ) + ' s)' + ( r.answer ? ' – "' + r.answer + '"' : '' )
-							: '✗ ' + r.tried + ' – ' + t.failed + ': ' + r.message;
-						out.appendChild( line );
-					} );
-				} )
-				.catch( function ( e ) { out.className = 'bears-test-result bears-fail'; out.textContent = e.message || t.failed; } )
-				.finally( function () { button.disabled = false; } );
-		} );
-	} );
-} );
-JS;
 	}
 }

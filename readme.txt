@@ -2,9 +2,9 @@
 Contributors: kristofvarga, csbalazs
 Tags: accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
-Tested up to: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,10 @@ Explanations follow your **admin language**, while everything inserted into the 
 = Settings =
 
 Under **Settings → BEARS** administrators can choose the AI models (automatic, or a preferred model with fallbacks, separately for images and text), test them with one click, and set timeouts.
+
+= Source code =
+
+The editor script in the `build` folder is compiled from the uncompressed source in the `src` folder, which is included in the plugin. To rebuild it, run `npm install` and `npm run build` in the plugin folder.
 
 == Installation ==
 
@@ -116,6 +120,12 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.1.1 =
+* Tested with WordPress 7.2.
+* Settings page script moved to its own file (WordPress.org Plugin Check).
+* Translations are loaded by WordPress; the bundled Hungarian translation is still included.
+* No hidden files in the plugin package.
 
 = 1.1.0 =
 * New: optional AI suggestions via the WordPress 7.0 AI Client (Settings → Connectors). One "Check meaning with AI" run checks links, headings, foreign passages and tables in at most four requests; later runs only resend what changed.
