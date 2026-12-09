@@ -10,7 +10,7 @@
   },
   "author": "Kristóf Varga, Balázs Csontos",
   "license": "GPL-2.0-or-later",
-  "description": "A semi-automated, user-approved accessibility repair system for the Gutenberg block editor.",
+  "description": "Finds accessibility problems while you edit in the block editor and fixes them with one click – rule-based checks plus optional AI suggestions.",
   "devDependencies": {
     "@wordpress/scripts": "^32.4.1"
   },

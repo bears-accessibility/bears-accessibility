@@ -1,6 +1,6 @@
 # BEARS – Block Editor Accessibility Repair System
 
-A WordPress plugin that finds accessibility problems **while you edit** in the block editor (Gutenberg) and fixes them with one click – always with the editor's approval.
+A WordPress plugin that finds accessibility problems **while you edit** in the block editor and fixes them with one click – always with the editor's approval.
 
 - **Rule-based checks** run in the browser, instantly, without sending anything anywhere.
 - **Optional AI checks** (WordPress 7.0+) handle what rules cannot judge: is this link text meaningful, is this heading vague, what does this image show, is this passage in another language.

@@ -1,10 +1,10 @@
 <?php
 /*
 Plugin Name:       BEARS – Block Editor Accessibility Repair System
-Description:       A semi-automated, user-approved accessibility repair system for the Gutenberg block editor.
+Description:       Finds accessibility problems while you edit in the block editor and fixes them with one click – rule-based checks plus optional AI suggestions.
 Author:            Kristóf Varga, Balázs Csontos
 Author URI:        https://dcs.uni-pannon.hu/
-Tags:              gutenberg, accessibility, repair, tool, a11y
+Tags:              accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
 Tested up to:      7.0
 Version:           1.1.0
