@@ -172,6 +172,9 @@ msgstr "nem sikerült"
 msgid "BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues."
 msgstr "A BEARS a vizuális szerkesztőben ellenőrzi a tartalmat. Válts vissza a vizuális szerkesztőre a hibák megtekintéséhez."
 
+msgid "No issues left."
+msgstr "Nem maradt probléma."
+
 msgid "Structure: %s"
 msgstr "Szerkezet: %s"
 
@@ -186,6 +189,11 @@ msgstr "Szerkesztés közben automatikusan ellenőrizve."
 
 msgid "BEARS settings"
 msgstr "BEARS beállítások"
+
+msgid "%d issue left."
+msgid_plural "%d issues left."
+msgstr[0] "%d probléma maradt."
+msgstr[1] "%d probléma maradt."
 
 msgid "%d error"
 msgid_plural "%d errors"

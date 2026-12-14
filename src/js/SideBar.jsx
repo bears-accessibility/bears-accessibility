@@ -1,4 +1,5 @@
 import { __, _n, sprintf } from "@wordpress/i18n";
+import { speak } from "@wordpress/a11y";
 import { useState, useEffect, useMemo, useRef } from "@wordpress/element";
 import SearchForProblems from "./SearchForProblems";
 import { useSelect, useDispatch } from "@wordpress/data";
@@ -105,6 +106,39 @@ const SideBar = ({ iframeBody }) => {
     HighlightBlock(problems[currentIndex].block, iframeBody, true, problems[currentIndex].severity);
   }, [currentIndex, problems.length]);
 
+  // Focus management for keyboard and screen reader users.
+  const sidebarRef = useRef(null);
+  const statusRef = useRef(null);
+  const shownKeyRef = useRef(null);
+  const [focusTitle, setFocusTitle] = useState(false);
+
+  // When the card on screen disappears (it was fixed) while the user works in
+  // the panel, move focus to the next card – or to the status line when none
+  // is left – and say how many issues remain. Typing in the canvas is left alone.
+  useEffect(() => {
+    const shown = shownKeyRef.current;
+    const keys = problems.map((p) => p.key);
+    if (shown && !keys.includes(shown)) {
+      const active = document.activeElement;
+      const inPanel = !active || active === document.body || sidebarRef.current?.contains(active);
+      if (inPanel) {
+        if (problems.length) {
+          setFocusTitle(true);
+          speak(sprintf(_n("%d issue left.", "%d issues left.", problems.length, "bears-accessibility"), problems.length), "polite");
+        } else {
+          statusRef.current?.focus();
+          speak(__("No issues left.", "bears-accessibility"), "polite");
+        }
+      }
+    }
+    shownKeyRef.current = problems[Math.min(currentIndex, problems.length - 1)]?.key || null;
+  }, [problems, currentIndex]);
+
+  const goTo = (i) => {
+    setCurrentIndex(i);
+    setFocusTitle(true);
+  };
+
   const current = problems[currentIndex];
   // Step 1 = structure (rules), step 2 = meaning (AI). Counted separately so a
   // clean structure is never presented as "everything is fine".
@@ -134,7 +168,7 @@ const SideBar = ({ iframeBody }) => {
     : __("Checked automatically while you edit.", "bears-accessibility");
 
   return (
-    <div className="bears-sidebar">
+    <div className="bears-sidebar" ref={sidebarRef}>
       {/* What this plugin is (under the WordPress title row "BEARS"). */}
       <div className="bears-identity">
         <span className="bears-identity__name">Block Editor Accessibility Repair System</span>
@@ -149,7 +183,7 @@ const SideBar = ({ iframeBody }) => {
       </div>
 
       {/* Step 1: structure – rule-based, always on. */}
-      <div className={`bears-step bears-step--${structureTone}`} role="status">
+      <div className={`bears-step bears-step--${structureTone}`} role="status" tabIndex={-1} ref={statusRef}>
         <span className="bears-step__num" aria-hidden="true">1</span>
         <div className="bears-step__body">
           <strong>{structureTitle}</strong>
@@ -166,8 +200,10 @@ const SideBar = ({ iframeBody }) => {
           problem={current}
           index={currentIndex}
           total={problems.length}
-          onPrev={() => setCurrentIndex(Math.max(0, currentIndex - 1))}
-          onNext={() => setCurrentIndex(Math.min(problems.length - 1, currentIndex + 1))}
+          onPrev={() => goTo(Math.max(0, currentIndex - 1))}
+          onNext={() => goTo(Math.min(problems.length - 1, currentIndex + 1))}
+          focusTitle={focusTitle}
+          onTitleFocused={() => setFocusTitle(false)}
         />
       )}
 

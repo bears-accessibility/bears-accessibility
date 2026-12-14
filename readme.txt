@@ -4,7 +4,7 @@ Tags: accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,7 +54,9 @@ Explanations follow your **admin language**, while everything inserted into the 
 
 Under **Settings → BEARS** administrators can choose the AI models (automatic, or a preferred model with fallbacks, separately for images and text), test them with one click, and set timeouts.
 
-= Source code =
+= Source code and contributing =
+
+BEARS is developed in the open on GitHub: https://github.com/bears-accessibility/bears-accessibility – bug reports, ideas and pull requests are welcome.
 
 The editor script in the `build` folder is compiled from the uncompressed source in the `src` folder, which is included in the plugin. To rebuild it, run `npm install` and `npm run build` in the plugin folder.
 
@@ -120,6 +122,11 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.1.2 =
+* Accessibility of the BEARS panel: after a fix, keyboard focus moves to the next issue (or to the status line when none is left) and screen readers hear how many issues remain.
+* Accessibility of the BEARS panel: paging between issues moves focus to the new issue's title; the previous/next buttons stay reachable by keyboard at the first and last issue.
+* Better text contrast in the status line when AI is not available.
 
 = 1.1.1 =
 * Tested with WordPress 7.2.

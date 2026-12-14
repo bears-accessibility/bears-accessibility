@@ -4,6 +4,7 @@
  * (long explanation + WCAG reference) and the rule's own fix form.
  */
 import { __, sprintf } from "@wordpress/i18n";
+import { useEffect, useRef } from "@wordpress/element";
 import { Button, ExternalLink } from "@wordpress/components";
 import { chevronLeft, chevronRight } from "@wordpress/icons";
 import { CATEGORIES, describeProblem } from "./core/ruleMeta";
@@ -28,8 +29,21 @@ const wcagUrl = (sc) => `https://www.w3.org/WAI/WCAG22/quickref/#${
   }[sc] || ""
 }`;
 
-const IssueCard = ({ problem, index, total, onPrev, onNext }) => {
+const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, onTitleFocused }) => {
   const d = describeProblem(problem);
+  const titleRef = useRef(null);
+
+  // Keyboard / screen reader users: after paging or after a fix the card
+  // changes under them, so move focus to the new card's title.
+  useEffect(() => {
+    if (focusTitle && titleRef.current) {
+      titleRef.current.focus();
+      onTitleFocused?.();
+    }
+  }, [focusTitle, problem.key]);
+
+  const isFirst = index === 0;
+  const isLast = index >= total - 1;
 
   return (
     <div className={`bears-issue bears-issue--${problem.severity}`}>
@@ -49,15 +63,17 @@ const IssueCard = ({ problem, index, total, onPrev, onNext }) => {
           )}
         </span>
         <span>
-          <Button icon={chevronLeft} label={__("Previous issue", "bears-accessibility")} size="small" onClick={onPrev} disabled={index === 0} />
-          <Button icon={chevronRight} label={__("Next issue", "bears-accessibility")} size="small" onClick={onNext} disabled={index >= total - 1} />
+          {/* aria-disabled instead of disabled: the button stays in the tab
+              order at the first/last card, so keyboard users do not lose it. */}
+          <Button icon={chevronLeft} label={__("Previous issue", "bears-accessibility")} size="small" aria-disabled={isFirst} onClick={isFirst ? undefined : onPrev} />
+          <Button icon={chevronRight} label={__("Next issue", "bears-accessibility")} size="small" aria-disabled={isLast} onClick={isLast ? undefined : onNext} />
         </span>
       </div>
 
       <div className="bears-issue__head">
         {d.thumbnail && <img className="bears-issue__thumb" src={d.thumbnail} alt="" />}
         <div>
-          <h3 className="bears-issue__title">{d.title}</h3>
+          <h3 className="bears-issue__title" tabIndex={-1} ref={titleRef}>{d.title}</h3>
           {d.impact && <p className="bears-issue__impact">{d.impact}</p>}
         </div>
       </div>

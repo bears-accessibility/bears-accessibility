@@ -346,3 +346,7 @@ HU.update({
 HU.update({"Until then, BEARS writes its suggestions in %s, the language of the text.": "Addig a BEARS a szöveg nyelvén, %s nyelven írja a javaslatait."})
 HU.update({"Language code (e.g. en = English, de = German, la = Latin)": "Nyelvkód (pl. en = angol, de = német, la = latin)"})
 HU.update({"BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues.": "A BEARS a vizuális szerkesztőben ellenőrzi a tartalmat. Válts vissza a vizuális szerkesztőre a hibák megtekintéséhez."})
+HU.update({
+    ("%d issue left.", "%d issues left."): ("%d probléma maradt.", "%d probléma maradt."),
+    "No issues left.": "Nem maradt probléma.",
+})

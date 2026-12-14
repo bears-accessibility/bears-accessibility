@@ -14,6 +14,26 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done
 
 ---
 
+## 1.1.2 – Accessibility of the BEARS interface itself
+
+Needed before suggesting BEARS for the WP Accessibility Knowledge Base list ("Have an accessible admin interface").
+
+- [x] **Focus is lost after Apply**
+  - *Seen:* code review – the fixed card is removed and keyboard focus falls back to the page.
+  - *Fix:* move focus to the next card's title (`tabIndex="-1"`), and announce the result with `speak()` from `@wordpress/a11y` (e.g. "Fixed. 3 issues left."); when no issue is left, focus the Structure status.
+
+- [x] **No feedback when paging between cards**
+  - *Seen:* code review – ‹ › changes the card silently; at the first/last card the disabled button drops out of the tab order.
+  - *Fix:* focus the new card's title after paging; use `accessibleWhenDisabled` on the pager buttons.
+
+- [x] **One colour below 4.5:1**
+  - *Seen:* `.bears-step--off` number and title `#757575` on `#f6f7f7` = 4.29:1.
+  - *Fix:* use `#646970`.
+
+- [ ] **Keyboard test** of the panel and Settings → BEARS before release (Tab order, visible focus, Enter/Space on every control).
+
+---
+
 ## Images
 
 - [ ] **Uncertain image role (decorative vs informative)**
@@ -74,6 +94,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done
 
 ## Technical
 
+- [ ] **Author URI in the plugin header** points to `https://dcs.uni-pannon.hu/` (from 1.0.2). Decide with Kristóf whether to remove or change it; ships with the next version.
+
+- [ ] **Full screen reader test** of the panel (NVDA + Firefox, VoiceOver + Safari): card reading order, live announcements, colour picker and radio groups. Fix what it finds.
 - [ ] **Remove unused code:** `src/js/GetParentWithBackground.js` and old image code.
 - [ ] **End-to-end tests** (e.g. Playwright) using the Rule 00 – Rule 05 test posts, to replace most manual testing.
 - [ ] **Live Preview on WordPress.org:** `assets/blueprints/blueprint.json` with a sample post (Rule 00) so visitors can try BEARS in the browser.

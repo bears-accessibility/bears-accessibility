@@ -49,7 +49,7 @@
   &--ok { background: #e7f5ea; color: #1e5b2e; }
   &--pending, &--off { background: #f6f7f7; color: #1e1e1e; }
   &--pending span, &--off span { color: #50575e; }
-  &--off .bears-step__num, &--off strong { color: #757575; }
+  &--off .bears-step__num, &--off strong { color: #646970; }
   &--failed { background: #fce8e8; color: #8a1f1f; }
 }
 .bears-ai-badge {
@@ -301,4 +301,17 @@
   padding: 16px;
   color: #50575e;
   line-height: 1.5;
+}
+
+/* Pager buttons stay focusable at the ends; show them as inactive. */
+.bears-issue__nav .components-button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Programmatic focus targets (card title, status line). */
+.bears-issue__title:focus,
+.bears-step:focus {
+  outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+  outline-offset: 2px;
 }
