@@ -1,10 +1,25 @@
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, Notice, Spinner } from "@wordpress/components";
+import { useEffect, useRef } from "@wordpress/element";
+import { speak } from "@wordpress/a11y";
 
 /**
  * Shared loading / error / retry UI for AI calls.
  */
 const AiStatus = ({ status, error, retry, fatal, onRetry }) => {
+  // Screen readers: say when the AI starts, and when its suggestion is ready.
+  const prev = useRef(status);
+  useEffect(() => {
+    if (status === "loading" && prev.current !== "loading") {
+      speak(__("Generating suggestion…", "bears-accessibility"), "polite");
+    } else if (prev.current === "loading" && status === "done") {
+      speak(__("The AI suggestion is ready.", "bears-accessibility"), "polite");
+    } else if (prev.current === "loading" && status === "error" && error) {
+      speak(error, "assertive");
+    }
+    prev.current = status;
+  }, [status]);
+
   if (status === "loading") {
     return (
       <p className="bears-ai-status">
@@ -21,7 +36,7 @@ const AiStatus = ({ status, error, retry, fatal, onRetry }) => {
   }
   if (status === "error") {
     return (
-      <Notice status="error" isDismissible={false}>
+      <Notice spokenMessage="" status="error" isDismissible={false}>
         <p>{error}</p>
         {onRetry && !fatal && (
           <Button variant="link" onClick={onRetry}>

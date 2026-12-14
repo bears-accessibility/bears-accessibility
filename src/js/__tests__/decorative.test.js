@@ -22,9 +22,9 @@ describe("decorative images", () => {
     expect(isMarkedDecorative(image({ isDecorative: true }))).toBe(true);
   });
 
-  test("marking and unmarking set both flags", () => {
+  test("with core's attribute only core's flag is set; the old BEARS flag is cleared", () => {
     mockCoreAttributes = { alt: {}, isDecorative: {} };
-    expect(decorativeAttributes(image({}), true)).toEqual({ alt: "", [DECORATIVE_ATTR]: true, isDecorative: true });
+    expect(decorativeAttributes(image({}), true)).toEqual({ alt: "", [DECORATIVE_ATTR]: false, isDecorative: true });
     expect(decorativeAttributes(image({}), false)).toEqual({ [DECORATIVE_ATTR]: false, isDecorative: false });
   });
 });

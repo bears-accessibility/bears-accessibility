@@ -55,3 +55,9 @@ export const structureText = (structure) =>
         .filter(Boolean)
         .join(" ")
     : "";
+
+/** The structure as display lines: title, one line per table row, list/paragraph lines. */
+export const structureLines = (structure) =>
+  structure
+    ? [structure.title, ...(structure.rows || []).map((r) => r.join(" · ")), ...(structure.lines || [])].filter(Boolean)
+    : [];

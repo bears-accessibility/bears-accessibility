@@ -38,6 +38,8 @@ const ApplyButton = ({ onClick, disabled = false, hint, label }) => {
             createSuccessNotice(__("Fixed.", "bears-accessibility"), {
               type: "snackbar",
               id: "bears-fixed",
+              // The sidebar announces "Fixed. N issues left." itself.
+              speak: false,
             });
           }
         }}

@@ -13,7 +13,7 @@ import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import { dismissKey, getFreshResult, STORE } from "../audit/store";
 import { languageItemId } from "../audit/collectors";
-import { contentLanguage, contentLanguageInfo, findForeignSegments, primary, toBcp47, trimQuotes } from "../core/language";
+import { contentLanguage, contentLanguageInfo, findForeignSegments, languageName, primary, toBcp47, trimQuotes } from "../core/language";
 import { wrapLanguage } from "../core/edit";
 import { isAiAvailable, settings, SEVERITY } from "../core/settings";
 import { getRichTextLocations, hash, parseHtml, toPlainText } from "../core/text";
@@ -34,7 +34,7 @@ const FixComponent = ({ block, iframeBody, path, span, itemId, itemHash }) => {
         onChange={setLang}
       />
       {failed && (
-        <Notice status="warning" isDismissible={false}>
+        <Notice spokenMessage="" status="warning" isDismissible={false}>
           {__("The passage could not be marked automatically (the text changed or spans several formats). Select it and add the language manually.", "bears-accessibility")}
         </Notice>
       )}
@@ -124,15 +124,6 @@ LanguageOfParts.usesContext = true;
  * differs from the language the content is actually written in. Every
  * AI-generated text uses this language, so it must be right.
  */
-/** "hu" -> "Hungarian" in the editor's own UI language. */
-const languageName = (code) => {
-  try {
-    const names = new Intl.DisplayNames([toBcp47(settings.lang.ui) || "en"], { type: "language" });
-    return names.of(primary(code)) || code;
-  } catch (e) {
-    return code;
-  }
-};
 
 const PageLanguageFix = ({ detectedName, hash }) => {
   const { dismiss } = useDispatch(STORE);

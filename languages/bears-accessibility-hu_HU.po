@@ -172,8 +172,17 @@ msgstr "nem sikerült"
 msgid "BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues."
 msgstr "A BEARS a vizuális szerkesztőben ellenőrzi a tartalmat. Válts vissza a vizuális szerkesztőre a hibák megtekintéséhez."
 
+msgid "Fixed."
+msgstr "Javítva."
+
 msgid "No issues left."
 msgstr "Nem maradt probléma."
+
+msgid "Issue %1$d of %2$s: %3$s"
+msgstr "%1$d. probléma %2$s: %3$s"
+
+msgid "Suggestions are written in the content language (%s)."
+msgstr "A javaslatok a tartalom nyelvén (%s) készülnek."
 
 msgid "Structure: %s"
 msgstr "Szerkezet: %s"
@@ -189,11 +198,6 @@ msgstr "Szerkesztés közben automatikusan ellenőrizve."
 
 msgid "BEARS settings"
 msgstr "BEARS beállítások"
-
-msgid "%d issue left."
-msgid_plural "%d issues left."
-msgstr[0] "%d probléma maradt."
-msgstr[1] "%d probléma maradt."
 
 msgid "%d error"
 msgid_plural "%d errors"
@@ -212,9 +216,6 @@ msgstr[1] "%d javaslat"
 
 msgid "Complete the fix above first."
 msgstr "Előbb töltsd ki a fenti javítást."
-
-msgid "Fixed."
-msgstr "Javítva."
 
 msgid "Apply"
 msgstr "Alkalmaz"
@@ -245,6 +246,32 @@ msgstr "Bővebben"
 
 msgid "WCAG %1$s (level %2$s)"
 msgstr "WCAG %1$s (%2$s szint)"
+
+msgid "%d unfixed issue left, the next one:"
+msgid_plural "%d unfixed issues left, the next one:"
+msgstr[0] "Még %d javítatlan probléma van hátra, a következő:"
+msgstr[1] "Még %d javítatlan probléma van hátra, a következő:"
+
+msgid "Colours from your theme that are easy to read here"
+msgstr "A témád színei közül ezek itt jól olvashatók"
+
+msgid "%1$s (contrast %2$s)"
+msgstr "%1$s (kontraszt: %2$s)"
+
+msgid "Use the closest compliant colour"
+msgstr "Legközelebbi megfelelő szín"
+
+msgid "Contrast: %1$s (needed: %2$s)"
+msgstr "Kontraszt: %1$s (szükséges: %2$s)"
+
+msgid "Choose another colour"
+msgstr "Másik szín választása"
+
+msgid "The contrast is still too small!"
+msgstr "A kontraszt még mindig túl kicsi!"
+
+msgid "Pick a colour with enough contrast first."
+msgstr "Előbb válassz elég kontrasztos színt."
 
 msgid "Paragraph"
 msgstr "Bekezdés"
@@ -282,14 +309,20 @@ msgstr "Az AI-szolgáltatás nem válaszolt időben (időtúllépés)."
 msgid "The AI request failed."
 msgstr "Az AI-kérés nem sikerült."
 
-msgid "The AI service is busy, retrying (%d)…"
-msgstr "Az AI-szolgáltatás foglalt, újrapróbálás (%d)…"
-
 msgid "Generating suggestion…"
 msgstr "Javaslat készül…"
 
+msgid "The AI suggestion is ready."
+msgstr "Az AI javaslata elkészült."
+
+msgid "The AI service is busy, retrying (%d)…"
+msgstr "Az AI-szolgáltatás foglalt, újrapróbálás (%d)…"
+
 msgid "Try again"
 msgstr "Újra"
+
+msgid "The AI check has finished."
+msgstr "Az AI-ellenőrzés befejeződött."
 
 msgid "Meaning: checking…"
 msgstr "Tartalom: ellenőrzés folyamatban…"
@@ -312,14 +345,17 @@ msgstr "A változatlan részeknél megmarad az AI korábbi eredménye."
 msgid "Check changes"
 msgstr "Változások ellenőrzése"
 
-msgid "Meaning: checked"
-msgstr "Tartalom: ellenőrizve"
-
 msgid "Meaning: no issues found"
 msgstr "Tartalom: nem találtunk hibát"
 
+msgid "Checked by AI. Its suggestions are on the cards marked AI."
+msgstr "Az AI átnézte a tartalmat. A javaslatait az AI jelölésű kártyákon találod."
+
 msgid "Checked by AI."
 msgstr "Az AI ellenőrizte."
+
+msgid "Results of the last AI check; the content has not changed since. Its suggestions are on the cards marked AI."
+msgstr "Az utolsó AI-ellenőrzés eredménye, a tartalom azóta nem változott. A javaslatait az AI jelölésű kártyákon találod."
 
 msgid "Results of the last AI check; the content has not changed since."
 msgstr "Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott."
@@ -336,14 +372,20 @@ msgstr "Érthetők-e a címsorok, a linkek és a képszövegek? Ehhez AI kell."
 msgid "Check meaning with AI"
 msgstr "Tartalom ellenőrzése AI-val"
 
-msgid "Meaning: not checked"
-msgstr "Tartalom: nincs ellenőrizve"
-
 msgid "No AI provider is connected."
 msgstr "Nincs bekötött AI-szolgáltató."
 
 msgid "AI is turned off."
 msgstr "Az AI ki van kapcsolva."
+
+msgid "Meaning: no issues at the last check"
+msgstr "Tartalom: az utolsó ellenőrzés nem talált hibát"
+
+msgid "Meaning: not checked"
+msgstr "Tartalom: nincs ellenőrizve"
+
+msgid "These are the results of the last AI check; no new checks are made."
+msgstr "Ezek az utolsó AI-ellenőrzés eredményei, új ellenőrzés nem indul."
 
 msgid "Meaning: %d change since the last check"
 msgid_plural "Meaning: %d changes since the last check"
@@ -355,15 +397,10 @@ msgid_plural "Meaning: %d suggestions"
 msgstr[0] "Tartalom: %d javaslat"
 msgstr[1] "Tartalom: %d javaslat"
 
-msgid "Checked by AI. Its advice on %d issue is shown on the card."
-msgid_plural "Checked by AI. Its advice on %d issues is shown on the cards."
-msgstr[0] "Az AI ellenőrizte. %d problémához adott tanácsát a kártyán látod."
-msgstr[1] "Az AI ellenőrizte. %d problémához adott tanácsát a kártyákon látod."
-
-msgid "Results of the last AI check; the content has not changed since. Its advice on %d issue is shown on the card."
-msgid_plural "Results of the last AI check; the content has not changed since. Its advice on %d issues is shown on the cards."
-msgstr[0] "Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott. %d problémához adott tanácsát a kártyán látod."
-msgstr[1] "Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott. %d problémához adott tanácsát a kártyákon látod."
+msgid "Meaning: %d suggestion (last check)"
+msgid_plural "Meaning: %d suggestions (last check)"
+msgstr[0] "Tartalom: %d javaslat (utolsó ellenőrzés)"
+msgstr[1] "Tartalom: %d javaslat (utolsó ellenőrzés)"
 
 msgid "Suggest caption with AI"
 msgstr "Felirat írása AI-val"
@@ -416,14 +453,14 @@ msgstr "A képernyőolvasót használók címsoronként haladnak. A címsornak a
 msgid "This heading is empty."
 msgstr "Ez a címsor üres."
 
+msgid "The heading “%s” is too vague to describe its section."
+msgstr "A(z) „%s” címsor túl általános, nem írja le a szakaszt."
+
 msgid "This text does not look like a section heading."
 msgstr "Ez a szöveg nem tűnik szakaszcímnek."
 
 msgid "The heading does not match the content below it."
 msgstr "A címsor nem illik az alatta lévő tartalomhoz."
-
-msgid "The heading “%s” is too vague to describe its section."
-msgstr "A(z) „%s” címsor túl általános, nem írja le a szakaszt."
 
 msgid "This paragraph looks like a heading but is not marked up as one."
 msgstr "Ez a bekezdés címsornak látszik, de nincs címsorként jelölve."
@@ -439,15 +476,6 @@ msgstr "Az oldal első címsora H2 legyen."
 
 msgid "Webpages should only have a single H1, which is automatically used by the page's Title. The first heading in your content should be an H2."
 msgstr "Egy oldalon csak egy H1 lehet, ezt automatikusan az oldal címe kapja. A tartalom első címsora ezért H2 legyen."
-
-msgid "Change the color of the element to increase its contrast."
-msgstr "Változtasd meg az elem színét a kontraszt növeléséhez."
-
-msgid "Use the closest compliant colour"
-msgstr "A legközelebbi megfelelő szín használata"
-
-msgid "The contrast is still too small!"
-msgstr "A kontraszt még mindig túl kicsi!"
 
 msgid "Text larger than 18pt (or bold 14pt) should display a minimum contrast ratio of 3:1."
 msgstr "A 18 pontnál (félkövéren 14 pontnál) nagyobb szövegnél a kontrasztarány legalább 3:1 legyen."
@@ -481,6 +509,12 @@ msgstr "Az alternatív szöveg ne legyen hosszabb 125 karakternél."
 
 msgid "Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image. Alternative text should be simple and concise."
 msgstr "A képernyőolvasók alternatív szöveg nélkül nem tudják megállapítani, mi látható a képen. Az alternatív szöveg legyen egyszerű és tömör."
+
+msgid "Check the numbers against the image"
+msgstr "A számok összevetése a képpel"
+
+msgid "The AI may misread numbers. Before applying, compare the highlighted numbers with the image – or, if you cannot see the image, with the original source (for example the document the poster was made from)."
+msgstr "Az AI tévesen olvashatja le a számokat. Alkalmazás előtt vesd össze a kiemelt számokat a képpel, vagy ha nem látod a képet, az eredeti forrással (például a dokumentummal, amiből a plakát készült)."
 
 msgid "Decorative"
 msgstr "Dekoratív"
@@ -530,6 +564,15 @@ msgstr "Másik változat AI-val"
 msgid "Write it with AI"
 msgstr "Írja meg az AI"
 
+msgid "The AI is not sure. How is this image used on the page?"
+msgstr "Az AI nem biztos benne. Milyen szerepe van ennek a képnek az oldalon?"
+
+msgid "Informative – it shows something the text does not say"
+msgstr "Informatív – olyat mutat, amit a szöveg nem mond el"
+
+msgid "Decorative – it only decorates; screen readers skip it"
+msgstr "Dekoratív – csak díszít, a képernyőolvasó átugorja"
+
 msgid "The site language is %1$s, but the text around the image is in %2$s. The suggestion was written in %1$s."
 msgstr "A webhely nyelve %1$s, de a kép körüli szöveg nyelve %2$s. A javaslat %1$s nyelven készült."
 
@@ -577,9 +620,6 @@ msgstr "Részletes leírás (összetett kép szöveges megfelelője)"
 
 msgid "Insert the long description below the image"
 msgstr "A részletes leírás beszúrása a kép alá"
-
-msgid "Compare the numbers, times and phone numbers with the image before applying: the AI may misread them, and a wrong number misleads readers."
-msgstr "Alkalmazás előtt vesd össze a számokat, időpontokat és telefonszámokat a képpel: az AI elolvashatja őket rosszul, és egy hibás szám félrevezeti az olvasókat."
 
 msgid "Replace the image with the text"
 msgstr "Kép cseréje szövegre"
@@ -687,7 +727,7 @@ msgid "This sentence has other formatting, so BEARS keeps the sentence and makes
 msgstr "Ebben a mondatban más formázás is van, ezért a BEARS megtartja a mondatot, és azokból a szavakból készít linket, amelyek már megnevezik a célt:"
 
 msgid "Make these words the link"
-msgstr "Ezek a szavak legyenek a link"
+msgstr "Link áthelyezése"
 
 msgid "A new link text alone would repeat the sentence. Rewrite the sentence so the link itself says where it goes:"
 msgstr "Egy új linkszöveg megismételné a mondatot. Fogalmazd át a mondatot, hogy maga a link mondja meg, hová vezet:"
@@ -699,7 +739,7 @@ msgid "Use this sentence"
 msgstr "Ezt a mondatot kérem"
 
 msgid "The sentence already says where the link goes. Make those words the link and remove the generic text."
-msgstr "A mondat már leírja, hová vezet a link. Ezek a szavak legyenek a link, az általános szöveg pedig kerüljön ki."
+msgstr "A mondatban már benne van, hová vezet a link. Ezért a link átkerülhet ezekre a szavakra, az általános linkszöveg pedig kimarad."
 
 msgid "Rewrite the sentence with AI"
 msgstr "Mondat átfogalmazása AI-val"
@@ -709,6 +749,9 @@ msgstr "Másik linkszöveg javaslata"
 
 msgid "Suggest link text with AI"
 msgstr "Linkszöveg írása AI-val"
+
+msgid "The first model kept failing, so BEARS asked another one: %s."
+msgstr "Az első modell többször is hibázott, ezért a BEARS egy másikat kérdezett meg: %s."
 
 msgid "The AI rewrote the sentence as “%s”, but it kept the old link text or cut a word in two, so BEARS did not offer it. Try again or write your own link text."
 msgstr "Az AI így fogalmazta át a mondatot: „%s”, de benne hagyta a régi linkszöveget, vagy kettévágott egy szót, ezért a BEARS nem ajánlotta fel. Próbáld újra, vagy írj saját linkszöveget."
@@ -723,7 +766,7 @@ msgid "Describe the destination or action. It must still read well in the senten
 msgstr "Írd le a célt vagy a műveletet. A mondatban is jól kell hangzania."
 
 msgid "These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link."
-msgstr "Ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Írj más szöveget, vagy a meglévő szavak legyenek a link."
+msgstr "Ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Írj más szöveget, vagy helyezd át a linket a meglévő szavakra."
 
 msgid "Make the existing words the link"
 msgstr "A meglévő szavak legyenek a link"
@@ -815,8 +858,17 @@ msgstr "A táblázatoknak legalább egy fejlécet kell tartalmazniuk."
 msgid "Screen readers cannot interpret tables without the proper structure. Table headers provide direction and overview of the content."
 msgstr "Megfelelő szerkezet nélkül a képernyőolvasók nem tudják értelmezni a táblázatokat. A fejlécek adnak eligazítást és áttekintést a tartalomról."
 
+msgid "Choose a readable size"
+msgstr "Válassz olvasható méretet"
+
+msgid "Custom"
+msgstr "Egyéni"
+
 msgid "The font size is too small!"
 msgstr "A betűméret túl kicsi!"
+
+msgid "Choose a size of at least 12 px."
+msgstr "Válassz legalább 12 px-es méretet."
 
 msgid "No text should be smaller than 9pt (12 px) and body text should be at least 12 points (pt), or around 16 pixels (px)"
 msgstr "Egyetlen szöveg se legyen kisebb 9 pontnál (12 px), a törzsszöveg pedig legalább 12 pont (kb. 16 px) legyen."

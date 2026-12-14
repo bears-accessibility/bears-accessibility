@@ -240,6 +240,8 @@ export const previewRewrite = (link, rewrite) => {
  * other links or language spans are lost); otherwise returns null and the
  * editor copies the sentence by hand.
  */
+const FORMATTING_TAGS = new Set(["STRONG", "B", "EM", "I", "U", "MARK", "S", "SMALL", "SPAN", "CODE", "SUB", "SUP"]);
+
 export const rewriteSentence = (block, link, rewrite) => {
   const parts = parseRewrite(withEnumerator(link, rewrite), link.text);
   if (!parts || link.kind === "button") return null;
@@ -275,19 +277,68 @@ export const rewriteSentence = (block, link, rewrite) => {
   // deleteContents() leaves an empty <a> behind.
   if (a.contains(range.startContainer)) range.setStartBefore(a);
   if (a.contains(range.endContainer)) range.setEndAfter(a);
-  // Any element in the sentence other than the link (and its own children)? Then stop.
+
+  // Inline formatting around the link (bold, italic…) is kept when it wraps
+  // either just the link or the whole sentence; formatting that covers only
+  // part of the sentence cannot be mapped onto new words, so we stop.
+  const linkWrappers = [];
+  const sentenceWrappers = [];
+  for (let el = a.parentElement; el && el !== body; el = el.parentElement) {
+    if (!FORMATTING_TAGS.has(el.tagName)) return null;
+    // Compare by the element's text, not its boundary: a range starting at
+    // the first character of a <strong> covers it as much as one starting before it.
+    const texts = [];
+    const tw = doc.createTreeWalker(el, 4 /* SHOW_TEXT */);
+    for (let t = tw.nextNode(); t; t = tw.nextNode()) if (t.nodeValue.trim()) texts.push(t);
+    const own = doc.createRange();
+    if (texts.length) {
+      const first = texts[0];
+      const last = texts[texts.length - 1];
+      own.setStart(first, first.nodeValue.search(/\S/));
+      own.setEnd(last, last.nodeValue.trimEnd().length);
+    } else {
+      own.selectNodeContents(el);
+    }
+    const coversEl =
+      range.compareBoundaryPoints(Range.START_TO_START, own) <= 0 &&
+      range.compareBoundaryPoints(Range.END_TO_END, own) >= 0;
+    if (coversEl) {
+      if (el.contains(range.startContainer) || range.startContainer === el) range.setStartBefore(el);
+      if (el.contains(range.endContainer) || range.endContainer === el) range.setEndAfter(el);
+      (normalizeWs(el.textContent) === normalizeWs(a.textContent) ? linkWrappers : sentenceWrappers).push(el);
+    } else if (!(own.compareBoundaryPoints(Range.START_TO_START, range) <= 0 && own.compareBoundaryPoints(Range.END_TO_END, range) >= 0)) {
+      return null; // overlaps only part of the sentence
+    }
+  }
+
+  // Any other element in the sentence (partial bold, a second link…)? Then stop.
   const fragment = range.cloneContents();
-  const elements = Array.from(fragment.querySelectorAll("*"));
-  const others = elements.filter((el) => el.tagName !== "A" && !el.closest("a"));
+  const linkClone = fragment.querySelector("a");
+  const allowed = new Set();
+  for (let p = linkClone?.parentElement; p; p = p.parentElement) allowed.add(p);
+  const others = Array.from(fragment.querySelectorAll("*")).filter(
+    (el) => el.tagName !== "A" && !el.closest("a") && !allowed.has(el),
+  );
   if (others.length || fragment.querySelectorAll("a").length !== 1) return null;
 
   const shell = a.cloneNode(false);
   shell.textContent = parts.link;
+  let linkNode = shell;
+  for (const w of linkWrappers) {
+    const clone = w.cloneNode(false);
+    clone.appendChild(linkNode);
+    linkNode = clone;
+  }
   range.deleteContents();
-  const out = doc.createDocumentFragment();
+  let out = doc.createDocumentFragment();
   if (parts.pre) out.appendChild(doc.createTextNode(parts.pre));
-  out.appendChild(shell);
+  out.appendChild(linkNode);
   if (parts.post) out.appendChild(doc.createTextNode(parts.post));
+  for (const w of sentenceWrappers) {
+    const clone = w.cloneNode(false);
+    clone.appendChild(out);
+    out = clone;
+  }
   range.insertNode(out);
   removeEmptyLinks(body, shell.getAttribute("href"));
   body.normalize();

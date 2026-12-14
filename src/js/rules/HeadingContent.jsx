@@ -21,6 +21,7 @@ import { dismissKey, getFreshResult, STORE } from "../audit/store";
 import { headingHash, looksLikeHeading } from "../audit/collectors";
 import { isAiAvailable, SEVERITY } from "../core/settings";
 import { toHtml } from "../core/text";
+import { isGenericHeading } from "../core/genericWords";
 
 const KeepButton = ({ auditKey, id, hash }) => {
   const { dismiss } = useDispatch(STORE);
@@ -153,7 +154,29 @@ const HeadingContent = (block, iframeBody, ctx) => {
 
   const hash = headingHash(ctx.doc, block);
   const result = getFreshResult(ctx.audit, "headings", block.clientId, hash);
-  if (!result) return null;
+  if (!result) {
+    // Rule-based base list: catch-all words ("Other", "Egyéb", "Sonstiges"…)
+    // never describe a section, with or without AI.
+    if (
+      isGenericHeading(ctx.doc.textOf(block)) &&
+      !ctx.audit.dismissed?.[dismissKey("headings", block.clientId, hash)]
+    ) {
+      return {
+        severity: SEVERITY.SUGGESTION,
+        what: sprintf(
+          /* translators: %s: heading text */
+          __("The heading “%s” is too vague to describe its section.", "bears-accessibility"),
+          ctx.doc.textOf(block),
+        ),
+        why: WHY,
+        fixComponent: (
+          <RewriteFix block={block} iframeBody={iframeBody} result={{ suggestion: "" }} hash={hash} />
+        ),
+        block,
+      };
+    }
+    return null;
+  }
 
   if (result.verdict === "not_heading") {
     return {

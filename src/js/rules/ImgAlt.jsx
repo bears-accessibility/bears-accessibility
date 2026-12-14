@@ -5,6 +5,7 @@
  * called on demand, per image, from the fix component ("Suggest with AI").
  */
 import { useState } from "@wordpress/element";
+import { isGenericAlt } from "../core/genericWords";
 import { __, sprintf } from "@wordpress/i18n";
 import {
   CheckboxControl,
@@ -29,23 +30,63 @@ import {
   isMarkedDecorative,
 } from "../core/registerExtensions";
 import { altKeyOf, buildImagePayload, imageKey, imageRefOf } from "./image/imageContext";
-import { structureText, textBlockSpecs } from "./image/textBlocks";
+import { structureLines, structureText, textBlockSpecs } from "./image/textBlocks";
 
 const toBlock = ({ name, attributes, innerBlocks }) => createBlock(name, attributes, innerBlocks.map(toBlock));
 
 /** Image of text: how to give its text to everyone. */
-const TextPreview = ({ structure }) => (
+/** Wrap every number (times, dates, phone numbers, prices) in <mark>. */
+const NUMBER_RE = /(\+?\d[\d\s.,:\/–-]*\d|\d)/g;
+const markNumbers = (text) =>
+  text.split(NUMBER_RE).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
+
+/**
+ * Side by side: the image (large, opens full size) and the text the AI read
+ * from it, with the numbers highlighted, so they can be checked one by one.
+ */
+const NumberCheck = ({ imageUrl, text, showLines }) => {
+  const lines = text.split("\n").filter((l) => l.trim());
+  if (!imageUrl || !lines.length) return null;
+  return (
+    <details className="bears-number-check" open>
+      <summary>{__("Check the numbers against the image", "bears-accessibility")}</summary>
+      <p className="bears-number-check__hint">
+        {__(
+          "The AI may misread numbers. Before applying, compare the highlighted numbers with the image – or, if you cannot see the image, with the original source (for example the document the poster was made from).",
+          "bears-accessibility",
+        )}
+      </p>
+      {/* Visual aid only: screen readers skip it (the same image is the subject
+          of the card, and the text check above is what they can use). */}
+      <a href={imageUrl} target="_blank" rel="noopener noreferrer" aria-hidden="true" tabIndex={-1}>
+        <img src={imageUrl} alt="" />
+      </a>
+      {/* When the preview above already shows the text (highlighted), do not repeat it. */}
+      {showLines && (
+        <ul>
+          {lines.map((line, i) => (
+            <li key={i}>{markNumbers(line)}</li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+};
+
+const TextPreview = ({ structure }) => {
+  const m = (t) => markNumbers(String(t ?? ""));
+  return (
   <div className="bears-link-preview bears-text-preview">
     <span className="bears-link-preview__label">{__("After the fix:", "bears-accessibility")}</span>
     {structure.kind === "table" ? (
       <table>
         {structure.title && <caption>{structure.title}</caption>}
         <thead>
-          <tr>{structure.rows[0].map((c, i) => <th key={i}>{c}</th>)}</tr>
+          <tr>{structure.rows[0].map((c, i) => <th key={i}>{m(c)}</th>)}</tr>
         </thead>
         <tbody>
           {structure.rows.slice(1).map((r, i) => (
-            <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>
+            <tr key={i}>{r.map((c, j) => <td key={j}>{m(c)}</td>)}</tr>
           ))}
         </tbody>
       </table>
@@ -53,12 +94,13 @@ const TextPreview = ({ structure }) => (
       structure.title && <strong>{structure.title}</strong>
     )}
     {structure.kind === "list" ? (
-      <ul>{structure.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+      <ul>{structure.lines.map((l, i) => <li key={i}>{m(l)}</li>)}</ul>
     ) : (
-      structure.lines.map((l, i) => <p key={i}>{l}</p>)
+      structure.lines.map((l, i) => <p key={i}>{m(l)}</p>)
     )}
   </div>
-);
+  );
+};
 
 const ROLE_LABELS = {
   decorative: __("Decorative", "bears-accessibility"),
@@ -209,13 +251,21 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
         label={__("Decorative image", "bears-accessibility")}
         help={__("Decoration only – screen readers skip it.", "bears-accessibility")}
         checked={isDecor}
-        onChange={setIsDecor}
+        onChange={(decorative) => {
+          setIsDecor(decorative);
+          // Overruling an AI "decorative" verdict: offer the description it wrote
+          // for the informative case, so one click is enough.
+          const res = ai.result || stored;
+          if (!decorative && !alt.trim() && res) setAlt(res.alt || res.alt_if_informative || "");
+        }}
         __nextHasNoMarginBottom
       />
       </>
       )}
 
-      {isAiAvailable() && imageRefOf(block).url && !isDecor && (
+      {/* Kept when the AI said "decorative", so focus is not lost and another
+          suggestion can still be asked for. */}
+      {isAiAvailable() && imageRefOf(block).url && (!isDecor || r) && (
         <AiButton onClick={() => generate(!!r)} busy={ai.status === "loading"}>
           {r
             ? __("Write another with AI", "bears-accessibility")
@@ -229,8 +279,30 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
         <div className="bears-ai-result">
           <span className={`bears-role bears-role--${r.role}`}>{ROLE_LABELS[r.role]}</span>
           {r.reason && <p className="bears-ai-reason">{r.reason}</p>}
+          {r.uncertain_role && (
+            <RadioControl
+              className="bears-role-choice"
+              label={__("The AI is not sure. How is this image used on the page?", "bears-accessibility")}
+              selected={isDecor ? "decorative" : "informative"}
+              onChange={(value) => {
+                const decorative = value === "decorative";
+                setIsDecor(decorative);
+                if (!decorative && !alt.trim()) setAlt(r.alt || r.alt_if_informative || "");
+              }}
+              options={[
+                {
+                  value: "informative",
+                  label: __("Informative – it shows something the text does not say", "bears-accessibility"),
+                },
+                {
+                  value: "decorative",
+                  label: __("Decorative – it only decorates; screen readers skip it", "bears-accessibility"),
+                },
+              ]}
+            />
+          )}
           {mismatch && (
-            <Notice status="warning" isDismissible={false} className="bears-lang-notice">
+            <Notice spokenMessage="" status="warning" isDismissible={false} className="bears-lang-notice">
               <p>
                 {sprintf(
                   /* translators: 1: site language, 2: detected content language */
@@ -252,7 +324,7 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
             </Notice>
           )}
           {(r.needs_review && !mismatch && !langInfo?.overridden || r.warnings?.length > 0 || langInfo?.warning === "unknown") && (
-            <Notice status="warning" isDismissible={false}>
+            <Notice spokenMessage="" status="warning" isDismissible={false}>
               {__("Please review this suggestion before applying it.", "bears-accessibility")}
               {(r.warnings || []).map((w) => (
                 <span key={w}> {WARNING_LABELS[w]}</span>
@@ -266,7 +338,7 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
 
       {!isDecor && r?.role === "text" && (
         <>
-          <Notice status="info" isDismissible={false}>
+          <Notice spokenMessage="" status="info" isDismissible={false}>
             {__(
               "Text in an image cannot be resized, translated or found by search, and screen readers cannot step through it. Real text on the page is best (WCAG 1.4.5).",
               "bears-accessibility",
@@ -336,12 +408,16 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
       {!isDecor && (r?.role === "text" || r?.role === "complex") && /\d/.test(
         [r.long_description, r.alt, structureText(r.text_structure)].join(" "),
       ) && (
-        <Notice status="warning" isDismissible={false}>
-          {__(
-            "Compare the numbers, times and phone numbers with the image before applying: the AI may misread them, and a wrong number misleads readers.",
-            "bears-accessibility",
-          )}
-        </Notice>
+        <NumberCheck
+          imageUrl={imageRefOf(block).url}
+          text={structureLines(r.text_structure).join("\n") || r.long_description || r.alt || ""}
+          showLines={
+            !(
+              r.text_structure &&
+              ((r.role === "text" && (textMode === "page" || textMode === "replace")) || r.role === "complex")
+            )
+          }
+        />
       )}
 
       <ApplyButton
@@ -389,10 +465,7 @@ const ImgAlt = (block, iframeBody, ctx) => {
 };
 ImgAlt.usesContext = true;
 
-const GENERIC_ALTS = new Set([
-  "image", "img", "picture", "photo", "graphic", "logo", "icon", "banner",
-  "kép", "fotó", "fénykép", "ábra", "grafika", "ikon", "bild", "foto",
-]);
+
 
 /**
  * Suspicious alt (warning): file name, generic word, or identical to caption.
@@ -421,7 +494,7 @@ export const ImgAltQuality = (block, iframeBody, ctx) => {
   let what = null;
   if (/\.(jpe?g|png|gif|webp|avif|svg)$/i.test(alt) || /^(img|dsc|image|screenshot)[_\-\s]?\d+/i.test(alt))
     what = __("The alternative text looks like a file name.", "bears-accessibility");
-  else if (GENERIC_ALTS.has(lower))
+  else if (isGenericAlt(alt))
     what = __("The alternative text is a generic word that does not describe the image.", "bears-accessibility");
   else if (caption && lower === caption)
     what = __("The alternative text repeats the caption.", "bears-accessibility");

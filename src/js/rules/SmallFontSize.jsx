@@ -1,6 +1,6 @@
-import { useEffect, useState } from "@wordpress/element";
+import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
-import { FontSizePicker, Notice } from "@wordpress/components";
+import { Button, FontSizePicker, Notice } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
@@ -8,6 +8,7 @@ import ApplyButton from "../ApplyButton";
 
 const convertFontSizeToPx = (fontSize, element) => {
   if (typeof fontSize === "number") return fontSize;
+  if (typeof fontSize !== "string") return null;
   const value = parseFloat(fontSize);
 
   const rootFontSize = parseFloat(
@@ -28,66 +29,101 @@ const convertFontSizeToPx = (fontSize, element) => {
 
 /** Default suggestion: 16 px, the usual browser body text size. */
 const READABLE_SIZE = "16px";
+const READABLE_PX = 16;
 
-const FixComponent = ({
-  block,
-  iframeBody,
-  currentFontSize,
-  presetFontSizes,
-  element,
-}) => {
-  // Start from a readable body size, so one click on Apply fixes it
-  // (starting from the failing size left Apply disabled).
-  const [fontSize, setFontSize] = useState(READABLE_SIZE);
-  const [smallFontSize, setSmallFontSize] = useState(false);
+/** Pixel size of a preset; fluid presets use the minimum of clamp(). */
+const presetPx = (preset, element) => {
+  const size = preset?.fluid?.min || preset?.size;
+  if (!size) return null;
+  const clamp = typeof size === "string" && size.match(/clamp\(\s*([\d.]+(?:px|rem|em))/);
+  return convertFontSizeToPx(clamp ? clamp[1] : size, element);
+};
 
+const FixComponent = ({ block, iframeBody, presetFontSizes, element }) => {
+  // Readable theme presets as one-click buttons; the smallest one that is at
+  // least 16 px is preselected, so a simple user only has to press Apply.
+  const readable = (presetFontSizes || [])
+    .map((p) => ({ ...p, px: presetPx(p, element) }))
+    .filter((p) => p.px && p.px >= 12);
+  const preferred =
+    readable.filter((p) => p.px >= READABLE_PX).sort((a, b) => a.px - b.px)[0] || null;
+
+  // choice: { slug } for a preset, or { size } for a custom size.
+  const [choice, setChoice] = useState(preferred ? { slug: preferred.slug } : { size: READABLE_SIZE });
+  const [custom, setCustom] = useState(!preferred);
   const { updateBlockAttributes } = useDispatch("core/block-editor");
 
-  useEffect(() => {
-    if (convertFontSizeToPx(fontSize, element) < 12) {
-      setSmallFontSize(true);
-    } else {
-      setSmallFontSize(false);
-    }
-  }, [fontSize]);
+  const customPx = choice.size ? convertFontSizeToPx(choice.size, element) : null;
+  const tooSmall = !!choice.size && customPx !== null && customPx < 12;
+
+  const apply = () => {
+    const typography = { ...block.attributes.style?.typography };
+    if (choice.slug) delete typography.fontSize;
+    else typography.fontSize = choice.size;
+    updateBlockAttributes(block.clientId, {
+      fontSize: choice.slug || undefined,
+      style: { ...block.attributes.style, typography },
+    });
+    HighlightBlock(block, iframeBody, false);
+  };
 
   return (
-    <div>
-      <FontSizePicker
-        value={fontSize}
-        // The slider can return a bare number: store it with a unit.
-        onChange={(value) => setFontSize(typeof value === "number" ? `${value}px` : value)}
-        withSlider={true}
-        withReset={false}
-        fontSizes={presetFontSizes}
-      />
-      <div
-        style={{
-          visibility: smallFontSize ? "visible" : "hidden",
-          margin: "10px 0",
-        }}
-      >
-        <Notice status="warning" isDismissible={false}>
+    <div className="bears-font-fix">
+      {readable.length > 0 && (
+        <fieldset>
+          <legend>{__("Choose a readable size", "bears-accessibility")}</legend>
+          <div className="bears-font-fix__presets">
+            {readable.map((p) => (
+              <Button
+                key={p.slug}
+                variant={choice.slug === p.slug ? "primary" : "secondary"}
+                aria-pressed={choice.slug === p.slug}
+                size="compact"
+                onClick={() => {
+                  setChoice({ slug: p.slug });
+                  setCustom(false);
+                }}
+              >
+                {p.name || p.slug}
+              </Button>
+            ))}
+            <Button
+              variant={custom ? "primary" : "secondary"}
+              aria-pressed={custom}
+              size="compact"
+              onClick={() => {
+                setCustom(true);
+                setChoice({ size: READABLE_SIZE });
+              }}
+            >
+              {__("Custom", "bears-accessibility")}
+            </Button>
+          </div>
+        </fieldset>
+      )}
+
+      {custom && (
+        <FontSizePicker
+          value={choice.size}
+          // The slider can return a bare number: store it with a unit.
+          onChange={(value) => setChoice({ size: typeof value === "number" ? `${value}px` : value })}
+          withSlider
+          withReset={false}
+          disableCustomFontSizes={false}
+          fontSizes={[]}
+        />
+      )}
+
+      {tooSmall && (
+        <Notice spokenMessage="" status="warning" isDismissible={false}>
           {__("The font size is too small!", "bears-accessibility")}
         </Notice>
-      </div>
+      )}
 
       <ApplyButton
-        disabled={smallFontSize}
-        onClick={() => {
-          updateBlockAttributes(block.clientId, {
-            ...block.attributes,
-            style: {
-              ...block.attributes.style,
-              typography: {
-                ...block.attributes.style?.typography,
-                fontSize,
-              },
-            },
-          });
-
-          HighlightBlock(block, iframeBody, false);
-        }}
+        disabled={tooSmall}
+        hint={__("Choose a size of at least 12 px.", "bears-accessibility")}
+        onClick={apply}
       />
     </div>
   );
@@ -104,9 +140,11 @@ const SmallFontSize = (block, iframeBody, editorSettings) => {
 
   const isValid = () => {
     if (block.attributes?.fontSize) {
-      fontSize = presetFontSizes.find(
-        (f) => f.slug == block.attributes.fontSize,
-      ).size;
+      const preset = presetFontSizes.find((f) => f.slug == block.attributes.fontSize);
+      if (!preset) return;
+      fontSize = preset.fluid?.min || preset.size;
+      const clamp = typeof fontSize === "string" && fontSize.match(/clamp\(\s*([\d.]+(?:px|rem|em))/);
+      if (clamp) fontSize = clamp[1];
     } else if (block.attributes?.style?.typography?.fontSize) {
       fontSize = block.attributes.style.typography.fontSize;
     } else {

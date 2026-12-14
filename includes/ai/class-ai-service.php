@@ -133,7 +133,7 @@ final class Service {
 		$settings  = self::settings();
 		$cache_key = 'bears_ai_' . md5(
 			wp_json_encode(
-				array( $task->id(), $task->version(), 'schema-rev-3', Task::language_names( $input ), $prepared['prompt'], array_map( 'md5', $prepared['files'] ), self::model_attempts( $task->is_vision(), $settings ) )
+				array( $task->id(), $task->version(), 'schema-rev-3', Task::language_names( $input ), $prepared['prompt'], array_map( 'md5', $prepared['files'] ), self::model_attempts( $task->is_vision(), $settings ), ! empty( $input['escalate'] ) )
 			)
 		);
 
@@ -156,6 +156,12 @@ final class Service {
 				return (int) self::in_cooldown( $a ) <=> (int) self::in_cooldown( $b );
 			}
 		);
+
+		// After repeated invalid answers the editor's client asks for another
+		// model: start with the next one in the configured order.
+		if ( ! empty( $input['escalate'] ) && count( $attempts ) > 1 ) {
+			$attempts[] = array_shift( $attempts );
+		}
 
 		for ( $i = 0; $i < count( $attempts ) && $i < 6; $i++ ) {
 			$preferences = $attempts[ $i ];

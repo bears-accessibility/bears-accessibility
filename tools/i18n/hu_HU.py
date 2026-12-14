@@ -17,7 +17,7 @@ HU = {
 ("Meaning: %d change since the last check","Meaning: %d changes since the last check"): ("Tartalom: %d változás az utolsó ellenőrzés óta","Tartalom: %d változás az utolsó ellenőrzés óta"),
 "The unchanged parts keep their earlier AI results.": "A változatlan részeknél megmarad az AI korábbi eredménye.",
 "Check changes": "Változások ellenőrzése",
-("Results of the last AI check; the content has not changed since. Its advice on %d issue is shown on the card.","Results of the last AI check; the content has not changed since. Its advice on %d issues is shown on the cards."): ("Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott. %d problémához adott tanácsát a kártyán látod.","Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott. %d problémához adott tanácsát a kártyákon látod."),
+("Results of the last AI check; the content has not changed since. Its advice on %d issue is shown on the card.","Results of the last AI check; the content has not changed since. Its advice on %d issues is shown on the cards."): ("Az utolsó AI-ellenőrzés eredménye, a tartalom azóta nem változott. %d problémához adott tanácsot, ezt a kártyán találod.","Az utolsó AI-ellenőrzés eredménye, a tartalom azóta nem változott. %d problémához adott tanácsot, ezeket a kártyákon találod."),
 "Results of the last AI check; the content has not changed since.": "Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott.",
 "Change to H%d": "Legyen H%d",
 "Change to H2": "Legyen H2",
@@ -39,10 +39,10 @@ HU = {
 "The AI suggested “%s”, but those words are already in the sentence, so it would say the same thing twice. Let the AI rewrite the sentence, or write your own link text.": "Az AI ezt javasolta: „%s”, de ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Fogalmaztasd át a mondatot az AI-val, vagy írj saját linkszöveget.",
 "Rewrite the sentence with AI": "Mondat átfogalmazása AI-val",
 "After the fix:": "A javítás után:",
-"The sentence already says where the link goes. Make those words the link and remove the generic text.": "A mondat már leírja, hová vezet a link. Ezek a szavak legyenek a link, az általános szöveg pedig kerüljön ki.",
-"Make these words the link": "Ezek a szavak legyenek a link",
+"The sentence already says where the link goes. Make those words the link and remove the generic text.": "A mondatban már benne van, hová vezet a link. Ezért a link átkerülhet ezekre a szavakra, az általános linkszöveg pedig kimarad.",
+"Make these words the link": "Link áthelyezése",
 "Write a new link text instead": "Inkább új linkszöveget írok",
-"These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link.": "Ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Írj más szöveget, vagy a meglévő szavak legyenek a link.",
+"These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link.": "Ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Írj más szöveget, vagy helyezd át a linket a meglévő szavakra.",
 "Make the existing words the link": "A meglévő szavak legyenek a link",
 "Use the words already in the sentence": "A mondat meglévő szavait használom",
 "Suggest another link text": "Másik linkszöveg javaslata",
@@ -56,7 +56,7 @@ HU = {
 "What kind of table is this?": "Milyen táblázat ez?",
 "Column %d": "%d. oszlop neve",
 "Give every column a name first.": "Előbb adj nevet minden oszlopnak.",
-("Checked by AI. Its advice on %d issue is shown on the card.","Checked by AI. Its advice on %d issues is shown on the cards."): ("Az AI ellenőrizte. %d problémához adott tanácsát a kártyán látod.","Az AI ellenőrizte. %d problémához adott tanácsát a kártyákon látod."),
+("Checked by AI. Its advice on %d issue is shown on the card.","Checked by AI. Its advice on %d issues is shown on the cards."): ("Az AI átnézte a tartalmat. %d problémához adott tanácsot, ezt a kártyán találod.","Az AI átnézte a tartalmat. %d problémához adott tanácsot, ezeket a kártyákon találod."),
 "Meaning: checked": "Tartalom: ellenőrizve",
 "No accessibility issues found.": "Nem találtunk akadálymentességi hibát.",
 ("%d error","%d errors"): ("%d hiba","%d hiba"),
@@ -105,7 +105,7 @@ HU = {
 "The heading “%s” is too vague to describe its section.": "A(z) „%s” címsor túl általános, nem írja le a szakaszt.",
 "This paragraph looks like a heading but is not marked up as one.": "Ez a bekezdés címsornak látszik, de nincs címsorként jelölve.",
 "Transform this into a level 2 header.": "Alakítsd 2. szintű címsorrá.",
-"Use the closest compliant colour": "A legközelebbi megfelelő szín használata",
+"Use the closest compliant colour": "Legközelebbi megfelelő szín",
 "The contrast is still too small!": "A kontraszt még mindig túl kicsi!",
 "Shorten with AI": "Rövidítés AI-val",
 "Change the length of the alternative text of the image.": "Rövidítsd a kép alternatív szövegét.",
@@ -349,4 +349,75 @@ HU.update({"BEARS checks the content in the visual editor. Switch back to the vi
 HU.update({
     ("%d issue left.", "%d issues left."): ("%d probléma maradt.", "%d probléma maradt."),
     "No issues left.": "Nem maradt probléma.",
+})
+HU.update({
+    "Content language: %1$s · Interface: %2$s": "A tartalom nyelve: %1$s · Felület: %2$s",
+})
+HU.update({
+    "Choose a readable size": "Válassz olvasható méretet",
+    "Custom": "Egyéni",
+    "Choose a size of at least 12 px.": "Válassz legalább 12 px-es méretet.",
+})
+HU.update({
+    "Colours from your theme that are easy to read here": "A témád színei közül ezek itt jól olvashatók",
+    "%1$s (contrast %2$s)": "%1$s (kontraszt: %2$s)",
+    "Contrast: %1$s (needed: %2$s)": "Kontraszt: %1$s (szükséges: %2$s)",
+    "Choose another colour": "Másik szín választása",
+    "Pick a colour with enough contrast first.": "Előbb válassz elég kontrasztos színt.",
+})
+HU.update({
+    "The AI is not sure. How is this image used on the page?": "Az AI nem biztos benne. Milyen szerepe van ennek a képnek az oldalon?",
+    "Informative – it shows something the text does not say": "Informatív – olyat mutat, amit a szöveg nem mond el",
+    "Decorative – it only decorates; screen readers skip it": "Dekoratív – csak díszít, a képernyőolvasó átugorja",
+})
+HU.update({
+    "Check the numbers against the image": "A számok összevetése a képpel",
+    "Open the image in full size (new tab)": "A kép megnyitása teljes méretben (új lapon)",
+})
+HU.update({
+    "The first model kept failing, so BEARS asked another one: %s.": "Az első modell többször is hibázott, ezért a BEARS egy másikat kérdezett meg: %s.",
+})
+
+HU.update({
+    "Checked by AI. Its suggestions are on the cards marked AI.": "Az AI átnézte a tartalmat. A javaslatait az AI jelölésű kártyákon találod.",
+    "Results of the last AI check; the content has not changed since. Its suggestions are on the cards marked AI.": "Az utolsó AI-ellenőrzés eredménye, a tartalom azóta nem változott. A javaslatait az AI jelölésű kártyákon találod.",
+})
+
+HU.update({
+    "Suggestions are written in the content language (%s).": "A javaslatok a tartalom nyelvén (%s) készülnek.",
+    "Issue %1$d of %2$d: %3$s": "%1$d. probléma, %2$d közül: %3$s",
+})
+
+HU.update({
+    "Compare the highlighted numbers with the image before applying: the AI may misread them.": "Alkalmazás előtt vesd össze a kiemelt számokat a képpel: az AI tévesen olvashatja le őket.",
+})
+
+HU.update({
+    ("Meaning: %d suggestion (last check)", "Meaning: %d suggestions (last check)"): ("Tartalom: %d javaslat (utolsó ellenőrzés)", "Tartalom: %d javaslat (utolsó ellenőrzés)"),
+    "Meaning: no issues at the last check": "Tartalom: az utolsó ellenőrzés nem talált hibát",
+    "These are the results of the last AI check; no new checks are made.": "Ezek az utolsó AI-ellenőrzés eredményei, új ellenőrzés nem indul.",
+})
+
+HU.update({
+    "The AI check has finished.": "Az AI-ellenőrzés befejeződött.",
+})
+
+HU.update({
+    "The AI suggestion is ready.": "Az AI javaslata elkészült.",
+})
+
+HU.update({
+    "Issue %1$d of %2$d:": "%1$d. probléma, %2$d közül:",
+})
+
+HU.update({
+    "The AI may misread numbers. Before applying, compare the highlighted numbers with the image – or, if you cannot see the image, with the original source (for example the document the poster was made from).": "Az AI tévesen olvashatja le a számokat. Alkalmazás előtt vesd össze a kiemelt számokat a képpel, vagy ha nem látod a képet, az eredeti forrással (például a dokumentummal, amiből a plakát készült).",
+})
+
+HU.update({
+    ("%d unfixed issue left, the next one:", "%d unfixed issues left, the next one:"): ("Még %d javítatlan probléma van hátra, a következő:", "Még %d javítatlan probléma van hátra, a következő:"),
+})
+
+HU.update({
+    "Issue %1$d of %2$s: %3$s": "%1$d. probléma %2$s: %3$s",
 })

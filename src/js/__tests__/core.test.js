@@ -552,3 +552,88 @@ describe("stored reasons follow the admin language", () => {
     expect(r.verdict).toBe("fail");
   });
 });
+
+describe("generic words", () => {
+  const g = require("../core/genericWords");
+  it("flags whole generic alt texts in several languages", () => {
+    ["Image", "kép.", " Fotó ", "IMG", "Afbeelding", "Bild"].forEach((t) => expect(g.isGenericAlt(t)).toBe(true));
+  });
+  it("keeps descriptive alt texts", () => {
+    ["Logo of the city library", "Kép a rendelő bejáratáról"].forEach((t) => expect(g.isGenericAlt(t)).toBe(false));
+  });
+  it("flags catch-all headings", () => {
+    ["Egyéb", "Other", "More information:", "Sonstiges", "Részletek"].forEach((t) => expect(g.isGenericHeading(t)).toBe(true));
+  });
+  it("keeps real headings", () => {
+    ["Consultation hours", "Egyéb szolgáltatásaink", "Contact"].forEach((t) => expect(g.isGenericHeading(t)).toBe(false));
+  });
+});
+
+describe("rewrite keeps inline formatting", () => {
+  const { extractLinks } = require("../core/links");
+  const lf = require("../core/linkfix");
+  const para = (content) => ({ name: "core/paragraph", clientId: "p", attributes: { content } });
+  const RW = "[[Az időpontfoglalás részletei]] a foglalási oldalon olvashatók.";
+  const run = (c) => { const b = para(c); return lf.rewriteSentence(b, extractLinks(b)[0], RW)?.content ?? null; };
+  it("keeps bold around the whole sentence", () => {
+    expect(run('<strong>Az időpontfoglalás részleteiért <a href="/i">kattints ide</a></strong>.')).toBe(
+      '<strong><a href="/i">Az időpontfoglalás részletei</a> a foglalási oldalon olvashatók.</strong>',
+    );
+  });
+  it("keeps bold that wraps only the link on the new link", () => {
+    expect(run('Az időpontfoglalás részleteiért <strong><a href="/i">kattints ide</a></strong>.')).toBe(
+      '<strong><a href="/i">Az időpontfoglalás részletei</a></strong> a foglalási oldalon olvashatók.',
+    );
+  });
+  it("keeps italic sentences between other sentences", () => {
+    expect(run('Előtte. <em>Az időpontfoglalás részleteiért <a href="/i">kattints ide</a>.</em> Utána.')).toBe(
+      'Előtte. <em><a href="/i">Az időpontfoglalás részletei</a> a foglalási oldalon olvashatók.</em> Utána.',
+    );
+  });
+});
+
+describe("legacy decorative flag migration", () => {
+  const { legacyDecorativeFix } = require("../core/legacyDecorative");
+  const L = "bears_accessibility_isDecorativeImage";
+  test("moves the old flag to core's attribute", () => {
+    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: true, alt: "" } }, "isDecorative", L)).toEqual({
+      isDecorative: true,
+      [L]: false,
+      alt: "",
+    });
+  });
+  test("media-text uses mediaAlt", () => {
+    expect(legacyDecorativeFix({ name: "core/media-text", attributes: { [L]: true } }, "isDecorative", L)).toEqual({
+      isDecorative: true,
+      [L]: false,
+      mediaAlt: "",
+    });
+  });
+  test("only drops the old flag when core already says decorative or alt exists", () => {
+    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: true, isDecorative: true } }, "isDecorative", L)).toEqual({ [L]: false });
+    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: true, alt: "Dog" } }, "isDecorative", L)).toEqual({ [L]: false });
+  });
+  test("nothing to do without core attribute or old flag", () => {
+    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: true } }, null, L)).toBeNull();
+    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: false } }, "isDecorative", L)).toBeNull();
+  });
+});
+
+describe("countPhrase (issue position, read aloud)", () => {
+  const { countPhrase } = require("../core/countPhrase");
+  test("Hungarian article and suffix follow the pronunciation", () => {
+    expect(countPhrase(7, "hu_HU")).toBe("a 7-ből");
+    expect(countPhrase(8, "hu_HU")).toBe("a 8-ból");
+    expect(countPhrase(3, "hu_HU")).toBe("a 3-ból");
+    expect(countPhrase(5, "hu_HU")).toBe("az 5-ből");
+    expect(countPhrase(1, "hu_HU")).toBe("az 1-ből");
+    expect(countPhrase(10, "hu_HU")).toBe("a 10-ből");
+    expect(countPhrase(20, "hu_HU")).toBe("a 20-ból");
+    expect(countPhrase(56, "hu_HU")).toBe("az 56-ból");
+    expect(countPhrase(100, "hu_HU")).toBe("a 100-ból");
+  });
+  test("other languages get the bare number", () => {
+    expect(countPhrase(7, "en_US")).toBe("7");
+    expect(countPhrase(7, "")).toBe("7");
+  });
+});

@@ -3,7 +3,7 @@
  * sentence on who is affected, optional thumbnail, "More information"
  * (long explanation + WCAG reference) and the rule's own fix form.
  */
-import { __, sprintf } from "@wordpress/i18n";
+import { __, _n, sprintf } from "@wordpress/i18n";
 import { useEffect, useRef } from "@wordpress/element";
 import { Button, ExternalLink } from "@wordpress/components";
 import { chevronLeft, chevronRight } from "@wordpress/icons";
@@ -29,12 +29,24 @@ const wcagUrl = (sc) => `https://www.w3.org/WAI/WCAG22/quickref/#${
   }[sc] || ""
 }`;
 
-const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, onTitleFocused }) => {
+const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, onTitleFocused, focusPager = null, onPagerFocused, fixedMsg = "" }) => {
   const d = describeProblem(problem);
   const titleRef = useRef(null);
+  const prevRef = useRef(null);
+  const nextRef = useRef(null);
 
-  // Keyboard / screen reader users: after paging or after a fix the card
-  // changes under them, so move focus to the new card's title.
+  // The card itself is NOT re-created on paging (only its content below is),
+  // so focus simply stays on the arrow. Fallback: if focus was lost anyway,
+  // put it back on the arrow that was used.
+  useEffect(() => {
+    if (!focusPager) return;
+    const target = focusPager === "prev" ? prevRef.current : nextRef.current;
+    if (target && document.activeElement !== target) target.focus();
+    onPagerFocused?.();
+  }, [focusPager, problem.key]);
+
+  // Keyboard / screen reader users: after a fix the card disappears under
+  // them, so move focus to the next card's title.
   useEffect(() => {
     if (focusTitle && titleRef.current) {
       titleRef.current.focus();
@@ -58,46 +70,66 @@ const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, 
             total,
             CATEGORIES[d.category] || d.category,
           )}
-          {problem.source === "ai" && (
+          {(problem.source === "ai" || problem.aiAdvice) && (
             <span className="bears-ai-badge">{__("AI", "bears-accessibility")}</span>
           )}
         </span>
         <span>
           {/* aria-disabled instead of disabled: the button stays in the tab
               order at the first/last card, so keyboard users do not lose it. */}
-          <Button icon={chevronLeft} label={__("Previous issue", "bears-accessibility")} size="small" aria-disabled={isFirst} onClick={isFirst ? undefined : onPrev} />
-          <Button icon={chevronRight} label={__("Next issue", "bears-accessibility")} size="small" aria-disabled={isLast} onClick={isLast ? undefined : onNext} />
+          <Button ref={prevRef} icon={chevronLeft} label={__("Previous issue", "bears-accessibility")} size="small" aria-disabled={isFirst} onClick={isFirst ? undefined : onPrev} />
+          <Button ref={nextRef} icon={chevronRight} label={__("Next issue", "bears-accessibility")} size="small" aria-disabled={isLast} onClick={isLast ? undefined : onNext} />
         </span>
       </div>
 
-      <div className="bears-issue__head">
-        {d.thumbnail && <img className="bears-issue__thumb" src={d.thumbnail} alt="" />}
-        <div>
-          <h3 className="bears-issue__title" tabIndex={-1} ref={titleRef}>{d.title}</h3>
-          {d.impact && <p className="bears-issue__impact">{d.impact}</p>}
+      {/* Keyed: a new problem gets a fresh fix form; the nav above stays. */}
+      <div key={problem.key} className="bears-issue__content">
+        <div className="bears-issue__head">
+          {d.thumbnail && <img className="bears-issue__thumb" src={d.thumbnail} alt="" />}
+          <div>
+            <h3 className="bears-issue__title" tabIndex={-1} ref={titleRef}>
+              {fixedMsg && (
+                <span className="screen-reader-text">
+                  {fixedMsg}{" "}
+                  {sprintf(
+                    /* translators: %d: number of issues still to fix (followed by the next issue's title) */
+                    _n(
+                      "%d unfixed issue left, the next one:",
+                      "%d unfixed issues left, the next one:",
+                      total,
+                      "bears-accessibility",
+                    ),
+                    total,
+                  )}{" "}
+                </span>
+              )}
+              {d.title}
+            </h3>
+            {d.impact && <p className="bears-issue__impact">{d.impact}</p>}
+          </div>
         </div>
+
+        {(d.details || d.wcag) && (
+          <details className="bears-issue__more">
+            <summary>{__("More information", "bears-accessibility")}</summary>
+            {d.details && <p>{d.details}</p>}
+            {d.wcag && (
+              <p>
+                <ExternalLink href={wcagUrl(d.wcag)}>
+                  {sprintf(
+                    /* translators: 1: WCAG success criterion, 2: conformance level */
+                    __("WCAG %1$s (level %2$s)", "bears-accessibility"),
+                    d.wcag,
+                    d.level,
+                  )}
+                </ExternalLink>
+              </p>
+            )}
+          </details>
+        )}
+
+        {problem.fixComponent && <div className="bears-issue__fix">{problem.fixComponent}</div>}
       </div>
-
-      {(d.details || d.wcag) && (
-        <details className="bears-issue__more">
-          <summary>{__("More information", "bears-accessibility")}</summary>
-          {d.details && <p>{d.details}</p>}
-          {d.wcag && (
-            <p>
-              <ExternalLink href={wcagUrl(d.wcag)}>
-                {sprintf(
-                  /* translators: 1: WCAG success criterion, 2: conformance level */
-                  __("WCAG %1$s (level %2$s)", "bears-accessibility"),
-                  d.wcag,
-                  d.level,
-                )}
-              </ExternalLink>
-            </p>
-          )}
-        </details>
-      )}
-
-      {problem.fixComponent && <div className="bears-issue__fix">{problem.fixComponent}</div>}
     </div>
   );
 };

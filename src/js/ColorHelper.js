@@ -1,4 +1,6 @@
 const hex2rgb = (hex) => {
+  // #abc -> #aabbcc
+  if (/^#[0-9a-f]{3}$/i.test(hex)) hex = "#" + hex.slice(1).split("").map((c) => c + c).join("");
   const [r, g, b] = hex.match(/\w\w/g).map((x) => parseInt(x, 16));
   return `rgb(${r},${g},${b})`;
 };
@@ -118,4 +120,11 @@ const suggestAccessibleColor = (foreground, background, required = 4.5) => {
   return options[0]?.candidate || null;
 };
 
-export { suggestAccessibleColor, getRGBAObject };
+/** Distance between two colours in RGB space (0 = same). */
+const colorDistance = (a, b) => {
+  const [r1, g1, b1] = toRgbArray(a);
+  const [r2, g2, b2] = toRgbArray(b);
+  return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
+};
+
+export { suggestAccessibleColor, getRGBAObject, colorDistance };

@@ -6,6 +6,7 @@
  * and only for items that changed since the last successful check.
  */
 import { __, _n, sprintf } from "@wordpress/i18n";
+import { speak } from "@wordpress/a11y";
 import { Button, Spinner } from "@wordpress/components";
 import { useEffect, useMemo, useRef } from "@wordpress/element";
 import { useDispatch, useSelect } from "@wordpress/data";
@@ -85,7 +86,12 @@ const AuditPanel = ({ doc, aiCount = 0 }) => {
     }
   };
 
-  const runAll = (force = false) => Promise.all(Object.keys(AUDITS).map((key) => runOne(key, force === true)));
+  // Announced once when the check ends (the panel is not a live region, so
+  // content edits do not make it speak).
+  const runAll = (force = false) =>
+    Promise.all(Object.keys(AUDITS).map((key) => runOne(key, force === true))).then(() =>
+      speak(__("The AI check has finished.", "bears-accessibility"), "polite"),
+    );
 
   // Optional (Settings → BEARS): run the meaning check whenever the post is saved.
   const { isSaving, isAutosaving } = useSelect((select) => ({
@@ -159,47 +165,22 @@ const AuditPanel = ({ doc, aiCount = 0 }) => {
       </Button>
     );
   } else if (checkedAny) {
-    // AI verdicts on links and tables are shown on the structure cards, not as
-    // separate suggestions – count them, so the summary does not say "no issues".
-    const onCards = ["links", "tables"].reduce(
-      (n, audit) =>
-        n +
-        collected[audit].items.filter((it) => getFreshResult(auditState, audit, it.id, collected[audit].hashes[it.id]))
-          .length,
-      0,
-    );
-    tone = aiCount || onCards ? "found" : "ok";
-    if (aiCount) {
-      title = sprintf(_n("Meaning: %d suggestion", "Meaning: %d suggestions", aiCount, "bears-accessibility"), aiCount);
-    } else if (onCards) {
-      title = __("Meaning: checked", "bears-accessibility");
+    // aiCount = every card with an AI badge (new AI findings and AI advice on
+    // rule cards alike), so the number matches what the user sees.
+    tone = aiCount ? "found" : "ok";
+    title = aiCount
+      ? sprintf(_n("Meaning: %d suggestion", "Meaning: %d suggestions", aiCount, "bears-accessibility"), aiCount)
+      : __("Meaning: no issues found", "bears-accessibility");
+    if (runs.length) {
+      sub = aiCount
+        ? __("Checked by AI. Its suggestions are on the cards marked AI.", "bears-accessibility")
+        : __("Checked by AI.", "bears-accessibility");
     } else {
-      title = __("Meaning: no issues found", "bears-accessibility");
-    }
-    sub = onCards
-      ? sprintf(
-          /* translators: %d: number of issues */
-          _n(
-            "Checked by AI. Its advice on %d issue is shown on the card.",
-            "Checked by AI. Its advice on %d issues is shown on the cards.",
-            onCards,
-            "bears-accessibility",
-          ),
-          onCards,
-        )
-      : __("Checked by AI.", "bears-accessibility");
-    if (!runs.length) {
       // Results come from the stored earlier check: say so.
-      sub = onCards
-        ? sprintf(
-            /* translators: %d: number of issues */
-            _n(
-              "Results of the last AI check; the content has not changed since. Its advice on %d issue is shown on the card.",
-              "Results of the last AI check; the content has not changed since. Its advice on %d issues is shown on the cards.",
-              onCards,
-              "bears-accessibility",
-            ),
-            onCards,
+      sub = aiCount
+        ? __(
+            "Results of the last AI check; the content has not changed since. Its suggestions are on the cards marked AI.",
+            "bears-accessibility",
           )
         : __("Results of the last AI check; the content has not changed since.", "bears-accessibility");
     }
@@ -214,7 +195,7 @@ const AuditPanel = ({ doc, aiCount = 0 }) => {
   }
 
   return (
-    <div className={`bears-step bears-step--meaning bears-step--${tone}`} aria-live="polite">
+    <div className={`bears-step bears-step--meaning bears-step--${tone}`}>
       <span className="bears-step__num" aria-hidden="true">2</span>
       <div className="bears-step__body">
         <strong>{title}</strong>
@@ -231,16 +212,39 @@ const AuditPanel = ({ doc, aiCount = 0 }) => {
   );
 };
 
-/** Step 2 when AI is not available. */
-export const MeaningUnavailable = () => (
-  <div className="bears-step bears-step--meaning bears-step--off">
+/**
+ * Step 2 when AI is not available. If an earlier AI check was stored for this
+ * post, its results stay visible read-only (no new requests are made).
+ */
+export const MeaningUnavailable = ({ aiCount = 0 }) => {
+  const auditState = useSelect((select) => select(STORE).getState(), []);
+  const stored = Object.values(auditState.restored || {}).some((r) => Object.keys(r.checked || {}).length);
+  const offText =
+    settings.ai.reason === "no_provider"
+      ? __("No AI provider is connected.", "bears-accessibility")
+      : __("AI is turned off.", "bears-accessibility");
+  return (
+  <div className={`bears-step bears-step--meaning ${stored ? `bears-step--${aiCount ? "found" : "ok"}` : "bears-step--off"}`}>
     <span className="bears-step__num" aria-hidden="true">2</span>
     <div className="bears-step__body">
-      <strong>{__("Meaning: not checked", "bears-accessibility")}</strong>
+      <strong>
+        {stored
+          ? aiCount
+            ? sprintf(
+                _n(
+                  "Meaning: %d suggestion (last check)",
+                  "Meaning: %d suggestions (last check)",
+                  aiCount,
+                  "bears-accessibility",
+                ),
+                aiCount,
+              )
+            : __("Meaning: no issues at the last check", "bears-accessibility")
+          : __("Meaning: not checked", "bears-accessibility")}
+      </strong>
       <span>
-        {settings.ai.reason === "no_provider"
-          ? __("No AI provider is connected.", "bears-accessibility")
-          : __("AI is turned off.", "bears-accessibility")}
+        {offText}
+        {stored && ` ${__("These are the results of the last AI check; no new checks are made.", "bears-accessibility")}`}
         {settings.ai.canManage && settings.ai.settingsUrl && (
           <>
             {" "}
@@ -250,6 +254,7 @@ export const MeaningUnavailable = () => (
       </span>
     </div>
   </div>
-);
+  );
+};
 
 export default AuditPanel;

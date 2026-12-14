@@ -65,7 +65,8 @@ export const decorativeAttributes = (block, value = true) => {
   const altKey = block.name === "core/media-text" ? "mediaAlt" : "alt";
   return {
     ...(value ? { [altKey]: "" } : {}),
-    [DECORATIVE_ATTR]: value,
-    ...(core ? { [core]: value } : {}),
+    // Where core has its own attribute, only that one is written (the old
+    // BEARS flag is cleared so it cannot come back on later).
+    ...(core ? { [core]: value, [DECORATIVE_ATTR]: false } : { [DECORATIVE_ATTR]: value }),
   };
 };

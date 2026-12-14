@@ -42,6 +42,17 @@ export const trimQuotes = (text) => (text || "").replace(QUOTE_EDGES, "");
 
 export const toBcp47 = (lang) => (lang || "").replace("_", "-");
 
+/** "hu" -> "Hungarian" in the editor's own UI language. */
+export const languageName = (code) => {
+  if (!code) return "";
+  try {
+    const names = new Intl.DisplayNames([toBcp47(settings.lang.ui) || "en"], { type: "language" });
+    return names.of(primary(code)) || code;
+  } catch (e) {
+    return code;
+  }
+};
+
 export const pageLanguage = () => toBcp47(settings.lang.post || settings.lang.site);
 
 /**

@@ -131,6 +131,7 @@ const TableHeader = (block, iframeBody, ctx) => {
   const layout = verdict?.layout_table && verdict.confidence >= 0.7;
 
   return {
+    aiAdvice: !!layout,
     // A layout table needs no header – do not block saving for it.
     severity: layout ? SEVERITY.WARNING : SEVERITY.ERROR,
     what: __("Tables should include at least one header.", "bears-accessibility"),

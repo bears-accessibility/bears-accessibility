@@ -4,7 +4,7 @@ Tags: accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,6 +122,23 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: numbers read from an image of text (times, phone numbers, prices) are highlighted in the preview, next to a large copy of the image, so they can be checked before applying.
+* New: when the AI is unsure whether an image is decorative or informative, BEARS asks you; unticking "Decorative image" fills in the description the AI prepared.
+* New: contrast fix offers the readable colours of your theme, the closest compliant colour and the live contrast ratio.
+* New: font size fix offers the sizes of your theme as buttons, starting from 16 px.
+* New: vague headings ("More information", "Details") and generic alt texts ("image", "photo") are recognised without AI too, in several languages.
+* New: link sentences keep their bold or italic formatting when rewritten by AI.
+* New: if one AI model keeps giving unusable rewrites, BEARS asks another one.
+* New: with AI turned off, the results of the last AI check stay visible (read-only).
+* New: the text alternative length check also covers Cover and Media & Text blocks.
+* Improved: one AI count in the panel, and every card with AI advice is marked "AI".
+* New: a short note in the panel when suggestions are written in another language than the interface.
+* Improved screen reader and keyboard use: paging keeps focus on the arrow and announces the issue; after a fix you hear "Fixed", how many issues are left and the next one; AI progress is announced; info boxes no longer interrupt.
+* Improved: the focus ring appears only for keyboard users.
+* Old BEARS "decorative" marks are moved to the WordPress decorative setting where WordPress has one.
+* Removed unused code.
 
 = 1.1.2 =
 * Accessibility of the BEARS panel: after a fix, keyboard focus moves to the next issue (or to the status line when none is left) and screen readers hear how many issues remain.

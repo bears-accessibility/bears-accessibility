@@ -309,9 +309,70 @@
   cursor: default;
 }
 
-/* Programmatic focus targets (card title, status line). */
+/* Programmatic focus targets (card title, status line).
+   The ring shows only for keyboard users; mouse users get no frame. */
 .bears-issue__title:focus,
 .bears-step:focus {
+  outline: none;
+}
+.bears-issue__title:focus-visible,
+.bears-step:focus-visible {
   outline: 2px solid var(--wp-admin-theme-color, #3858e9);
   outline-offset: 2px;
 }
+
+.bears-langs {
+  margin: 0;
+  padding: 4px 16px 8px;
+  font-size: 12px;
+  color: #50575e;
+}
+
+.bears-font-fix {
+  fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+  legend { font-size: 11px; font-weight: 500; text-transform: uppercase; margin-bottom: 8px; padding: 0; }
+  &__presets { display: flex; flex-wrap: wrap; gap: 6px; }
+}
+
+.bears-contrast-fix {
+  /* Long translated labels wrap instead of pushing the panel sideways. */
+  .components-button.is-secondary {
+    height: auto;
+    min-height: 36px;
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+  fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+  legend { font-size: 11px; font-weight: 500; text-transform: uppercase; margin-bottom: 8px; padding: 0; }
+  &__swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bears-swatch {
+    padding: 3px;
+    height: auto;
+    border: 1px solid #c3c4c7;
+    border-radius: 50%;
+    &[aria-pressed="true"] { border: 2px solid var(--wp-admin-theme-color, #3858e9); padding: 2px; }
+  }
+  .bears-swatch__chip {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+    vertical-align: middle;
+  }
+  &__ratio { display: flex; align-items: center; gap: 8px; }
+  &__custom { margin-bottom: 12px; summary { cursor: pointer; color: var(--wp-admin-theme-color, #3858e9); } }
+}
+
+.bears-number-check {
+  margin: 8px 0 12px;
+  summary { cursor: pointer; font-weight: 500; }
+  img { display: block; width: 100%; height: auto; margin: 8px 0; border: 1px solid #dcdcde; }
+  ul { margin: 0 0 0 18px; font-size: 12px; }
+  &__hint { margin: 6px 0 0; font-size: 12px; }
+}
+/* Numbers highlighted in the number check and in the "After the fix" preview. */
+.bears-number-check mark,
+.bears-text-preview mark { background: #fcf3dc; color: #6b4e00; padding: 0 2px; border-radius: 2px; font-weight: 600; }
+.bears-role-choice { margin-top: 8px; }

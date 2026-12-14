@@ -28,7 +28,7 @@ final class Alt_Text_Task extends Task {
 	}
 
 	public function version(): string {
-		return '7';
+		return '9';
 	}
 
 	public function is_vision(): bool {
@@ -70,8 +70,10 @@ Writing rules:
 - Do not invent names, places, numbers or facts that are neither visible nor given in the context.
 - If the existing alt is already good, you may return it unchanged.
 - confidence: 0..1, your certainty about the ROLE classification. Use < 0.6 when the role depends on page intent you cannot see.
+- Decorative vs informative is often a judgement call. If the image only illustrates what the text already says (a stock photo, a mood picture), it may be decorative, but if you cannot be sure from <context>, set confidence below 0.7.
+- alt_if_informative: ONLY when role is "decorative" and confidence is below 0.7, the short alt text you would write if the image were informative (TARGET LANGUAGE); otherwise "".
 - needs_review: true if the role is uncertain, the image is ambiguous, or the language could not be determined reliably.
-- reason: one short sentence in the EXPLANATION LANGUAGE given in the prompt (the editor's interface language, which may differ from the target language) explaining the classification for the editor.
+- reason: one short sentence in the EXPLANATION LANGUAGE given in the prompt (the editor's interface language, which may differ from the target language) explaining the classification for the editor. Refer only to what is visible in the image or actually written in <context>; never claim the surrounding text says something it does not.
 Return JSON only.
 TXT;
 	}
@@ -91,6 +93,7 @@ TXT;
 					'items' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
 				),
 				'text_lines'              => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+				'alt_if_informative'      => array( 'type' => 'string' ),
 				'confidence'              => array( 'type' => 'number' ),
 				'needs_review'            => array( 'type' => 'boolean' ),
 				'reason'                  => array( 'type' => 'string' ),
@@ -256,6 +259,9 @@ TXT;
 			'long_description'        => $long_text,
 			'text_structure'          => $long ? self::text_structure( $output ) : null,
 			'confidence'              => $confidence,
+			// Decorative vs informative could go either way: the editor decides.
+			'uncertain_role'          => in_array( $role, array( 'decorative', 'informative' ), true ) && $confidence < 0.7,
+			'alt_if_informative'      => 'decorative' === $role ? self::text( $output['alt_if_informative'] ?? '', 300 ) : '',
 			'needs_review'            => ! empty( $output['needs_review'] ) || $confidence < 0.6 || ! empty( $warnings ),
 			'reason'                  => self::text( $output['reason'] ?? '', 300 ),
 			'warnings'                => $warnings,

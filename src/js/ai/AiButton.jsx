@@ -16,8 +16,11 @@ const AiButton = ({ onClick, busy = false, disabled = false, children }) => (
     className="bears-ai-button"
     variant="secondary"
     icon={aiIcon}
-    onClick={onClick}
-    disabled={disabled || busy}
+    // While busy the button stays enabled and focusable (a click is simply
+    // ignored). Marking it disabled would make screen readers announce
+    // "unavailable"; progress is announced by AiStatus instead.
+    onClick={busy ? undefined : onClick}
+    disabled={disabled}
     isBusy={busy}
     __next40pxDefaultSize
   >

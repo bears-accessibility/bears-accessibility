@@ -85,6 +85,8 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
   // Suggestions the BEARS filter rejected (they repeated the sentence): sent back
   // to the AI as "do not propose again" and explained to the editor.
   const [avoid, setAvoid] = useState(result?.rejected ? [result.rejected] : []);
+  const [badRewrites, setBadRewrites] = useState(result?.rejected_why === "bad_rewrite" ? 1 : 0);
+  const [usedModel, setUsedModel] = useState("");
   const ai = useAiTask("audit-links");
   const { updateBlockAttributes } = useDispatch("core/block-editor");
   const { dismiss } = useDispatch(STORE);
@@ -97,9 +99,12 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
   };
 
   const suggest = async (forceFix = "") => {
+    // After two invalid rewrites from the same model, ask for another one.
+    const escalate = badRewrites >= 2;
     const response = await ai.run(
       {
         lang: contentLanguage(ctx.doc.docText()),
+        escalate,
         items: [
           {
             id: link.id,
@@ -119,6 +124,8 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
     const item = response?.items?.[link.id];
     if (!item) return;
     if (item.rejected) setAvoid((list) => [...new Set([...list, item.rejected])]);
+    if (item.rejected_why === "bad_rewrite") setBadRewrites((n) => n + 1);
+    setUsedModel(escalate ? response?._model || "" : "");
     setResult(item);
     setMode(initialMode(link, item));
     setText(item.suggestion || "");
@@ -192,7 +199,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
               </p>
               <Preview parts={previewRewrite(link, result.rewrite)} />
               {!rewriteAttrs && (
-                <Notice status="warning" isDismissible={false}>
+                <Notice spokenMessage="" status="warning" isDismissible={false}>
                   {__(
                     "This sentence has other formatting too, so BEARS does not rewrite it automatically. Edit the sentence in the editor as shown above.",
                     "bears-accessibility",
@@ -241,8 +248,17 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             </AiButton>
           )}
           <AiStatus {...ai} onRetry={() => suggest()} />
+          {usedModel && (
+            <p className="description">
+              {sprintf(
+                /* translators: %s: AI model name */
+                __("The first model kept failing, so BEARS asked another one: %s.", "bears-accessibility"),
+                usedModel,
+              )}
+            </p>
+          )}
           {result?.rejected && !text.trim() && (
-            <Notice status="info" isDismissible={false}>
+            <Notice spokenMessage="" status="info" isDismissible={false}>
               {result.rejected_why === "bad_rewrite"
                 ? sprintf(
                     /* translators: %s: the rejected sentence */
@@ -270,7 +286,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
           />
           {text.trim() && link.kind !== "button" && <Preview parts={previewReplace(link, text.trim())} />}
           {duplicate && (
-            <Notice status="warning" isDismissible={false}>
+            <Notice spokenMessage="" status="warning" isDismissible={false}>
               {__(
                 "These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link.",
                 "bears-accessibility",
@@ -329,6 +345,8 @@ const LinkText = (block, iframeBody, ctx) => {
       key: `LinkText:${link.id}`,
       // Found by the AI (the rule alone would not report it).
       source: !local || local.hint === "short" ? "ai" : "rule",
+      // The card carries AI advice (suggested text) even when a rule found it.
+      aiAdvice: !!aiResult,
       // The AI can only RAISE a suggestion to a warning ("fail"); it never lowers
       // a deterministic error such as an empty link (that must keep blocking saving).
       severity: aiResult?.verdict === "fail" && severity === SEVERITY.SUGGESTION ? SEVERITY.WARNING : severity,
