@@ -1,4 +1,4 @@
-# BEARS 1.1.0 – Architecture and developer guide
+# BEARS 1.2.0 – Architecture and developer guide
 
 > The code base is **JavaScript (JSX)**, compiled by `wp-scripts` (Babel). TypeScript is not used; `wp-scripts` would compile `.ts/.tsx` files too, so files can be migrated one by one later if needed.
 
@@ -122,6 +122,17 @@ Block clientIds change on every editor load, so AI results are keyed by a **cont
 - `ui` records the admin language of the stored `reason` texts; after an admin-language change the reasons are dropped on restore (suggestions are in the content language and stay).
 - AI severities: a result may raise a suggestion to a warning, never lower an error.
 
+## Additions in 1.2
+
+- `core/genericWords.js`: multilingual lists of generic alt words and vague headings (rule-based, used with or without AI).
+- `ContrastFix.jsx`: shared fix form of the contrast rules (theme palette swatches, closest compliant colour with a small margin, live ratio, colour picker). `ColorHelper.colorDistance` sorts the swatches.
+- Alt text task (version 9): `uncertain_role` and `alt_if_informative`; images of text get a number check (numbers highlighted in the preview, image shown for comparison).
+- `rewriteSentence` keeps inline formatting elements that cover the sentence or the link.
+- `Service::run()`: `escalate` moves the first model attempt to the end (after repeated bad rewrites).
+- `MeaningUnavailable`: shows the last stored AI results read-only when AI is off.
+- `core/legacyDecorative.js`: moves the old `bears_accessibility_isDecorativeImage` flag to core `isDecorative`; `decorativeAttributes` writes only the core flag where core has one.
+- Screen reader flow: the issue card's navigation stays mounted while paging (only the content is keyed), so focus stays on the arrow and the position is announced (`core/countPhrase.js` adds the Hungarian article and suffix); after a fix the next title is focused with "Fixed. N unfixed issues left, the next one:" as hidden text; card notices do not announce themselves; AI progress is announced by `AiStatus`.
+
 ## Uninstall
 
 `uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`), the `_bears_ai_audit` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.
@@ -133,4 +144,4 @@ Block clientIds change on every editor load, so AI results are keyed by a **cont
 - [x] Hungarian translations: `tools/i18n/hu_HU.py` → `python3 tools/i18n/make-translations.py` builds `languages/*.po/.mo/.json`. Bundled files take precedence over an older wordpress.org language pack. The script fails if a new string has no translation.
 - [ ] Verify the model listing (`Model_Catalog`) and the vision test against the real Google / OpenAI / Anthropic provider plugins.
 - [ ] Optional: also register the tasks as Abilities API abilities (MCP / other plugins).
-- [ ] 1.2: offer both decorative and informative when the image role is uncertain; colour swatches for contrast fixes; remove unused image code.
+- [x] 1.2: offer both decorative and informative when the image role is uncertain; colour swatches for contrast fixes; remove unused image code.
