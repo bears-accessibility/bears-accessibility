@@ -1,61 +1,62 @@
-# Rule catalogue – BEARS ↔ Equalize Digital Accessibility Checker
+# BEARS rule catalogue
 
-The PHP files of Equalize Digital Accessibility Checker (`Rules/`) contain **metadata only**: title, summary, why it matters, how to fix, WCAG criterion, severity, affected disabilities. Detection lives in the plugin's JS bundle (`'ruleset' => 'js'`, partly axe-core), so there is no logic to port. What is worth reusing: the rule list as a checklist, the WCAG mapping and the slugs (for comparative evaluation). Both plugins are GPLv2+; texts may be reused with attribution, but BEARS keeps its own wording and translations.
+The checks of BEARS, organised by WCAG 2.2 success criterion. Each check runs in the block editor, explains the problem in plain language and offers a fix that the editor approves. AI (optional, WordPress 7.0+) only adds suggestions; every check also works without it unless noted.
 
-Status as of **BEARS 1.2.0**. The table shows the current state; the version history is in the changelog (`readme.txt`).
+Status as of **BEARS 1.2.0**. The version history is in the changelog (`readme.txt`).
 
-- **Since:** the BEARS version in which the check first appeared. 1.0 = rule-based base version, 1.1 = first version with the optional AI layer.
+- **Since:** the BEARS version in which the check first appeared (1.0 = rule-based base version, 1.1 = first version with the optional AI layer).
 - **Last extended:** the latest version that changed the check or its fix.
 - **Role of AI:** what the optional AI adds; "–" means the check and its fix are fully rule-based.
 
-## Checks in the block editor
+## Implemented checks
 
-| ED slug | WCAG | BEARS rule | Since | Last extended | Role of AI |
-|---|---|---|---|---|---|
-| img_alt_missing | 1.1.1 | ImgAlt | 1.0 | 1.2: asks the editor when decorative vs informative is uncertain; number check for images of text | role classification + alt text (single request) |
-| img_alt_empty | 1.1.1 | ImgAlt (explicit decorative flag) | 1.0 | 1.2: legacy BEARS flag moved to core `isDecorative` | decorative / redundant decision |
-| img_linked_alt_missing / _empty | 1.1.1 | ImgAlt (linked image = functional) | 1.1 | – | describe destination / action |
-| img_alt_invalid | 1.1.1 | ImgAltQuality (file name, generic word) | 1.1 | 1.2: generic words in several languages, rule-based | regenerate |
-| img_alt_redundant | 1.1.1 | ImgAltQuality (alt = caption) | 1.1 | – | regenerate |
-| img_alt_long | 1.1.1 | ImgAltLength | 1.0 | 1.2: also Cover and Media & Text blocks | shorten |
-| link_ambiguous_text | 2.4.4 | LinkText (generic) | 1.1 | 1.2: sentence rewrite keeps inline formatting; another model after repeated bad rewrites | batch verdict + suggestion |
-| link_text_is_url | 2.4.4 | LinkText (url) | 1.1 | – | suggestion |
-| empty_link | 2.4.4 | LinkText (empty) | 1.1 | – | suggestion |
-| link_pdf / link_ms_office_file / link_non_html_file | – | LinkText (file) | 1.1 | – | – (quick fix: "(PDF)") |
-| link_blank | 3.2.2 | LinkText (new_tab) | 1.1 | – | – (quick fix) |
-| empty_button | 4.1.2 | LinkText (core/button, empty) | 1.1 | – | suggestion |
-| empty_heading_tag | 1.3.1 | HeadingContent | 1.1 | – | – |
-| incorrect_heading_order | 1.3.1 | HeadingSequence, HeadingStartAtH2 | 1.0 | – | – |
-| possible_heading | 1.3.1 | PossibleHeading | 1.1 | – | confirmation + level |
-| missing_table_header | 1.3.1 | TableHeader | 1.0 | 1.1: four repair options | is the first row a header / layout table |
-| color_contrast_failure | 1.4.3 | SmallTextContrast, LargeTextContrast | 1.0 | 1.2: compliant theme colours, closest compliant colour, live ratio | – |
-| text_small | 1.4.4 | SmallFontSize | 1.0 | 1.2: theme font sizes as buttons, from 16 px | – |
-| missing_lang_attr | 3.1.1 | PageLanguage (mismatch warning) | 1.1 | – | – (partial) |
+| WCAG | Level | What BEARS checks | BEARS rule | Since | Last extended | Role of AI |
+|---|---|---|---|---|---|---|
+| 1.1.1 Non-text Content | A | Image without text alternative; decorative images marked as such | ImgAlt | 1.0 | 1.2: asks the editor when decorative vs informative is uncertain; number check for images of text; legacy decorative flag moved to the core setting | role classification + text alternative |
+| 1.1.1 Non-text Content | A | Linked image (functional) without text alternative | ImgAlt | 1.1 | – | describes the destination / action |
+| 1.1.1 Non-text Content | A | Text alternative that is a file name, a generic word ("image", "photo") or repeats the caption | ImgAltQuality | 1.1 | 1.2: generic words in several languages, rule-based | new suggestion |
+| 1.1.1 Non-text Content | A | Text alternative too long (over 125 characters) in Image, Cover and Media & Text blocks | ImgAltLength | 1.0 | 1.2: Cover and Media & Text | shortens |
+| 1.3.1 Info and Relationships | A | Heading levels skipped; content not starting at H2 | HeadingSequence, HeadingStartAtH2 | 1.0 | – | – |
+| 1.3.1 Info and Relationships | A | Empty heading | HeadingContent | 1.1 | – | – |
+| 1.3.1 Info and Relationships | A | Paragraph that looks like a heading | PossibleHeading | 1.1 | – | confirms and suggests the level |
+| 1.3.1 Info and Relationships | A | Very long heading | HeadingLength | 1.0 | – | – |
+| 1.3.1 Info and Relationships | A | Table without header cells (four repair options, incl. layout table) | TableHeader | 1.0 | 1.1: four repair options | decides header row / column / layout table |
+| 1.3.1 Info and Relationships | A | Table without caption | TableCaption | 1.0 | – | caption suggestion |
+| 1.4.5 Images of Text | AA | Image that contains text (poster, timetable): the text can be put on the page as real text, a table or a list | ImgAlt (image of text) | 1.1 | 1.2: numbers highlighted for checking | recognises the text and its structure |
+| 1.4.3 Contrast (Minimum) | AA | Text and background contrast (normal and large text) | SmallTextContrast, LargeTextContrast | 1.0 | 1.2: compliant theme colours, closest compliant colour, live ratio | – |
+| 1.4.4 Resize Text | AA | Font size too small | SmallFontSize | 1.0 | 1.2: theme font sizes as buttons, from 16 px | – |
+| 2.4.4 Link Purpose (In Context) | A | Generic link text ("click here", "more"), URL as link text, empty link or button | LinkText | 1.1 | 1.2: sentence rewrite keeps inline formatting; another model after repeated unusable rewrites | verdict + new link text or sentence |
+| 2.4.4 / 2.4.9 Link Purpose | A / AAA | Same link text leading to different places | LinkText | 1.1 | – | suggestion |
+| 2.4.4 Link Purpose (In Context) | A | Link to a file (PDF, Office) without the file type | LinkText | 1.1 | – | – (quick fix) |
+| 2.4.6 Headings and Labels | AA | Vague or generic heading ("More information", "Details") | HeadingContent | 1.1 | 1.2: recognised rule-based in several languages, also without AI | rewrite suggestion |
+| 3.1.1 Language of Page | A | Site language differs from the content language | PageLanguage | 1.1 | – | – |
+| 3.1.2 Language of Parts | AA | Foreign-language passage without language markup | LanguageOfParts | 1.1 | – | finds the passages |
+| 3.2.2 On Input | A | Link opening a new tab without telling the user | LinkText | 1.1 | – | – (quick fix, note in the content language) |
 
-## BEARS-only checks (not in ED)
+## Planned
 
-| BEARS rule | WCAG | Since | Last extended | Role of AI |
-|---|---|---|---|---|
-| HeadingLength | 1.3.1 | 1.0 | – | – |
-| TableCaption | 1.3.1 | 1.0 | – | caption suggestion |
-| HeadingContent (vague / generic headings) | 2.4.6 | 1.1 | 1.2: vague headings recognised rule-based in several languages, also without AI | rewrite suggestion |
-| LanguageOfParts | 3.1.2 | 1.1 | – | finds foreign-language passages |
+Checks that WCAG asks for and that can be found in post and page content in the block editor.
 
-## Proposed next steps
-
-| ED slug | WCAG | Idea | Role of AI |
+| WCAG | Level | Idea | Role of AI |
 |---|---|---|---|
-| img_animated_gif | 2.2.2 | detect `.gif` + frame count on the server | – |
-| link_improper | 4.1.2 | link without `href` / `#` | – |
-| missing_headings | 1.3.1 | long text without headings | structure suggestion |
-| empty_table_header | 1.3.1 | empty header cell | header text suggestion |
-| text_justified | 1.4.8 | remove justified alignment | – |
-| underlined_text | 1.3.1 | remove `<u>` | – |
-| empty_paragraph_tag | – | low priority | – |
-| missing_transcript / video_present | 1.2.1 | transcript for audio/video | transcript draft (later) |
-| iframe_missing_title | 4.1.2 | WordPress adds titles to core/embed; core/html later | – |
+| 1.2.1 Audio-only and Video-only | A | Audio / video without transcript | transcript draft |
+| 1.2.2 Captions (Prerecorded) | A | Video block without a captions track | – |
+| 1.3.1 Info and Relationships | A | Long text without headings | structure suggestion |
+| 1.3.1 Info and Relationships | A | Paragraph that looks like a list (lines starting with "–" or "1.") but is not a List block | – (convert to List block) |
+| 1.3.1 Info and Relationships | A | Empty table header cell | header text suggestion |
+| 1.3.1 Info and Relationships | A | Underlined text that is not a link | – |
+| 1.3.1 Info and Relationships | – | Empty paragraphs used as spacing (low priority) | – |
+| 1.3.3 Sensory Characteristics | A | Instructions that rely only on shape, colour or position ("click the green button", "see the box on the right") | finds such instructions |
+| 1.4.2 Audio Control | A | Audio or video block set to autoplay | – |
+| 1.4.8 Visual Presentation | AAA | Justified text | – |
+| 1.4.11 Non-text Contrast | AA | Button background against the page background (3:1) | – |
+| 2.2.2 Pause, Stop, Hide | A | Animated GIF; looping autoplay video | – |
+| 2.4.2 Page Titled | A | Empty or generic post / page title | title suggestion |
+| 3.1.4 Abbreviations | AAA | Abbreviation not explained at first use | explanation suggestion |
+| 3.1.5 Reading Level | AAA | Text that is hard to read | simpler version |
+| 4.1.2 Name, Role, Value | A | Link without a real destination (`#`, no `href`) | – |
+| 4.1.2 Name, Role, Value | A | Embedded content (`core/html` iframe) without a title; `core/embed` is handled by WordPress | – |
 
-## Outside the block editor (not planned)
+## Out of scope
 
-These only occur in `core/html` blocks, in the theme / template or in form plugins:
-aria_hidden, broken_aria_reference, tab_order_modified, image_map_missing_alt_text (core/html); meta_viewport, missing_title, broken_skip_anchor_link (theme / template); duplicate_form_label, missing_form_label (form plugins); slider_present, text_blinking_scrolling, long_description_invalid.
+BEARS works on post and page content in the block editor. Issues that come from the theme, templates, form plugins or hand-written HTML (`core/html` blocks) are not checked: for example page title, viewport, skip links, form labels, ARIA attributes in custom HTML.
