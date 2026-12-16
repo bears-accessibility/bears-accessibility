@@ -1,0 +1,43 @@
+diff --git a/bears-accessibility.php b/bears-accessibility.php
+index a349e90..5577455 100644
+--- a/bears-accessibility.php
++++ b/bears-accessibility.php
+@@ -1,7 +1,7 @@
+ <?php
+ /*
+-Plugin Name:       BEARS – Block Editor Accessibility Repair System
+-Description:       A semi-automated, user-approved accessibility repair system for the Gutenberg block editor.
++Plugin Name:       BEARS 1.0.2 – BENCHMARK BUILD (do not use in production)
++Description:       Instrumented build of BEARS 1.0.2 for performance measurement. A semi-automated, user-approved accessibility repair system for the Gutenberg block editor.
+ Author:            Kristóf Varga, Balázs Csontos
+ Author URI:        https://dcs.uni-pannon.hu/
+ Tags:              gutenberg, accessibility, repair, tool, a11y
+diff --git a/src/js/SideBar.jsx b/src/js/SideBar.jsx
+index 7e325d0..9cb679f 100644
+--- a/src/js/SideBar.jsx
++++ b/src/js/SideBar.jsx
+@@ -29,10 +29,20 @@ const SideBar = ({ iframeBody }) => {
+     return getAllBlocks(topLevelBlocks);
+   });
+ 
+-  const problems = useMemo(
+-    () => SearchForProblems(allBlocks, iframeBody, editorSettings),
+-    [allBlocks],
+-  );
++  const problems = useMemo(() => {
++    // BENCHMARK INSTRUMENTATION (not part of the released plugin)
++    const t0 = performance.now();
++    const result = SearchForProblems(allBlocks, iframeBody, editorSettings);
++    const t1 = performance.now();
++    window.__bearsBench = window.__bearsBench || [];
++    window.__bearsBench.push({
++      ms: t1 - t0,
++      blocks: allBlocks ? allBlocks.length : 0,
++      issues: result.length,
++      at: t1,
++    });
++    return result;
++  }, [allBlocks]);
+ 
+   const showNextButton = currentIndex < problems?.length - 1;
+   const showPrevButton = currentIndex > 0;

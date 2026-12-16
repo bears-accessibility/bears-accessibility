@@ -1,0 +1,9 @@
+Date: 2026-12-16T17:31:48.807Z
+OS: Windows_NT 10.0.26300 (win32 x64)
+CPU: Intel(R) Core(TM) 5 210H (12 logical cores)
+Memory: 31.7 GB
+Node.js: v26.15.0
+Browser: Chromium 160.0.8195.19 (headless)
+WordPress: Version 7.2
+Active plugins: BEARS 1.0.2 – BENCHMARK BUILD (do not use in production)
+Sizes: 10, 50, 100, 250, 500 blocks; 5 warm-up + 30 measured re-checks per size

@@ -1,0 +1,13 @@
+{
+  "name": "bears-benchmark",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated performance benchmark of the BEARS 1.0.2 rule check in the WordPress block editor",
+  "type": "module",
+  "scripts": {
+    "bench": "node run-benchmark.js"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}
