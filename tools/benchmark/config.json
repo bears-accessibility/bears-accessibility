@@ -1,0 +1,12 @@
+{
+  "url": "http://localhost:8080",
+  "user": "admin",
+  "password": "CHANGE-ME",
+  "sizes": [10, 50, 100, 250, 500],
+  "triggersPerSize": 30,
+  "warmupTriggers": 5,
+  "measureRepairs": true,
+  "maxRepairsPerSize": 30,
+  "headless": true,
+  "chromePath": ""
+}
