@@ -6,9 +6,12 @@
 import { __, _n, sprintf } from "@wordpress/i18n";
 import { useEffect, useRef } from "@wordpress/element";
 import { Button, ExternalLink } from "@wordpress/components";
-import { chevronLeft, chevronRight } from "@wordpress/icons";
+import { scheduled, chevronLeft, chevronRight } from "@wordpress/icons";
+import SeverityIcon from "./SeverityIcon";
 import { CATEGORIES, describeProblem } from "./core/ruleMeta";
 import { SEVERITY } from "./core/settings";
+import { getBlockType } from "@wordpress/blocks";
+import { toPlainText, truncate } from "./core/text";
 
 const SEVERITY_LABELS = {
   [SEVERITY.ERROR]: __("Error", "bears-accessibility"),
@@ -29,15 +32,68 @@ const wcagUrl = (sc) => `https://www.w3.org/WAI/WCAG22/quickref/#${
   }[sc] || ""
 }`;
 
-const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, onTitleFocused, focusPager = null, onPagerFocused, fixedMsg = "" }) => {
+/**
+ * Position, category and the arrows. Rendered in the fixed top of the panel
+ * (not in the scrolling card), so the arrows never move.
+ */
+/**
+ * "In the post": the text around the issue (marked), or the image / media
+ * file, so the issue can be understood without seeing the canvas. Shown on
+ * narrow screens only (CSS), where the panel covers the whole editor.
+ */
+const ContextPreview = ({ problem }) => {
+  const block = problem.block;
+  if (!block) return null;
+  const a = block.attributes || {};
+  const text = toPlainText(a.content || a.text || a.caption || a.value || "");
+  const mark = (problem.mark || "").trim();
+  const typeTitle = getBlockType?.(block.name)?.title || block.name;
+
+  let body = null;
+  if (text) {
+    const at = mark ? text.indexOf(mark) : -1;
+    if (at >= 0) {
+      const start = Math.max(0, at - 70);
+      const end = Math.min(text.length, at + mark.length + 70);
+      body = (
+        <>
+          {start > 0 && "…"}
+          {text.slice(start, at)}
+          <mark>{mark}</mark>
+          {text.slice(at + mark.length, end)}
+          {end < text.length && "…"}
+        </>
+      );
+    } else {
+      body = truncate(text, 180);
+    }
+  } else if (a.url && /image|cover|media-text/.test(block.name)) {
+    body = <img src={a.url} alt="" className="bears-context__img" />;
+  } else if (a.src || a.url) {
+    body = <span className="bears-context__file">{String(a.src || a.url).split("/").pop().split("?")[0]}</span>;
+  }
+  if (!body) return null;
+  return (
+    <div className="bears-context">
+      <span className="bears-context__label">
+        {sprintf(
+          /* translators: %s: block type, e.g. Paragraph */
+          __("In the post (%s)", "bears-accessibility"),
+          typeTitle,
+        )}
+      </span>
+      <div className="bears-context__body">{body}</div>
+    </div>
+  );
+};
+
+export const IssueNav = ({ problem, index, total, onPrev, onNext, focusPager = null, onPagerFocused, onLater = null }) => {
   const d = describeProblem(problem);
-  const titleRef = useRef(null);
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
-  // The card itself is NOT re-created on paging (only its content below is),
-  // so focus simply stays on the arrow. Fallback: if focus was lost anyway,
-  // put it back on the arrow that was used.
+  // The nav is NOT re-created on paging, so focus simply stays on the arrow.
+  // Fallback: if focus was lost anyway, put it back on the arrow that was used.
   useEffect(() => {
     if (!focusPager) return;
     const target = focusPager === "prev" ? prevRef.current : nextRef.current;
@@ -45,23 +101,13 @@ const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, 
     onPagerFocused?.();
   }, [focusPager, problem.key]);
 
-  // Keyboard / screen reader users: after a fix the card disappears under
-  // them, so move focus to the next card's title.
-  useEffect(() => {
-    if (focusTitle && titleRef.current) {
-      titleRef.current.focus();
-      onTitleFocused?.();
-    }
-  }, [focusTitle, problem.key]);
-
   const isFirst = index === 0;
   const isLast = index >= total - 1;
 
   return (
-    <div className={`bears-issue bears-issue--${problem.severity}`}>
-      <div className="bears-issue__nav">
+    <div className={`bears-issue__nav bears-issue--${problem.severity}`}>
         <span>
-          <span className="bears-dot" aria-hidden="true">●</span>
+          <span className="bears-dot" aria-hidden="true"><SeverityIcon severity={problem.severity} size={10} /></span>
           <span className="screen-reader-text">{SEVERITY_LABELS[problem.severity]}: </span>
           {sprintf(
             /* translators: 1: issue number, 2: number of issues, 3: category */
@@ -79,9 +125,33 @@ const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, 
               order at the first/last card, so keyboard users do not lose it. */}
           <Button ref={prevRef} icon={chevronLeft} label={__("Previous issue", "bears-accessibility")} size="small" aria-disabled={isFirst} onClick={isFirst ? undefined : onPrev} />
           <Button ref={nextRef} icon={chevronRight} label={__("Next issue", "bears-accessibility")} size="small" aria-disabled={isLast} onClick={isLast ? undefined : onNext} />
+          {onLater && (
+            <>
+              <span className="bears-issue__nav-sep" aria-hidden="true" />
+              {/* Postpone: the issue stays on the to-do list, only leaves the queue. */}
+              <Button icon={scheduled} label={__("Fix later", "bears-accessibility")} showTooltip size="small" onClick={onLater} />
+            </>
+          )}
         </span>
       </div>
+  );
+};
 
+const IssueCard = ({ problem, total, focusTitle = false, onTitleFocused, fixedMsg = "" }) => {
+  const d = describeProblem(problem);
+  const titleRef = useRef(null);
+
+  // Keyboard / screen reader users: after a fix the card disappears under
+  // them, so move focus to the next card's title.
+  useEffect(() => {
+    if (focusTitle && titleRef.current) {
+      titleRef.current.focus();
+      onTitleFocused?.();
+    }
+  }, [focusTitle, problem.key]);
+
+  return (
+    <div className={`bears-issue bears-issue--${problem.severity}`}>
       {/* Keyed: a new problem gets a fresh fix form; the nav above stays. */}
       <div key={problem.key} className="bears-issue__content">
         <div className="bears-issue__head">
@@ -105,13 +175,36 @@ const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, 
               )}
               {d.title}
             </h3>
+            {/* Phones: the panel covers the post, so show where the issue is. */}
+            <ContextPreview problem={problem} />
+            {/* Optional short label/value list (e.g. site language vs content language). */}
+            {problem.facts?.length > 0 && (
+              <dl className="bears-facts">
+                {problem.facts.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             {d.impact && <p className="bears-issue__impact">{d.impact}</p>}
+            {/* The exact words the card is about (also marked in the editor). */}
+            {problem.mark && !problem.facts?.length && (
+              <p className="bears-issue__target">
+                {sprintf(
+                  /* translators: %s: quoted text */
+                  __("“%s”", "bears-accessibility"),
+                  problem.mark,
+                )}
+              </p>
+            )}
           </div>
         </div>
 
         {(d.details || d.wcag) && (
           <details className="bears-issue__more">
-            <summary>{__("More information", "bears-accessibility")}</summary>
+            <summary>{__("Why it matters", "bears-accessibility")}</summary>
             {d.details && <p>{d.details}</p>}
             {d.wcag && (
               <p>
@@ -128,7 +221,13 @@ const IssueCard = ({ problem, index, total, onPrev, onNext, focusTitle = false, 
           </details>
         )}
 
-        {problem.fixComponent && <div className="bears-issue__fix">{problem.fixComponent}</div>}
+        {/* Same structure on every card: a separated "Recommended fix" block. */}
+        {problem.fixComponent && (
+          <div className="bears-issue__fix bears-fix-section">
+            <p className="bears-fix-section__label">{__("Recommended fix", "bears-accessibility")}</p>
+            {problem.fixComponent}
+          </div>
+        )}
       </div>
     </div>
   );

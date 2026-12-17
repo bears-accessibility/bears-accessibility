@@ -1,12 +1,12 @@
 <?php
 /*
 Plugin Name:       BEARS – Block Editor Accessibility Repair System
-Description:       Finds accessibility problems while you edit in the block editor and fixes them with one click – rule-based checks plus optional AI suggestions.
+Description:       Finds accessibility problems while you edit in the block editor and fixes them with one click. Works fully without AI; AI suggestions are optional.
 Author:            Kristóf Varga, Balázs Csontos
 Author URI:        https://github.com/bears-accessibility
 Tags:              accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
-Version:           1.2.0
+Version:           1.3.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:       bears-accessibility
@@ -98,6 +98,7 @@ class Bears_Accessibility_Repair_System {
 		return array(
 			'postId'             => $post_id,
 			'auditCache'         => AI\Rest_Controller::audit_cache( $post_id ),
+			'postponed'          => AI\Rest_Controller::postponed( $post_id ),
 			'generalSettingsUrl' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php#WPLANG' ) : '',
 			'lang'   => array(
 				'site' => str_replace( '_', '-', self::site_locale() ),
@@ -175,6 +176,10 @@ add_action(
 		( new AI\Rest_Controller() )->register_routes();
 	}
 );
+
+// A provider plugin switched on or off changes the available models: list them again.
+add_action( 'activated_plugin', array( AI\Model_Catalog::class, 'flush' ) );
+add_action( 'deactivated_plugin', array( AI\Model_Catalog::class, 'flush' ) );
 
 // Translations: editor, settings page and REST (AI error messages).
 add_action( 'init', array( Bears_Accessibility_Repair_System::class, 'load_textdomain' ) );

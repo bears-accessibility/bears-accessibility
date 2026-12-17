@@ -7,6 +7,7 @@ import "./js/core/registerExtensions";
 import "./js/audit/store";
 import CleanUpComponent from "./js/CleanUpComponent";
 import SideBar from "./js/SideBar";
+import PublishCheck from "./js/PublishCheck";
 
 /** Body of the editor canvas iframe, or null (code editor, not loaded yet). */
 const findCanvasBody = () => {
@@ -57,20 +58,39 @@ const useCanvasBody = (mode) => {
 };
 
 const BearsAccessibilityRepairSystem = () => {
-  const { isOpen, mode } = useSelect((select) => ({
-    isOpen: select("core/edit-post").isPluginSidebarOpened(),
-    mode:
-      select("core/editor").getEditorMode?.() ??
-      select("core/edit-post").getEditorMode?.(),
-  }));
+  // Works in the post editor and, without crashing, in the site editor
+  // (where the "core/edit-post" store does not exist).
+  const { isOpen, mode, postType } = useSelect((select) => {
+    const editPost = select("core/edit-post");
+    const area = select("core/interface")?.getActiveComplementaryArea?.("core");
+    return {
+      isOpen: editPost?.isPluginSidebarOpened?.() ?? area === "bears-accessibility/bears-accessibility",
+      mode: select("core/editor").getEditorMode?.() ?? editPost?.getEditorMode?.(),
+      postType: select("core/editor").getCurrentPostType?.(),
+    };
+  });
 
   const iframeBody = useCanvasBody(mode);
   const codeEditor = mode === "text";
+  // Templates, template parts, navigation: not checked yet (planned).
+  const isTemplate = /^wp_(template|template_part|navigation)$/.test(postType || "");
+
+  if (isTemplate) {
+    return (
+      <PluginSidebar name="bears-accessibility" title={__("BEARS Accessibility", "bears-accessibility")} icon={"universal-access-alt"}>
+        <p className="bears-code-editor-note">
+          {__("BEARS checks posts and pages. Checking templates and template parts is planned for a later version.", "bears-accessibility")}
+        </p>
+      </PluginSidebar>
+    );
+  }
 
   return (
+    <>
+    <PublishCheck iframeBody={iframeBody} />
     <PluginSidebar
       name="bears-accessibility"
-      title="BEARS"
+      title={__("BEARS Accessibility", "bears-accessibility")}
       icon={"universal-access-alt"}
     >
       {isOpen && codeEditor && (
@@ -82,6 +102,7 @@ const BearsAccessibilityRepairSystem = () => {
         ((isOpen && iframeBody && <SideBar iframeBody={iframeBody} />) ||
           (iframeBody && <CleanUpComponent iframeBody={iframeBody} />))}
     </PluginSidebar>
+    </>
   );
 };
 

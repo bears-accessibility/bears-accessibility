@@ -137,7 +137,9 @@ final class Service {
 			)
 		);
 
-		$cached = get_transient( $cache_key );
+		// "Check again" asks for a new answer: skip the stored one (the new
+		// answer replaces it below).
+		$cached = empty( $input['fresh'] ) ? get_transient( $cache_key ) : false;
 		if ( is_array( $cached ) ) {
 			$cached['_cached'] = true;
 			return $cached;
@@ -335,6 +337,16 @@ final class Service {
 		return $preferences && false !== get_transient( 'bears_ai_cooldown_' . md5( wp_json_encode( $preferences ) ) );
 	}
 
+	/** Successor named in a "model retired" message, or ''. Used by the settings Test. */
+	public static function successor_from_message( string $message ): string {
+		return self::replacement_model( new WP_Error( 'x', $message ) );
+	}
+
+	/** Remember a model that answered (settings Test), so requests start with it. */
+	public static function remember_model( bool $vision, $model ): void {
+		self::remember_replacement( $vision, $model );
+	}
+
 	/** "… Please update your code to use models/gemini-x …" -> "gemini-x". */
 	private static function replacement_model( WP_Error $error ): string {
 		if ( preg_match( '#\buse\s+(?:models/)?([a-z0-9][a-z0-9._\-]*[a-z0-9])#i', $error->get_error_message(), $m ) ) {
@@ -376,7 +388,31 @@ final class Service {
 		if ( is_wp_error( $raw ) && $task->schema() && self::is_schema_error( $raw ) ) {
 			$raw = $this->generate_once( $task, $prepared, $preferences, $timeout, false );
 		}
+
+		// The client answered with ANOTHER model of the provider. It does this
+		// silently when the chosen model does not declare support for an option
+		// of the request (typically 'temperature' on reasoning models). Ask once
+		// more without temperature, and remember it for this model.
+		if ( ! is_wp_error( $raw ) && $this->use_temperature && ! $this->answered_by_preferred( $preferences ) ) {
+			$this->use_temperature = false;
+			$retry                 = $this->generate_once( $task, $prepared, $preferences, $timeout, true );
+			if ( ! is_wp_error( $retry ) && $this->answered_by_preferred( $preferences ) ) {
+				$no_temperature[ $model_key ] = 1;
+				update_option( 'bears_accessibility_no_temperature', $no_temperature, false );
+				$raw = $retry;
+			}
+		}
 		return $raw;
+	}
+
+	/** True unless exactly one model was asked for and a different one answered. */
+	private function answered_by_preferred( array $preferences ): bool {
+		if ( 1 !== count( $preferences ) || '' === $this->last_model ) {
+			return true;
+		}
+		$wanted = is_array( $preferences[0] ) ? (string) $preferences[0][1] : (string) $preferences[0];
+		$answered = strtolower( trim( (string) substr( strrchr( ' / ' . $this->last_model, '/' ), 1 ) ) );
+		return '' === $wanted || strtolower( $wanted ) === $answered;
 	}
 
 	/** Whether to send 'temperature' in the current request. */
@@ -473,6 +509,25 @@ final class Service {
 
 			if ( $preferences ) {
 				$builder = $builder->using_model_preference( ...$preferences );
+				// All preferred models are from one provider: stay with that provider.
+				// Otherwise the client silently answers with another provider's
+				// default model, and errors from that model look like ours.
+				// BEARS' own attempt list does the failover instead.
+				$providers = array_unique(
+					array_map(
+						static function ( $p ) {
+							return is_array( $p ) ? (string) $p[0] : '';
+						},
+						$preferences
+					)
+				);
+				if ( 1 === count( $providers ) && '' !== reset( $providers ) ) {
+					try {
+						$builder = $builder->using_provider( reset( $providers ) );
+					} catch ( \Throwable $e ) {
+						unset( $e ); // Older client without provider selection: keep the preference only.
+					}
+				}
 			}
 
 			if ( method_exists( $builder, 'is_supported_for_text_generation' ) && ! $builder->is_supported_for_text_generation() ) {

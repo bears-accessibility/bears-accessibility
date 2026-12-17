@@ -3,13 +3,19 @@ import { speak } from "@wordpress/a11y";
 import { describeProblem } from "./core/ruleMeta";
 import { countPhrase } from "./core/countPhrase";
 import { useState, useEffect, useMemo, useRef } from "@wordpress/element";
-import SearchForProblems from "./SearchForProblems";
+import { useProblems } from "./useProblems";
 import { useSelect, useDispatch } from "@wordpress/data";
-import HighlightBlock from "./HighlightBlock";
+import HighlightBlock, { markText } from "./HighlightBlock";
 import "../index.scss";
-import IssueCard from "./IssueCard";
+import IssueCard, { IssueNav } from "./IssueCard";
+import Summary from "./Summary";
+import DoneList, { useMarkedItems } from "./DoneList";
+import AllClear from "./AllClear";
+import LaterList, { LaterLeft } from "./LaterList";
+import OtherTasks from "./OtherTasks";
+import { onMarked } from "./core/markEvents";
+import { usePostponed, isPostponed, postpone, resumePostponed } from "./core/postponed";
 import { Button } from "@wordpress/components";
-import { cog } from "@wordpress/icons";
 import { STORE as AUDIT_STORE } from "./audit/store";
 import AuditPanel, { MeaningUnavailable } from "./audit/AuditPanel";
 import { buildDocumentContext } from "./core/context";
@@ -19,6 +25,58 @@ import { coreDecorativeAttr, DECORATIVE_ATTR, IMAGE_BLOCKS } from "./core/regist
 import { legacyDecorativeFix } from "./core/legacyDecorative";
 
 
+/**
+ * Makes the panel exactly as tall as the space the editor gives it, so the
+ * top (summary + AI check) stays put and only the card area scrolls.
+ */
+const LOW_SCREEN = 700; // px of window height
+
+const useFitHeight = (ref) => {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    // The editor's own scrolling container around the panel.
+    let parent = el.parentElement;
+    while (parent && !/(auto|scroll)/.test(window.getComputedStyle(parent).overflowY)) parent = parent.parentElement;
+    if (!parent) return undefined;
+    // Geometry only (idempotent): from the panel's top to the bottom of the
+    // editor's container, minus its padding and anything placed after the
+    // panel. Never derived from scrollHeight, which popovers (colour picker)
+    // can inflate and which would make the panel shrink step by step.
+    const fit = () => {
+      // Low screens (phones, small windows): no fixed top; the whole panel
+      // scrolls like a normal page, so the card gets the room it needs.
+      if (window.innerHeight < LOW_SCREEN) {
+        el.classList.add("bears-sidebar--flow");
+        el.style.height = "";
+        return;
+      }
+      el.classList.remove("bears-sidebar--flow");
+      parent.scrollTop = 0;
+      const cs = window.getComputedStyle(parent);
+      let after = parseFloat(cs.paddingBottom) || 0;
+      for (let node = el; node && node !== parent; node = node.parentElement) {
+        after += parseFloat(window.getComputedStyle(node).marginBottom) || 0;
+        for (let sib = node.nextElementSibling; sib; sib = sib.nextElementSibling) {
+          const pos = window.getComputedStyle(sib).position;
+          if (pos !== "absolute" && pos !== "fixed") after += sib.offsetHeight;
+        }
+      }
+      const h = Math.floor(parent.getBoundingClientRect().bottom - el.getBoundingClientRect().top - after);
+      el.style.height = `${Math.max(240, h)}px`;
+    };
+    fit();
+    const ro = window.ResizeObserver ? new window.ResizeObserver(fit) : null;
+    ro?.observe(parent);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", fit);
+      el.style.height = "";
+    };
+  }, [ref]);
+};
+
 const SideBar = ({ iframeBody }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -26,20 +84,19 @@ const SideBar = ({ iframeBody }) => {
 
   const { lockPostSaving, unlockPostSaving } = useDispatch("core/editor");
 
-  const editorSettings = useSelect((select) => {
-    return select("core/block-editor").getSettings();
-  }, []);
+  const { problems: found, allBlocks, auditState, postTitle } = useProblems(iframeBody);
 
-  const getAllBlocks = (blocks) => {
-    if (blocks) {
-      return blocks.flatMap((b) => [b, ...getAllBlocks(b.innerBlocks)]);
-    }
-  };
-
-  const allBlocks = useSelect((select) => {
-    const topLevelBlocks = select("core/block-editor").getBlocks();
-    return getAllBlocks(topLevelBlocks);
-  });
+  // "Fix later": real issues the editor will deal with later. They leave the
+  // card queue for this editing session only, but stay "to do" everywhere
+  // (count, bar). `problems` = the card queue; `found` = everything to do.
+  // Stored in post meta (see core/postponed.js), keyed by content.
+  usePostponed();
+  const foundKeys = new Set(found.map((p) => p.key));
+  const problems = found.filter((p) => !isPostponed(p));
+  const postponedItems = found.filter((p) => isPostponed(p));
+  const postponed = new Set(postponedItems.map((p) => p.key));
+  // Marks are not pruned here: some issues appear only later (GIF timing,
+  // AI results). A mark whose content changed simply never matches again.
 
   // BEARS 1.0.x decorative flag → core's own attribute (silently, once per block).
   const blockEditor = useDispatch("core/block-editor");
@@ -53,26 +110,6 @@ const SideBar = ({ iframeBody }) => {
     }
   }, [allBlocks]);
 
-  const auditState = useSelect((select) => select(AUDIT_STORE).getState(), []);
-  const postTitle = useSelect(
-    (select) => select("core/editor").getEditedPostAttribute("title") || "",
-    [],
-  );
-
-  const problems = useMemo(
-    () =>
-      sortBySeverity(
-        SearchForProblems(allBlocks, iframeBody, editorSettings, {
-          auditState,
-          postTitle,
-        }),
-      ),
-    [allBlocks, auditState, postTitle],
-  );
-
-  // Only certain (deterministic) errors block saving; AI / heuristic
-  // warnings and suggestions never lock the post.
-  const errorCount = problems.filter((p) => p.severity === SEVERITY.ERROR).length;
 
   const auditDoc = useMemo(
     () => buildDocumentContext(allBlocks || [], { postTitle }),
@@ -96,11 +133,6 @@ const SideBar = ({ iframeBody }) => {
       });
     }
 
-    if (errorCount > 0) {
-      lockPostSaving("problems-lock");
-    } else {
-      unlockPostSaving("problems-lock");
-    }
 
     return () => {
       if (observerRef.current) {
@@ -108,11 +140,13 @@ const SideBar = ({ iframeBody }) => {
         observerRef.current = null;
       }
     };
-  }, [problems.length, errorCount]);
-
-  useEffect(() => {
-    if (!problems.length) unlockPostSaving("problems-lock");
   }, [problems.length]);
+
+  // Saving is never blocked (since 1.3): editors keep every fix they made.
+  // Clear a lock left over from an older BEARS version.
+  useEffect(() => {
+    unlockPostSaving("problems-lock");
+  }, []);
 
   useEffect(() => {
     if (problems.length === 0 || currentIndex > problems.length - 1) return;
@@ -121,11 +155,24 @@ const SideBar = ({ iframeBody }) => {
     );
 
     HighlightBlock(problems[currentIndex].block, iframeBody, true, problems[currentIndex].severity);
-  }, [currentIndex, problems.length]);
+    markText(problems[currentIndex].block, iframeBody, problems[currentIndex].mark);
+  }, [currentIndex, problems.length, problems[currentIndex]?.key]);
 
   // Focus management for keyboard and screen reader users.
   const sidebarRef = useRef(null);
+  const scrollRef = useRef(null);
+  useFitHeight(sidebarRef);
   const statusRef = useRef(null);
+  const laterRef = useRef(null); // heading of the "only postponed issues left" view
+  // "Show the issues" from the publish check / snackbar: go to the first card.
+  useEffect(() => {
+    const onFocusFirst = () => {
+      setCurrentIndex(0);
+      setFocusTitle(true);
+    };
+    window.addEventListener("bears:focus-first", onFocusFirst);
+    return () => window.removeEventListener("bears:focus-first", onFocusFirst);
+  }, []);
   const shownKeyRef = useRef(null);
   const [focusTitle, setFocusTitle] = useState(false);
   const [focusPager, setFocusPager] = useState(null);
@@ -137,7 +184,7 @@ const SideBar = ({ iframeBody }) => {
   useEffect(() => {
     const shown = shownKeyRef.current;
     const keys = problems.map((p) => p.key);
-    if (shown && !keys.includes(shown)) {
+    if (shown && !keys.includes(shown) && !postponed.has(shown)) {
       const active = document.activeElement;
       const inPanel = !active || active === document.body || sidebarRef.current?.contains(active);
       if (inPanel) {
@@ -146,12 +193,12 @@ const SideBar = ({ iframeBody }) => {
         // new title. A separate live announcement would be cut off by the focus move.
         // With issues left, the card adds its position ("Fixed. 2nd issue of 7: …").
         setFixedMsg(
-          problems.length
+          problems.length || found.length
             ? __("Fixed.", "bears-accessibility")
             : `${__("Fixed.", "bears-accessibility")} ${__("No issues left.", "bears-accessibility")}`,
         );
         if (problems.length) setFocusTitle(true);
-        else setTimeout(() => statusRef.current?.focus(), 0);
+        else setTimeout(() => (laterRef.current || statusRef.current)?.focus(), 0);
       }
     }
     shownKeyRef.current = problems[Math.min(currentIndex, problems.length - 1)]?.key || null;
@@ -166,6 +213,7 @@ const SideBar = ({ iframeBody }) => {
     if (active && sidebarRef.current?.querySelector(".bears-issue__nav")?.contains(active)) setFocusPager(dir);
     setFixedMsg("");
     setCurrentIndex(i);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0; // new card: start at its top
     // Focus stays on the arrow, so a polite message is not interrupted.
     const p = problems[i];
     if (p) {
@@ -192,75 +240,102 @@ const SideBar = ({ iframeBody }) => {
     base(langInfo.lang) !== base(settings.lang.ui) &&
     sprintf(
       /* translators: %s: content language name */
-      __("Suggestions are written in the content language (%s).", "bears-accessibility"),
+      __("Suggestions in %s", "bears-accessibility"),
       languageName(langInfo.lang),
     );
 
+  // "Fixed": issues seen in this session that are gone now (fixed with BEARS
+  // or by hand). Issues marked "not a problem" are NOT counted as fixed.
+  const seenRef = useRef(new Map());
+  found.forEach((p) => {
+    const d = describeProblem(p);
+    seenRef.current.set(p.key, { key: p.key, title: d.title, category: d.category, mark: p.mark || "" });
+  });
+  const markedRef = useRef(new Map()); // key → has it disappeared yet?
+  const currentKeyRef = useRef(null);
+  currentKeyRef.current = problems[currentIndex]?.key || null;
+  const [, setMarkTick] = useState(0);
+  useEffect(
+    () =>
+      onMarked(() => {
+        if (currentKeyRef.current) markedRef.current.set(currentKeyRef.current, false);
+        setMarkTick((n) => n + 1);
+      }),
+    [],
+  );
+  const currentKeys = foundKeys;
+  // "Show again": once a marked issue is back, it is no longer marked.
+  markedRef.current.forEach((gone, k) => {
+    if (!currentKeys.has(k)) markedRef.current.set(k, true);
+    else if (gone) markedRef.current.delete(k);
+  });
+  const fixedItems = [...seenRef.current.values()].filter(
+    (it) => !currentKeys.has(it.key) && !markedRef.current.has(it.key),
+  );
+  const doneCount = fixedItems.length;
+  const markedItems = useMarkedItems(allBlocks, auditState.dismissed);
+
+  // "+N AI": new AI findings, shown for a few seconds after an AI check.
+  const aiNow = found.filter((p) => p.source === "ai" || p.aiAdvice).length;
+  const aiPrev = useRef(aiNow);
+  const [newFromAi, setNewFromAi] = useState(0);
+  useEffect(() => {
+    const diff = aiNow - aiPrev.current;
+    aiPrev.current = aiNow;
+    if (diff > 0) {
+      setNewFromAi(diff);
+      const t = setTimeout(() => setNewFromAi(0), 6000);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [aiNow]);
+
   const current = problems[currentIndex];
+
+  const postponeCurrent = () => {
+    if (!current) return;
+    postpone(current);
+    setFixedMsg("");
+    const left = problems.length - 1;
+    if (left > 0) {
+      setCurrentIndex(Math.min(currentIndex, left - 1));
+      setFocusTitle(true);
+    } else {
+      setTimeout(() => laterRef.current?.focus(), 0);
+    }
+    speak(__("Moved to Fix later. It stays on the to-do list.", "bears-accessibility"), "assertive");
+  };
+  const resume = (key = null) => {
+    const target = key ? found.find((p) => p.key === key) : null;
+    resumePostponed(target);
+    // The resumed issue(s) come back in their usual order; open the right card.
+    const queue = found.filter((p) => (target ? !isPostponed(p) : true));
+    const i = key ? Math.max(0, queue.findIndex((p) => p.key === key)) : 0;
+    setFixedMsg("");
+    setCurrentIndex(i);
+    setFocusTitle(true);
+  };
   // Step 1 = structure (rules), step 2 = meaning (AI). Counted separately so a
   // clean structure is never presented as "everything is fine".
   const ruleProblems = problems.filter((p) => p.source !== "ai");
   // Every card with an AI badge counts as an AI suggestion (one number, matching the badges).
-  const aiCount = problems.filter((p) => p.source === "ai" || p.aiAdvice).length;
-  const n = (severity) => ruleProblems.filter((p) => p.severity === severity).length;
-  const errors = n(SEVERITY.ERROR);
-  const warnings = n(SEVERITY.WARNING);
-  const suggestions = n(SEVERITY.SUGGESTION);
-
-  const parts = [
-    errors && sprintf(_n("%d error", "%d errors", errors, "bears-accessibility"), errors),
-    warnings && sprintf(_n("%d warning", "%d warnings", warnings, "bears-accessibility"), warnings),
-    suggestions && sprintf(_n("%d suggestion", "%d suggestions", suggestions, "bears-accessibility"), suggestions),
-  ].filter(Boolean);
-
-  const structureTone = errors ? "error" : warnings ? "warning" : suggestions ? "suggestion" : "ok";
-  const structureTitle = parts.length
-    ? sprintf(
-        /* translators: %s: list like "1 error, 2 warnings" */
-        __("Structure: %s", "bears-accessibility"),
-        parts.join(", "),
-      )
-    : __("Structure: no issues", "bears-accessibility");
-  const structureSub = errors
-    ? __("Fix the errors before saving.", "bears-accessibility")
-    : __("Checked automatically while you edit.", "bears-accessibility");
-
+  const aiCount = found.filter((p) => p.source === "ai" || p.aiAdvice).length;
   return (
     <div className="bears-sidebar" ref={sidebarRef}>
-      {/* What this plugin is (under the WordPress title row "BEARS"). */}
-      <div className="bears-identity">
-        <span className="bears-identity__name">Block Editor Accessibility Repair System</span>
-        {settings.ai.canManage && settings.ai.settingsUrl && (
-          <Button
-            href={settings.ai.settingsUrl}
-            icon={cog}
-            size="small"
-            label={__("BEARS settings", "bears-accessibility")}
-          />
-        )}
-      </div>
-
-      {/* Which languages BEARS works with: fixes are written in the content
-          language, explanations in the admin language. */}
-      {langLine && <p className="bears-langs">{langLine}</p>}
-
-      {/* Step 1: structure – rule-based, always on. */}
-      {/* Not a live region: count changes after a fix are announced once, by the
-          sidebar ("Fixed. N issues left."), instead of competing announcements. */}
-      <div className={`bears-step bears-step--${structureTone}`} tabIndex={-1} ref={statusRef}>
-        <span className="bears-step__num" aria-hidden="true">1</span>
-        <div className="bears-step__body">
-          {!problems.length && fixedMsg && <span className="screen-reader-text">{fixedMsg} </span>}
-          <strong>{structureTitle}</strong>
-          <span>{structureSub}</span>
-        </div>
-      </div>
+      {/* Summary: what is left and what is done (not a live region: after a fix
+          the sidebar announces "Fixed. N unfixed issues left…" once). */}
+      <Summary problems={found} done={doneCount} newFromAi={newFromAi} summaryRef={statusRef} fixedMsg={fixedMsg} dismissed={markedItems.length}
+        settingsUrl={settings.ai.canManage ? settings.ai.settingsUrl : null}
+      />
 
       {/* Step 2: meaning – AI, on request. */}
-      {isAiAvailable() ? <AuditPanel doc={auditDoc} aiCount={aiCount} /> : <MeaningUnavailable aiCount={aiCount} />}
+      {/* With nothing left to fix, the AI check moves into the "all clear" view below. */}
+      {found.length > 0 &&
+        (isAiAvailable() ? <AuditPanel doc={auditDoc} aiCount={aiCount} langNote={langLine} /> : <MeaningUnavailable aiCount={aiCount} />)}
 
+      {/* Fixed: the arrows always stay in the same place. */}
       {current && (
-        <IssueCard
+        <IssueNav
           problem={current}
           index={currentIndex}
           total={problems.length}
@@ -268,12 +343,51 @@ const SideBar = ({ iframeBody }) => {
           onNext={() => goTo(Math.min(problems.length - 1, currentIndex + 1), "next")}
           focusPager={focusPager}
           onPagerFocused={() => setFocusPager(null)}
+          onLater={postponeCurrent}
+        />
+      )}
+
+      {/* Only this part scrolls; the summary, the AI check and the arrows stay in place. */}
+      <div className="bears-sidebar__scroll" ref={scrollRef}>
+
+      {current && (
+        <IssueCard
+          problem={current}
+          total={problems.length}
           focusTitle={focusTitle}
           onTitleFocused={() => setFocusTitle(false)}
           fixedMsg={fixedMsg}
         />
       )}
 
+      {/* Everything left is postponed: say so honestly (no congratulations). */}
+      {problems.length === 0 && postponedItems.length > 0 && (
+        <LaterLeft count={postponedItems.length} onResume={() => resume()} headingRef={laterRef} />
+      )}
+
+      <OtherTasks problems={problems} currentIndex={currentIndex} onSelect={(i) => goTo(i, null)} />
+
+      <LaterList items={postponedItems} onSelect={(key) => resume(key)} open={problems.length === 0} />
+
+      {found.length === 0 && (
+        <>
+          <AllClear fixed={doneCount} dismissed={markedItems.length} />
+          {isAiAvailable() ? (
+            <AuditPanel doc={auditDoc} aiCount={aiCount} langNote={langLine} promo />
+          ) : (
+            <MeaningUnavailable aiCount={aiCount} />
+          )}
+        </>
+      )}
+
+      <DoneList fixed={fixedItems} marked={markedItems} />
+
+      {found.length === 0 && (
+        <p className="bears-limits-note">
+          {__("Automated checks cannot detect every accessibility issue.", "bears-accessibility")}
+        </p>
+      )}
+      </div>
     </div>
   );
 };

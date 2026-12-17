@@ -1,0 +1,329 @@
+/**
+ * Text structure and formatting (added in 1.3).
+ *
+ *  PossibleList    – WCAG 1.3.1: lines or paragraphs that start with "–", "•", "1." …
+ *  UnderlinedText  – WCAG 1.3.1: underlined text that is not a link
+ *  EmptyParagraph  – empty paragraphs used as spacing
+ *  JustifiedText   – WCAG 1.4.8: justified text
+ */
+import { useState } from "@wordpress/element";
+import { __, _n, sprintf } from "@wordpress/i18n";
+import * as components from "@wordpress/components";
+import { alignLeft, alignCenter, alignRight } from "@wordpress/icons";
+import BeforeAfter from "../BeforeAfter";
+
+import { select, useDispatch } from "@wordpress/data";
+import { createBlock } from "@wordpress/blocks";
+import HighlightBlock from "../HighlightBlock";
+import ApplyButton from "../ApplyButton";
+import ReviewedButton from "../ReviewedButton";
+import { SEVERITY } from "../core/settings";
+import { getRichTextLocations, setAtPath, toHtml, toPlainText } from "../core/text";
+import {
+  findUnderlines,
+  hasJustifiedHtml,
+  isEmptyParagraphHtml,
+  isJustified,
+  listInParagraph,
+  listMarker,
+  listRun,
+  removeUnderlines,
+  unjustifiedAttributes,
+  unjustifyHtml,
+} from "../core/contentChecks";
+import { isReviewed } from "../core/registerExtensions";
+
+const { Button } = components;
+// Stable name in newer WordPress, experimental name in older versions.
+const ToggleGroupControl = components.ToggleGroupControl || components.__experimentalToggleGroupControl;
+const ToggleGroupControlOptionIcon =
+  components.ToggleGroupControlOptionIcon || components.__experimentalToggleGroupControlOptionIcon;
+
+/** Following siblings of a block (same parent), starting with the block itself. */
+const siblingsFrom = (clientId) => {
+  const editor = select("core/block-editor");
+  const root = editor.getBlockRootClientId(clientId);
+  const order = editor.getBlockOrder(root || undefined);
+  const start = order.indexOf(clientId);
+  return start < 0 ? [] : order.slice(start).map((id) => editor.getBlock(id)).filter(Boolean);
+};
+
+const previousSibling = (clientId) => {
+  const id = select("core/block-editor").getPreviousBlockClientId(clientId);
+  return id ? select("core/block-editor").getBlock(id) : null;
+};
+
+const isMarkerParagraph = (block) =>
+  block?.name === "core/paragraph" && !!listMarker(toPlainText(block.attributes?.content));
+
+/* ---------------- PossibleList (1.3.1) ---------------- */
+
+const ListPreview = ({ ordered, items }) => {
+  const Tag = ordered ? "ol" : "ul";
+  return (
+    <div className="bears-preview">
+      <span className="bears-preview__label">{__("After the fix", "bears-accessibility")}</span>
+      <Tag>
+        {items.map((html, i) => (
+          <li key={i}>{toPlainText(html)}</li>
+        ))}
+      </Tag>
+    </div>
+  );
+};
+
+const ListFix = ({ block, iframeBody, found, clientIds }) => {
+  const { replaceBlocks } = useDispatch("core/block-editor");
+  const apply = () => {
+    const list = createBlock(
+      "core/list",
+      { ordered: found.ordered },
+      found.items.map((content) => createBlock("core/list-item", { content })),
+    );
+    const blocks = found.intro ? [createBlock("core/paragraph", { content: found.intro }), list] : [list];
+    HighlightBlock(block, iframeBody, false);
+    replaceBlocks(clientIds, blocks);
+  };
+  return (
+    <div>
+      <p>
+        {found.ordered
+          ? __("Turn these lines into a numbered List block.", "bears-accessibility")
+          : __("Turn these lines into a bulleted List block.", "bears-accessibility")}
+      </p>
+      <ListPreview ordered={found.ordered} items={found.items} />
+      <ApplyButton label={__("Make it a list", "bears-accessibility")} onClick={apply} />
+      <ReviewedButton block={block} iframeBody={iframeBody} ruleId="PossibleList" />
+    </div>
+  );
+};
+
+export const PossibleList = (block, iframeBody) => {
+  if (block.name !== "core/paragraph" || isReviewed(block, "PossibleList")) return null;
+  const html = toHtml(block.attributes?.content);
+
+  let found = listInParagraph(html);
+  let clientIds = [block.clientId];
+
+  if (!found) {
+    // A run of paragraphs, reported once, on its first paragraph.
+    if (!isMarkerParagraph(block) || isMarkerParagraph(previousSibling(block.clientId))) return null;
+    const siblings = siblingsFrom(block.clientId);
+    const paragraphs = [];
+    for (const b of siblings) {
+      if (b.name !== "core/paragraph") break;
+      paragraphs.push(b);
+    }
+    found = listRun(paragraphs.map((b) => toHtml(b.attributes?.content)));
+    if (!found) return null;
+    clientIds = paragraphs.slice(0, found.count).map((b) => b.clientId);
+    found.intro = "";
+  }
+
+  return {
+    severity: SEVERITY.WARNING,
+    what: __("This text looks like a list, but it is not a List block.", "bears-accessibility"),
+    why: __(
+      "Screen readers announce a real list and how many items it has, so users know what to expect. Typed dashes or numbers are read as plain text.",
+      "bears-accessibility",
+    ),
+    fixComponent: <ListFix block={block} iframeBody={iframeBody} found={found} clientIds={clientIds} />,
+    block,
+  };
+};
+PossibleList.usesContext = true;
+
+/* ---------------- UnderlinedText (1.3.1) ---------------- */
+
+const UnderlineFix = ({ block, iframeBody, texts }) => {
+  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const apply = () => {
+    let attrs = {};
+    for (const { path, html } of getRichTextLocations(block)) {
+      if (!findUnderlines(html).length) continue;
+      attrs = { ...attrs, ...setAtPath({ ...block.attributes, ...attrs }, path, removeUnderlines(html)) };
+    }
+    if (block.attributes?.style?.typography?.textDecoration === "underline") {
+      const typography = { ...block.attributes.style.typography };
+      delete typography.textDecoration;
+      attrs.style = { ...block.attributes.style, typography };
+    }
+    updateBlockAttributes(block.clientId, attrs);
+    HighlightBlock(block, iframeBody, false);
+  };
+  return (
+    <div>
+      <p>{__("Use bold or italics instead if you want to emphasise text.", "bears-accessibility")}</p>
+      {texts.length > 0 && <BeforeAfter rows={texts.slice(0, 3).map((t) => ({ before: <u>{t}</u>, after: t }))} />}
+      <ApplyButton label={__("Remove the underline", "bears-accessibility")} onClick={apply} />
+      <ReviewedButton block={block} iframeBody={iframeBody} ruleId="UnderlinedText" />
+    </div>
+  );
+};
+
+export const UnderlinedText = (block, iframeBody) => {
+  if (block.name === "core/button" || block.name === "core/navigation-link") return null;
+  if (isReviewed(block, "UnderlinedText")) return null;
+  const texts = getRichTextLocations(block).flatMap(({ html }) => findUnderlines(html));
+  const blockLevel = block.attributes?.style?.typography?.textDecoration === "underline";
+  if (!texts.length && !blockLevel) return null;
+  return {
+    severity: SEVERITY.SUGGESTION,
+    what: __("Underlined text that is not a link.", "bears-accessibility"),
+    why: __(
+      "On the web, underlined text usually means a link. Visitors may try to click it, and people with cognitive disabilities can be confused.",
+      "bears-accessibility",
+    ),
+    fixComponent: <UnderlineFix block={block} iframeBody={iframeBody} texts={blockLevel ? [toPlainText(block.attributes?.content)] : texts} />,
+    block,
+    mark: blockLevel ? "" : texts[0],
+  };
+};
+UnderlinedText.usesContext = true;
+
+/* ---------------- EmptyParagraph ---------------- */
+
+const isEmptyParagraph = (b) => b?.name === "core/paragraph" && isEmptyParagraphHtml(toHtml(b.attributes?.content));
+
+const EmptyParagraphFix = ({ block, iframeBody, clientIds }) => {
+  const { removeBlocks, replaceBlocks } = useDispatch("core/block-editor");
+  return (
+    <div>
+      <p>
+        {__(
+          "Remove the empty paragraphs. If you need more space here, use a Spacer block: it adds space without an empty line for screen readers.",
+          "bears-accessibility",
+        )}
+      </p>
+      <ApplyButton
+        label={_n("Remove the empty paragraph", "Remove the empty paragraphs", clientIds.length, "bears-accessibility")}
+        onClick={() => {
+          HighlightBlock(block, iframeBody, false);
+          removeBlocks(clientIds, false);
+        }}
+      />
+      <p>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            HighlightBlock(block, iframeBody, false);
+            replaceBlocks(clientIds, createBlock("core/spacer", { height: `${Math.min(clientIds.length, 4) * 24}px` }));
+          }}
+        >
+          {__("Replace with a Spacer block", "bears-accessibility")}
+        </Button>
+      </p>
+    </div>
+  );
+};
+
+export const EmptyParagraph = (block, iframeBody) => {
+  if (!isEmptyParagraph(block)) return null;
+  const editor = select("core/block-editor");
+  // The paragraph being typed in, or the last one (where new text goes), is not spacing.
+  if (editor.getSelectedBlockClientId() === block.clientId) return null;
+  if (isEmptyParagraph(previousSibling(block.clientId))) return null; // reported on the first of a run
+  const run = [];
+  for (const b of siblingsFrom(block.clientId)) {
+    if (!isEmptyParagraph(b)) break;
+    run.push(b);
+  }
+  const last = run[run.length - 1];
+  if (!editor.getNextBlockClientId(last.clientId)) return null;
+
+  return {
+    severity: SEVERITY.SUGGESTION,
+    title: sprintf(
+      /* translators: %d: number of empty paragraphs */
+      _n("%d empty paragraph is used as spacing", "%d empty paragraphs are used as spacing", run.length, "bears-accessibility"),
+      run.length,
+    ),
+    what: __("Empty paragraphs are used as spacing.", "bears-accessibility"),
+    why: __(
+      "Screen readers announce each empty paragraph as \"blank\", which is confusing and slows users down.",
+      "bears-accessibility",
+    ),
+    fixComponent: <EmptyParagraphFix block={block} iframeBody={iframeBody} clientIds={run.map((b) => b.clientId)} />,
+    block,
+  };
+};
+EmptyParagraph.usesContext = true;
+
+/* ---------------- JustifiedText (1.4.8) ---------------- */
+
+const JustifiedFix = ({ block, iframeBody }) => {
+  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const [target, setTarget] = useState("left");
+  const options = [
+    { value: "left", label: __("Left (recommended)", "bears-accessibility"), icon: alignLeft },
+    { value: "center", label: __("Center", "bears-accessibility"), icon: alignCenter },
+    { value: "right", label: __("Right", "bears-accessibility"), icon: alignRight },
+  ];
+  return (
+    <div>
+      <p>{__("Choose how the text should be aligned.", "bears-accessibility")}</p>
+      {ToggleGroupControl && ToggleGroupControlOptionIcon ? (
+        <ToggleGroupControl
+          label={__("Alignment", "bears-accessibility")}
+          hideLabelFromVision
+          value={target}
+          onChange={(v) => v && setTarget(v)}
+          isBlock
+          __nextHasNoMarginBottom
+          __next40pxDefaultSize
+        >
+          {options.map((o) => (
+            <ToggleGroupControlOptionIcon key={o.value} value={o.value} icon={o.icon} label={o.label} />
+          ))}
+        </ToggleGroupControl>
+      ) : (
+        <fieldset className="bears-choice">
+          <legend className="screen-reader-text">{__("Alignment", "bears-accessibility")}</legend>
+          {options.map((o) => (
+            <Button key={o.value} variant="secondary" aria-pressed={target === o.value} onClick={() => setTarget(o.value)}>
+              {o.label}
+            </Button>
+          ))}
+        </fieldset>
+      )}
+      <p className="bears-muted bears-help">
+        {__("Left alignment is recommended for longer text.", "bears-accessibility")}
+      </p>
+      <ApplyButton
+        label={__("Remove justification", "bears-accessibility")}
+        onClick={() => {
+          let attrs = unjustifiedAttributes(block.attributes, target);
+          for (const { path, html } of justifiedLocations(block)) {
+            attrs = { ...attrs, ...setAtPath({ ...block.attributes, ...attrs }, path, unjustifyHtml(html, target)) };
+          }
+          updateBlockAttributes(block.clientId, attrs);
+          HighlightBlock(block, iframeBody, false);
+        }}
+      />
+    </div>
+  );
+};
+
+/** Rich text (and Classic block HTML) with inline justification. */
+const justifiedLocations = (block) => {
+  const locations =
+    block.name === "core/freeform"
+      ? [{ path: ["content"], html: toHtml(block.attributes?.content) }]
+      : getRichTextLocations(block);
+  return locations.filter(({ html }) => hasJustifiedHtml(html));
+};
+
+export const JustifiedText = (block, iframeBody) => {
+  if (!isJustified(block.attributes) && !justifiedLocations(block).length) return null;
+  return {
+    severity: SEVERITY.SUGGESTION,
+    what: __("This text is justified.", "bears-accessibility"),
+    why: __(
+      "Justified text has uneven gaps between words. People with dyslexia find it harder to read, and the gaps can form distracting \"rivers\" of white space.",
+      "bears-accessibility",
+    ),
+    fixComponent: <JustifiedFix block={block} iframeBody={iframeBody} />,
+    block,
+  };
+};
+JustifiedText.usesContext = true;

@@ -79,6 +79,53 @@ final class Rest_Controller {
 				},
 			)
 		);
+
+		// "Fix later" marks of a post (rule-based checks too, so not tied to AI).
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/postponed/(?P<id>\d+)',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'save_postponed' ),
+				'permission_callback' => static function ( WP_REST_Request $request ) {
+					return current_user_can( 'edit_post', (int) $request['id'] );
+				},
+			)
+		);
+	}
+
+	/** Post meta key of the "Fix later" marks (rule + block content fingerprint). */
+	const POSTPONED_META = '_bears_postponed';
+
+	/** Stores the "Fix later" marks of a post (immediately; no revision, post not marked as changed). */
+	public function save_postponed( WP_REST_Request $request ) {
+		$post_id = (int) $request['id'];
+		$data    = $request->get_json_params();
+		if ( ! get_post( $post_id ) ) {
+			return new WP_Error( 'bears_bad_postponed', 'Invalid post', array( 'status' => 400 ) );
+		}
+		$marks = array();
+		foreach ( (array) ( $data['marks'] ?? array() ) as $mark ) {
+			if ( is_string( $mark ) && '' !== $mark ) {
+				$marks[] = mb_substr( sanitize_text_field( $mark ), 0, 200 );
+			}
+		}
+		$marks = array_slice( array_values( array_unique( $marks ) ), -300 );
+		if ( $marks ) {
+			update_post_meta( $post_id, self::POSTPONED_META, wp_slash( wp_json_encode( $marks ) ) );
+		} else {
+			delete_post_meta( $post_id, self::POSTPONED_META );
+		}
+		return new WP_REST_Response( array( 'saved' => count( $marks ) ), 200 );
+	}
+
+	/** "Fix later" marks for the editor. */
+	public static function postponed( int $post_id ): array {
+		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
+			return array();
+		}
+		$marks = json_decode( (string) get_post_meta( $post_id, self::POSTPONED_META, true ), true );
+		return is_array( $marks ) ? array_values( array_filter( $marks, 'is_string' ) ) : array();
 	}
 
 	/** Post meta key of the stored meaning-check results (not shown in custom fields: leading underscore). */

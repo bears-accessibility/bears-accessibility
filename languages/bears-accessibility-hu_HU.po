@@ -34,6 +34,33 @@ msgstr "A WordPress AI-kliens nem érhető el (WordPress 7.0 vagy újabb szüks�
 msgid "WordPress default selection"
 msgstr "A WordPress alapértelmezett választása"
 
+msgid "The first model has been retired by the provider. BEARS uses %s instead."
+msgstr "Az első modellt a szolgáltató kivezette. A BEARS helyette ezt használja: %s."
+
+msgid "Note: the selected model was not used; %s answered instead."
+msgstr "Megjegyzés: nem a kiválasztott modell válaszolt, hanem ez: %s."
+
+msgid "No quota: the provider allows 0 requests for this model on your plan (free tier). Set up billing with the provider or choose another model."
+msgstr "Nincs kvóta: a szolgáltató a csomagodban (ingyenes keret) 0 kérést enged erre a modellre. Állíts be számlázást a szolgáltatónál, vagy válassz másik modellt."
+
+msgid "Quota or rate limit reached at the provider. Try again later or choose another model."
+msgstr "Elfogyott a kvóta, vagy túl sok volt a kérés a szolgáltatónál. Próbáld később, vagy válassz másik modellt."
+
+msgid "The provider is overloaded right now. This is usually temporary: try again in a few minutes."
+msgstr "A szolgáltató most túlterhelt. Ez általában átmeneti: próbáld újra néhány perc múlva."
+
+msgid "The provider rejected the API key. Check it under Settings → Connectors."
+msgstr "A szolgáltató elutasította az API-kulcsot. Ellenőrizd a Beállítások → Kapcsolatok oldalon."
+
+msgid "The provider does not offer this model (any more). Refresh the model list and choose another one."
+msgstr "A szolgáltató ezt a modellt (már) nem kínálja. Frissítsd a modellistát, és válassz másikat."
+
+msgid "This model cannot handle this request (for example, it does not accept images), or its provider is not connected."
+msgstr "Ez a modell nem tudja teljesíteni a kérést (például nem fogad képet), vagy a szolgáltatója nincs csatlakoztatva."
+
+msgid "No answer in time (network or provider timeout)."
+msgstr "Nem jött válasz időben (hálózati vagy szolgáltatói időtúllépés)."
+
 msgid "used first"
 msgstr "ezt használja először"
 
@@ -42,6 +69,36 @@ msgstr "Az AI-funkciókhoz WordPress 7.0 vagy újabb kell. A szabályalapú elle
 
 msgid "Model list refreshed."
 msgstr "A modellista frissítve."
+
+msgid "Status"
+msgstr "Állapot"
+
+msgid "Rule-based checks and fixes: always on, no AI needed."
+msgstr "Szabályalapú ellenőrzés és javítás: mindig működik, AI nem kell hozzá."
+
+msgid "WordPress AI Client: available."
+msgstr "WordPress AI-kliens: elérhető."
+
+msgid "WordPress AI Client: not available (WordPress 7.0 or newer is needed for AI suggestions)."
+msgstr "WordPress AI-kliens: nem elérhető (az AI-javaslatokhoz WordPress 7.0 vagy újabb kell)."
+
+msgid "AI provider: connected."
+msgstr "AI-szolgáltató: csatlakoztatva."
+
+msgid "AI provider: none connected. Add an API key under Settings → Connectors."
+msgstr "AI-szolgáltató: nincs csatlakoztatva. Adj meg egy API-kulcsot a Beállítások → Kapcsolatok oldalon."
+
+msgid "WordPress AI plugin: active (BEARS uses its preferred models)."
+msgstr "WordPress AI bővítmény: aktív (a BEARS az általa ajánlott modelleket használja)."
+
+msgid "WordPress AI plugin: not active. Optional – without it BEARS relies on the WordPress default model, which may be outdated. Use Test below to check."
+msgstr "WordPress AI bővítmény: nem aktív. Nem kötelező, de nélküle a BEARS a WordPress alapértelmezett modelljére támaszkodik, ami elavult lehet. Lent a Teszt gombbal ellenőrizheted."
+
+msgid "AI suggestions in BEARS: on."
+msgstr "AI-javaslatok a BEARS-ben: bekapcsolva."
+
+msgid "AI suggestions in BEARS: off."
+msgstr "AI-javaslatok a BEARS-ben: kikapcsolva."
 
 msgid "Connected AI providers"
 msgstr "Bekötött AI-szolgáltatók"
@@ -169,8 +226,56 @@ msgstr "működik"
 msgid "failed"
 msgstr "nem sikerült"
 
+msgid "Details from the provider"
+msgstr "A szolgáltató részletes üzenete"
+
+msgid "Works"
+msgstr "Működik"
+
+msgid "Not working"
+msgstr "Nem működik"
+
+msgid "BEARS Accessibility"
+msgstr "BEARS akadálymentesítő"
+
+msgid "BEARS checks posts and pages. Checking templates and template parts is planned for a later version."
+msgstr "A BEARS bejegyzéseket és oldalakat ellenőriz. A sablonok és sablonrészek ellenőrzése egy későbbi verzióban érkezik."
+
 msgid "BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues."
 msgstr "A BEARS a vizuális szerkesztőben ellenőrzi a tartalmat. Válts vissza a vizuális szerkesztőre a hibák megtekintéséhez."
+
+msgid "Link text"
+msgstr "Linkszöveg"
+
+msgid "Heading"
+msgstr "Címsor"
+
+msgid "Text in another language"
+msgstr "Idegen nyelvű szöveg"
+
+msgid "Site language"
+msgstr "A webhely nyelve"
+
+msgid "“%s”"
+msgstr "„%s”"
+
+msgid "Done (%d)"
+msgstr "Kész (%d)"
+
+msgid "Fixed"
+msgstr "Javítva"
+
+msgid "Marked as not a problem"
+msgstr "Nem hibaként megjelölve"
+
+msgid "Shown again."
+msgstr "Újra látható."
+
+msgid "Restore"
+msgstr "Visszaállítás"
+
+msgid "To undo a fix, use Undo in the editor."
+msgstr "Egy javítás visszavonásához használd a szerkesztő Visszavonás gombját."
 
 msgid "Fixed."
 msgstr "Javítva."
@@ -181,20 +286,41 @@ msgstr "Nem maradt probléma."
 msgid "Issue %1$d of %2$s: %3$s"
 msgstr "%1$d. probléma %2$s: %3$s"
 
-msgid "Suggestions are written in the content language (%s)."
-msgstr "A javaslatok a tartalom nyelvén (%s) készülnek."
+msgid "Suggestions in %s"
+msgstr "Javaslatok nyelve: %s"
 
-msgid "Structure: %s"
-msgstr "Szerkezet: %s"
+msgid "Moved to Fix later. It stays on the to-do list."
+msgstr "Áthelyezve a „Később javítom” közé. A tennivalók között marad."
 
-msgid "Structure: no issues"
-msgstr "Szerkezet: nincs hiba"
+msgid "Automated checks cannot detect every accessibility issue."
+msgstr "Az automatikus ellenőrzés nem talál meg minden akadálymentességi problémát."
 
-msgid "Fix the errors before saving."
-msgstr "Mentés előtt javítsd a hibákat."
+msgid "More to do (%d)"
+msgstr "További tennivalók (%d)"
 
-msgid "Checked automatically while you edit."
-msgstr "Szerkesztés közben automatikusan ellenőrizve."
+msgid "Complete the fix above first."
+msgstr "Előbb töltsd ki a fenti javítást."
+
+msgid "Apply"
+msgstr "Alkalmaz"
+
+msgid "Before"
+msgstr "Előtte"
+
+msgid "After the fix"
+msgstr "A javítás után"
+
+msgid "Accessibility: %1$d left, %2$d of them errors. %3$d fixed, %4$d dismissed."
+msgstr "Akadálymentesség: %1$d maradt, ebből %2$d hiba. %3$d javítva, %4$d elvetve."
+
+msgid "To do"
+msgstr "Tennivaló"
+
+msgid "+%d AI"
+msgstr "+%d AI"
+
+msgid "Dismissed"
+msgstr "Elvetve"
 
 msgid "BEARS settings"
 msgstr "BEARS beállítások"
@@ -214,11 +340,21 @@ msgid_plural "%d suggestions"
 msgstr[0] "%d javaslat"
 msgstr[1] "%d javaslat"
 
-msgid "Complete the fix above first."
-msgstr "Előbb töltsd ki a fenti javítást."
+msgid "Fix later (%d)"
+msgstr "Később javítom (%d)"
 
-msgid "Apply"
-msgstr "Alkalmaz"
+msgid "Resume fixing"
+msgstr "Javítás folytatása"
+
+msgid "%d issue left to fix"
+msgid_plural "%d issues left to fix"
+msgstr[0] "%d javítandó probléma maradt"
+msgstr[1] "%d javítandó probléma maradt"
+
+msgid "You postponed this issue. It still needs your attention."
+msgid_plural "You postponed these issues. They still need your attention."
+msgstr[0] "Ezt a problémát elhalasztottad. Még foglalkoznod kell vele."
+msgstr[1] "Ezeket a problémákat elhalasztottad. Még foglalkoznod kell velük."
 
 msgid "Error"
 msgstr "Hiba"
@@ -228,6 +364,9 @@ msgstr "Figyelmeztetés"
 
 msgid "Suggestion"
 msgstr "Javaslat"
+
+msgid "In the post (%s)"
+msgstr "A bejegyzésben (%s)"
 
 msgid "%1$d / %2$d · %3$s"
 msgstr "%1$d / %2$d · %3$s"
@@ -241,16 +380,44 @@ msgstr "Előző probléma"
 msgid "Next issue"
 msgstr "Következő probléma"
 
-msgid "More information"
-msgstr "Bővebben"
+msgid "Fix later"
+msgstr "Később javítom"
+
+msgid "Why it matters"
+msgstr "Miért fontos?"
 
 msgid "WCAG %1$s (level %2$s)"
 msgstr "WCAG %1$s (%2$s szint)"
+
+msgid "Recommended fix"
+msgstr "Javasolt javítás"
 
 msgid "%d unfixed issue left, the next one:"
 msgid_plural "%d unfixed issues left, the next one:"
 msgstr[0] "Még %d javítatlan probléma van hátra, a következő:"
 msgstr[1] "Még %d javítatlan probléma van hátra, a következő:"
+
+msgid "Accessibility (BEARS)"
+msgstr "Akadálymentesség (BEARS)"
+
+msgid "Show the issues"
+msgstr "Megnézem a hibákat"
+
+msgid "You can still publish with the Publish button."
+msgstr "A Közzététel gombbal ettől még közzéteheted."
+
+msgid "%1$d accessibility issue is still in this post, %2$d of them errors. Some visitors may not be able to use the page."
+msgid_plural "%1$d accessibility issues are still in this post, %2$d of them errors. Some visitors may not be able to use the page."
+msgstr[0] "Még %1$d akadálymentességi probléma van a bejegyzésben, ebből %2$d hiba. Emiatt egyes látogatók nem tudják használni az oldalt."
+msgstr[1] "Még %1$d akadálymentességi probléma van a bejegyzésben, ebből %2$d hiba. Emiatt egyes látogatók nem tudják használni az oldalt."
+
+msgid "%d accessibility error is still in this post. Some visitors may not be able to use the page."
+msgid_plural "%d accessibility errors are still in this post. Some visitors may not be able to use the page."
+msgstr[0] "Még %d akadálymentességi hiba van a bejegyzésben. Emiatt egyes látogatók nem tudják használni az oldalt."
+msgstr[1] "Még %d akadálymentességi hiba van a bejegyzésben. Emiatt egyes látogatók nem tudják használni az oldalt."
+
+msgid "This is not a problem here"
+msgstr "Ez itt nem hiba"
 
 msgid "Colours from your theme that are easy to read here"
 msgstr "A témád színei közül ezek itt jól olvashatók"
@@ -272,6 +439,28 @@ msgstr "A kontraszt még mindig túl kicsi!"
 
 msgid "Pick a colour with enough contrast first."
 msgstr "Előbb válassz elég kontrasztos színt."
+
+msgid "Great work!"
+msgstr "Szép munka!"
+
+msgid "No issues found"
+msgstr "Nem talált problémát"
+
+msgid "All detected issues are addressed."
+msgstr "Minden talált problémát kezeltél."
+
+msgid "BEARS checks the accessibility of this content while you edit."
+msgstr "A BEARS szerkesztés közben ellenőrzi a tartalom akadálymentességét."
+
+msgid "You fixed %d accessibility issue, making your content more accessible to visitors."
+msgid_plural "You fixed %d accessibility issues, making your content more accessible to visitors."
+msgstr[0] "%d akadálymentességi problémát javítottál, így a tartalmad könnyebben hozzáférhető a látogatóknak."
+msgstr[1] "%d akadálymentességi problémát javítottál, így a tartalmad könnyebben hozzáférhető a látogatóknak."
+
+msgid "%d issue was marked as not a problem."
+msgid_plural "%d issues were marked as not a problem."
+msgstr[0] "%d problémát jelöltél meg nem hibaként."
+msgstr[1] "%d problémát jelöltél meg nem hibaként."
 
 msgid "Paragraph"
 msgstr "Bekezdés"
@@ -321,56 +510,56 @@ msgstr "Az AI-szolgáltatás foglalt, újrapróbálás (%d)…"
 msgid "Try again"
 msgstr "Újra"
 
+msgid "Checked today at %s"
+msgstr "Ellenőrizve ma %s-kor"
+
+msgid "Checked on %s"
+msgstr "Ellenőrizve: %s"
+
 msgid "The AI check has finished."
 msgstr "Az AI-ellenőrzés befejeződött."
 
-msgid "Meaning: checking…"
-msgstr "Tartalom: ellenőrzés folyamatban…"
+msgid "Checking content…"
+msgstr "A tartalom ellenőrzése folyamatban…"
+
+msgid "AI check"
+msgstr "AI-ellenőrzés"
+
+msgid "Not checked yet"
+msgstr "Még nincs ellenőrizve"
+
+msgid "Start"
+msgstr "Indítás"
 
 msgid "The AI service is busy, retrying…"
 msgstr "Az AI-szolgáltatás foglalt, újrapróbálás…"
 
-msgid "Headings, links, language and tables are being checked by AI."
-msgstr "Az AI ellenőrzi a címsorokat, a linkeket, a nyelvet és a táblázatokat."
+msgid "Checking…"
+msgstr "Ellenőrzés…"
 
-msgid "Meaning: the check failed"
-msgstr "Tartalom: az ellenőrzés nem sikerült"
+msgid "The AI check failed"
+msgstr "Az AI-ellenőrzés nem sikerült"
 
 msgid "Retry"
 msgstr "Újra"
 
-msgid "The unchanged parts keep their earlier AI results."
-msgstr "A változatlan részeknél megmarad az AI korábbi eredménye."
-
 msgid "Check changes"
-msgstr "Változások ellenőrzése"
+msgstr "Ellenőrzés"
 
-msgid "Meaning: no issues found"
-msgstr "Tartalom: nem találtunk hibát"
-
-msgid "Checked by AI. Its suggestions are on the cards marked AI."
-msgstr "Az AI átnézte a tartalmat. A javaslatait az AI jelölésű kártyákon találod."
-
-msgid "Checked by AI."
-msgstr "Az AI ellenőrizte."
-
-msgid "Results of the last AI check; the content has not changed since. Its suggestions are on the cards marked AI."
-msgstr "Az utolsó AI-ellenőrzés eredménye, a tartalom azóta nem változott. A javaslatait az AI jelölésű kártyákon találod."
-
-msgid "Results of the last AI check; the content has not changed since."
-msgstr "Az utolsó AI-ellenőrzés eredménye; a tartalom azóta nem változott."
+msgid "AI check complete"
+msgstr "AI-ellenőrzés kész"
 
 msgid "Check again"
 msgstr "Újraellenőrzés"
 
-msgid "Meaning: not checked yet"
-msgstr "Tartalom: még nincs ellenőrizve"
+msgid "Take accessibility further"
+msgstr "Lépj tovább az akadálymentességben"
 
-msgid "Are headings, links and image texts clear? This needs AI."
-msgstr "Érthetők-e a címsorok, a linkek és a képszövegek? Ehhez AI kell."
+msgid "AI can check what rules cannot: whether headings, links and images are clear in this context."
+msgstr "Az AI azt is ellenőrizni tudja, amit a szabályok nem: hogy a címsorok, linkek és képek ebben a környezetben érthetőek-e."
 
-msgid "Check meaning with AI"
-msgstr "Tartalom ellenőrzése AI-val"
+msgid "Start AI check"
+msgstr "AI-ellenőrzés indítása"
 
 msgid "No AI provider is connected."
 msgstr "Nincs bekötött AI-szolgáltató."
@@ -378,29 +567,29 @@ msgstr "Nincs bekötött AI-szolgáltató."
 msgid "AI is turned off."
 msgstr "Az AI ki van kapcsolva."
 
-msgid "Meaning: no issues at the last check"
-msgstr "Tartalom: az utolsó ellenőrzés nem talált hibát"
+msgid "AI check: no issues at the last check"
+msgstr "AI-ellenőrzés: a legutóbbi ellenőrzés nem talált problémát"
 
-msgid "Meaning: not checked"
-msgstr "Tartalom: nincs ellenőrizve"
+msgid "AI check: not available"
+msgstr "AI-ellenőrzés: nem elérhető"
 
 msgid "These are the results of the last AI check; no new checks are made."
 msgstr "Ezek az utolsó AI-ellenőrzés eredményei, új ellenőrzés nem indul."
 
-msgid "Meaning: %d change since the last check"
-msgid_plural "Meaning: %d changes since the last check"
-msgstr[0] "Tartalom: %d változás az utolsó ellenőrzés óta"
-msgstr[1] "Tartalom: %d változás az utolsó ellenőrzés óta"
+msgid "%d change since the last check"
+msgid_plural "%d changes since the last check"
+msgstr[0] "%d változás az ellenőrzés óta"
+msgstr[1] "%d változás az ellenőrzés óta"
 
-msgid "Meaning: %d suggestion"
-msgid_plural "Meaning: %d suggestions"
-msgstr[0] "Tartalom: %d javaslat"
-msgstr[1] "Tartalom: %d javaslat"
+msgid "%d suggestion found"
+msgid_plural "%d suggestions found"
+msgstr[0] "%d javaslatot talált"
+msgstr[1] "%d javaslatot talált"
 
-msgid "Meaning: %d suggestion (last check)"
-msgid_plural "Meaning: %d suggestions (last check)"
-msgstr[0] "Tartalom: %d javaslat (utolsó ellenőrzés)"
-msgstr[1] "Tartalom: %d javaslat (utolsó ellenőrzés)"
+msgid "AI check: %d suggestion (last check)"
+msgid_plural "AI check: %d suggestions (last check)"
+msgstr[0] "AI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)"
+msgstr[1] "AI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)"
 
 msgid "Suggest caption with AI"
 msgstr "Felirat írása AI-val"
@@ -419,9 +608,6 @@ msgstr "A táblázatoknak legyen a tartalmukat leíró felirata."
 
 msgid "Screen readers cannot interpret tables without the proper structure. Table captions describe the context and general understanding of the table."
 msgstr "Megfelelő szerkezet nélkül a képernyőolvasók nem tudják értelmezni a táblázatokat. A felirat a táblázat témáját és célját írja le."
-
-msgid "Keep as it is"
-msgstr "Maradjon így"
 
 msgid "Suggested heading"
 msgstr "Javasolt címsor"
@@ -464,6 +650,36 @@ msgstr "A címsor nem illik az alatta lévő tartalomhoz."
 
 msgid "This paragraph looks like a heading but is not marked up as one."
 msgstr "Ez a bekezdés címsornak látszik, de nincs címsorként jelölve."
+
+msgid "Closest to the current colour"
+msgstr "A jelenlegihez legközelebbi szín"
+
+msgid "Your colour"
+msgstr "Saját szín"
+
+msgid "Choose a border colour that stands out from the page."
+msgstr "Válassz olyan keretszínt, amely jól elválik az oldal hátterétől."
+
+msgid "Choose a button colour that stands out from the page. BEARS adjusts the text colour if needed."
+msgstr "Válassz olyan gombszínt, amely jól elválik az oldal hátterétől. A szöveg színét a BEARS szükség esetén igazítja."
+
+msgid "Button colour"
+msgstr "Gombszín"
+
+msgid "Contrast %s"
+msgstr "Kontraszt: %s"
+
+msgid "text colour adjusted"
+msgstr "a szöveg színe igazítva"
+
+msgid "No suitable theme colour was found. Choose a colour below."
+msgstr "A téma színei között nincs megfelelő. Válassz színt lent."
+
+msgid "The button stands out from the page with a contrast of only %s (needed: 3:1)."
+msgstr "A gomb csak %s kontraszttal válik el az oldaltól (szükséges: 3:1)."
+
+msgid "People with low vision may not notice where the button is or that it can be clicked."
+msgstr "Gyengénlátók nem biztos, hogy észreveszik, hol van a gomb, vagy hogy rá lehet kattintani."
 
 msgid "The post title is already the H1 of the page."
 msgstr "Az oldal H1 címsora már a bejegyzés címe."
@@ -681,6 +897,82 @@ msgstr "A címsorszinteket nem szabad kihagyni."
 msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should use the proper structure, skipping levels can cause confusion."
 msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futják át az oldalt, a képernyőolvasót használók pedig a címsorokból értik meg a szerkezetet. A kihagyott szintek összezavarhatják őket."
 
+msgid "Turn these lines into a numbered List block."
+msgstr "Alakítsd ezeket a sorokat számozott Lista blokká."
+
+msgid "Turn these lines into a bulleted List block."
+msgstr "Alakítsd ezeket a sorokat felsorolásjeles Lista blokká."
+
+msgid "Make it a list"
+msgstr "Legyen belőle lista"
+
+msgid "This text looks like a list, but it is not a List block."
+msgstr "Ez a szöveg listának látszik, de nem Lista blokk."
+
+msgid "Screen readers announce a real list and how many items it has, so users know what to expect. Typed dashes or numbers are read as plain text."
+msgstr "A képernyőolvasók bemondják, ha valódi listáról van szó, és hány eleme van, így a felhasználó tudja, mire számítson. A begépelt kötőjeleket vagy számokat sima szövegként olvassák fel."
+
+msgid "Use bold or italics instead if you want to emphasise text."
+msgstr "Ha ki akarsz emelni valamit, használj inkább félkövért vagy dőltet."
+
+msgid "Remove the underline"
+msgstr "Aláhúzás eltávolítása"
+
+msgid "Underlined text that is not a link."
+msgstr "Aláhúzott szöveg, amely nem link."
+
+msgid "On the web, underlined text usually means a link. Visitors may try to click it, and people with cognitive disabilities can be confused."
+msgstr "Weboldalon az aláhúzás általában linket jelent. A látogatók megpróbálhatnak rákattintani, a kognitív nehézséggel élőket pedig összezavarhatja."
+
+msgid "Remove the empty paragraphs. If you need more space here, use a Spacer block: it adds space without an empty line for screen readers."
+msgstr "Töröld az üres bekezdéseket. Ha több hely kell, használj Térköz blokkot: az helyet ad, de a képernyőolvasónak nem jelent üres sort."
+
+msgid "Replace with a Spacer block"
+msgstr "Csere Térköz blokkra"
+
+msgid "Empty paragraphs are used as spacing."
+msgstr "Üres bekezdések szolgálnak térközként."
+
+msgid "Screen readers announce each empty paragraph as \"blank\", which is confusing and slows users down."
+msgstr "A képernyőolvasók minden üres bekezdésnél azt mondják: „üres”. Ez zavaró, és lassítja a felhasználót."
+
+msgid "Left (recommended)"
+msgstr "Balra (ajánlott)"
+
+msgid "Center"
+msgstr "Középre"
+
+msgid "Right"
+msgstr "Jobbra"
+
+msgid "Choose how the text should be aligned."
+msgstr "Válaszd ki, hogyan legyen igazítva a szöveg."
+
+msgid "Alignment"
+msgstr "Igazítás"
+
+msgid "Left alignment is recommended for longer text."
+msgstr "Hosszabb szövegnél a balra igazítás ajánlott."
+
+msgid "Remove justification"
+msgstr "Sorkizárás megszüntetése"
+
+msgid "This text is justified."
+msgstr "Ez a szöveg sorkizárt."
+
+msgid "Justified text has uneven gaps between words. People with dyslexia find it harder to read, and the gaps can form distracting \"rivers\" of white space."
+msgstr "A sorkizárt szövegben egyenetlenek a szóközök. Diszlexiával nehezebb olvasni, és a hézagokból zavaró fehér „folyók” alakulhatnak ki."
+
+msgid "Remove the empty paragraph"
+msgid_plural "Remove the empty paragraphs"
+msgstr[0] "Üres bekezdés törlése"
+msgstr[1] "Üres bekezdések törlése"
+
+msgid "%d empty paragraph is used as spacing"
+msgid_plural "%d empty paragraphs are used as spacing"
+msgstr[0] "%d üres bekezdés szolgál térközként"
+msgstr[1] "%d üres bekezdés szolgál térközként"
+
 msgid "Long text is usually a paragraph, not a heading. Make it a paragraph, or shorten it in the editor."
 msgstr "A hosszú szöveg általában bekezdés, nem címsor. Alakítsd bekezdéssé, vagy rövidítsd le a szerkesztőben."
 
@@ -692,6 +984,93 @@ msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futj
 
 msgid "Text smaller than 18pt (or bold 14pt) should display a minimum contrast ratio of 4.5:1."
 msgstr "A 18 pontnál (félkövéren 14 pontnál) kisebb szövegnél a kontrasztarány legalább 4,5:1 legyen."
+
+msgid "This Audio block is set to play by itself. It stays silent here in the editor, but on the published page it starts playing by itself. Visitors should start the sound themselves: turn off autoplay. The player controls stay, so anyone can still play it."
+msgstr "Ez a Hang blokk úgy van beállítva, hogy magától induljon. Itt a szerkesztőben nem szól, de a kész oldalon magától elindul. A hangot a látogató indítsa el maga: kapcsold ki az automatikus lejátszást. A lejátszógombok megmaradnak, így bárki elindíthatja."
+
+msgid "This Video block is set to play by itself, with sound. It stays silent here in the editor, but on the published page it starts playing by itself. Visitors should start the sound themselves: turn off autoplay. The player controls stay, so anyone can still play it."
+msgstr "Ez a Videó blokk úgy van beállítva, hogy magától, hanggal induljon. Itt a szerkesztőben nem szól, de a kész oldalon magától elindul. A hangot a látogató indítsa el maga: kapcsold ki az automatikus lejátszást. A lejátszógombok megmaradnak, így bárki elindíthatja."
+
+msgid "Turn off autoplay"
+msgstr "Automatikus lejátszás kikapcsolása"
+
+msgid "This media starts playing with sound by itself."
+msgstr "Ez a média magától, hanggal indul el."
+
+msgid "Sound that starts by itself talks over the screen reader, so its users cannot hear the page or find the button to stop it."
+msgstr "A magától induló hang elnyomja a képernyőolvasót, így a felhasználó nem hallja az oldalt, és a leállító gombot sem találja meg."
+
+msgid "This Video block starts playing by itself, but its playback controls are switched off, so visitors cannot pause it. It stays still here in the editor, but it moves on the published page. Switch the player controls back on."
+msgstr "Ez a Videó blokk magától indul, de a lejátszásvezérlés ki van kapcsolva, ezért a látogatók nem tudják megállítani. Itt a szerkesztőben áll, de a kész oldalon mozog. Kapcsold vissza a lejátszógombokat."
+
+msgid "Show the player controls"
+msgstr "Lejátszógombok megjelenítése"
+
+msgid "Loops continuously"
+msgstr "Folyamatosan ismétlődik"
+
+msgid "About %d minutes"
+msgstr "Kb. %d perc"
+
+msgid "About %d seconds"
+msgstr "Kb. %d másodperc"
+
+msgid "Replace it with a still image, or with a video that has player controls."
+msgstr "Cseréld állóképre vagy lejátszásvezérlővel ellátott videóra."
+
+msgid "Select the image to replace it"
+msgstr "Kép kijelölése a cseréhez"
+
+msgid "Then use Replace in the block toolbar."
+msgstr "Utána használd a blokk eszköztárán a Csere gombot."
+
+msgid "This video plays by itself and cannot be paused."
+msgstr "Ez a videó magától indul, és nem lehet megállítani."
+
+msgid "Moving content that cannot be paused distracts people with attention or reading difficulties and can make some people feel unwell."
+msgstr "A meg nem állítható mozgó tartalom elvonja a figyelem- vagy olvasási nehézséggel élők figyelmét, és egyeseknél rosszullétet is okozhat."
+
+msgid "This animated image cannot be paused"
+msgstr "Ezt a mozgó képet nem lehet megállítani"
+
+msgid "This GIF may be animated and cannot be paused"
+msgstr "Ez a GIF valószínűleg mozog, és nem lehet megállítani"
+
+msgid "Animated GIF without a way to pause it."
+msgstr "Mozgó GIF, amelyet nem lehet megállítani."
+
+msgid "Animation"
+msgstr "Animáció"
+
+msgid "Allowed without pause"
+msgstr "Megállítás nélkül megengedett"
+
+msgid "5 seconds"
+msgstr "5 másodperc"
+
+msgid "Add a captions file (.vtt) with the spoken text and important sounds. You can upload it to the Media Library here. YouTube Studio and most video editors can export one."
+msgstr "Adj hozzá egy feliratfájlt (.vtt) az elhangzó szöveggel és a fontos hangokkal. Innen közvetlenül fel is töltheted a Médiatárba. A YouTube Studio és a legtöbb videóvágó program tud ilyet készíteni."
+
+msgid "Choose another captions file"
+msgstr "Másik feliratfájl választása"
+
+msgid "Choose or upload a captions file"
+msgstr "Feliratfájl kiválasztása vagy feltöltése"
+
+msgid "%1$s will be added as %2$s captions."
+msgstr "A(z) %1$s %2$s feliratként kerül a videóhoz."
+
+msgid "Add captions"
+msgstr "Felirat hozzáadása"
+
+msgid "Choose a captions file first."
+msgstr "Előbb válassz feliratfájlt."
+
+msgid "This video has no captions."
+msgstr "Ennek a videónak nincs felirata."
+
+msgid "Deaf and hard of hearing visitors need captions to follow what is said, and many people watch videos with the sound off."
+msgstr "A siket és nagyothalló látogatók csak felirattal tudják követni, ami elhangzik, és sokan hang nélkül néznek videót."
 
 msgid "This link has no text, so it has no accessible name."
 msgstr "Ennek a linknek nincs szövege, így neve sincs."
@@ -714,8 +1093,8 @@ msgstr "A link új lapon nyílik meg, de erről nem szól."
 msgid "The link text may not describe its destination."
 msgstr "Lehet, hogy a link szövege nem írja le, hová visz."
 
-msgid "Link:"
-msgstr "Link:"
+msgid "Set the link destination first for a more reliable AI suggestion."
+msgstr "Előbb add meg a link címét, így az AI-javaslat megbízhatóbb lesz."
 
 msgid "Add “%s”"
 msgstr "„%s” hozzáadása"
@@ -777,14 +1156,68 @@ msgstr "Előbb írd be az új linkszöveget."
 msgid "Use the words already in the sentence"
 msgstr "A mondat meglévő szavait használom"
 
-msgid "Keep the current text"
-msgstr "Maradjon a mostani szöveg"
-
 msgid "The link text does not describe its destination."
 msgstr "A link szövege nem mondja meg, hová visz."
 
 msgid "Screen reader users often navigate by a list of links, out of context. The link text alone should tell where the link goes or what it does."
 msgstr "A képernyőolvasót használók gyakran a linkek listájában, a szövegkörnyezet nélkül böngésznek. A link szövegének önmagában is meg kell mondania, hová visz, vagy mit csinál."
+
+msgid "Current link text"
+msgstr "Jelenlegi linkszöveg"
+
+msgid "Destination"
+msgstr "Cél"
+
+msgid "Not set"
+msgstr "Nincs megadva"
+
+msgid "Where should this button take visitors?"
+msgstr "Hová vigye ez a gomb a látogatókat?"
+
+msgid "Where should this link take visitors?"
+msgstr "Hová vigye ez a link a látogatókat?"
+
+msgid "Link address"
+msgstr "Link címe"
+
+msgid "Set the link address"
+msgstr "Link címének beállítása"
+
+msgid "Enter the address the link should open."
+msgstr "Add meg a címet, amit a link megnyit."
+
+msgid "It should not be a link: keep only the text"
+msgstr "Ne legyen link, csak szöveg"
+
+msgid "This button does not lead anywhere"
+msgstr "Ez a gomb nem vezet sehová"
+
+msgid "This link does not lead anywhere"
+msgstr "Ez a link nem vezet sehova"
+
+msgid "Link without an address."
+msgstr "Link cím nélkül."
+
+msgid "A link without an address cannot be reached with the keyboard, and screen readers may not announce it as a link, or announce a link that does nothing."
+msgstr "A cím nélküli link billentyűzettel nem érhető el, és a képernyőolvasó vagy nem mondja be linknek, vagy olyan linket mond be, ami nem csinál semmit."
+
+msgid "Describe in a few words what this embedded content from %s is, e.g. \"Map of our office\" or \"Video: how to apply\"."
+msgstr "Írd le néhány szóban, mi ez a(z) %s oldalról beágyazott tartalom, például „Irodánk térképe” vagy „Videó: így jelentkezz”."
+
+msgid "Describe in a few words what this embedded content is, e.g. \"Map of our office\" or \"Video: how to apply\"."
+msgstr "Írd le néhány szóban, mi ez a beágyazott tartalom, például „Irodánk térképe” vagy „Videó: így jelentkezz”."
+
+msgid "Title of the embedded content"
+msgstr "A beágyazott tartalom címe"
+
+msgid "Write a title first."
+msgstr "Előbb írj címet."
+
+msgid "Embedded content without a title."
+msgstr "Beágyazott tartalom cím nélkül."
+
+msgid "Screen readers announce an embedded frame by its title. Without one, users hear only \"frame\" and cannot tell whether it is worth entering."
+msgstr "A képernyőolvasó a beágyazott keretet a címével mondja be. Cím nélkül csak annyit hall a felhasználó, hogy „keret”, és nem tudja, érdemes-e belépni."
 
 msgid "Language code (e.g. en = English, de = German, la = Latin)"
 msgstr "Nyelvkód (pl. en = angol, de = német, la = latin)"
@@ -795,35 +1228,38 @@ msgstr "A szakaszt nem sikerült automatikusan megjelölni (a szöveg megváltoz
 msgid "Enter a valid language code, e.g. en."
 msgstr "Adj meg érvényes nyelvkódot, pl. en."
 
-msgid "No markup needed (name, loanword…)"
-msgstr "Nem kell jelölni (név, jövevényszó…)"
-
 msgid "Screen readers switch pronunciation based on the lang attribute. Without it, a passage in another language is read with the page language's rules and becomes hard to understand."
 msgstr "A képernyőolvasók a lang attribútum alapján váltanak kiejtést. Nélküle az idegen nyelvű szakaszt az oldal nyelvének szabályai szerint olvassák fel, és nehezen érthető lesz."
 
 msgid "This passage seems to be in another language (%2$s): “%1$s”"
 msgstr "Ez a szakasz más nyelvűnek tűnik (%2$s): „%1$s”"
 
-msgid "Set the site language to %s so that screen readers read the page with the right pronunciation."
-msgstr "Állítsd a webhely nyelvét erre: %s, hogy a képernyőolvasók helyes kiejtéssel olvassák fel az oldalt."
+msgid "If the entire website is in %s, change the site language."
+msgstr "Ha az egész webhely %s nyelvű, módosítsd a webhely nyelvét."
 
 msgid "Open site language settings"
 msgstr "Webhely nyelvének beállítása"
 
+msgid "(opens in a new tab)"
+msgstr "(új lapon nyílik meg)"
+
 msgid "Ask your site administrator to change the site language."
 msgstr "Kérd meg a webhely adminisztrátorát, hogy módosítsa a webhely nyelvét."
 
-msgid "Until then, BEARS writes its suggestions in %s, the language of the text."
-msgstr "Addig a BEARS a szöveg nyelvén, %s nyelven írja a javaslatait."
+msgid "Only this post is in %s?"
+msgstr "Csak ez a bejegyzés %s nyelvű?"
 
 msgid "If only this post is in another language on purpose, a multilingual plugin (e.g. Polylang) can set the language per post."
 msgstr "Ha szándékosan csak ez a bejegyzés más nyelvű, egy többnyelvű bővítmény (pl. Polylang) bejegyzésenként is beállítja a nyelvet."
 
-msgid "Skip for now"
-msgstr "Most kihagyom"
+msgid "BEARS writes its suggestions in %s."
+msgstr "A BEARS a javaslatait %s nyelven írja."
 
-msgid "The site language is %1$s, but this text is %2$s"
-msgstr "A webhely nyelve %1$s, ez a szöveg viszont %2$s"
+msgid "Site and content languages differ"
+msgstr "Eltér a webhely és a tartalom nyelve"
+
+msgid "Content language"
+msgstr "A tartalom nyelve"
 
 msgid "The page language is announced to screen readers and is also the language BEARS uses for generated text alternatives. Check Settings → General → Site Language, or the post language in your multilingual plugin."
 msgstr "Az oldal nyelvét a képernyőolvasók is megkapják, és a BEARS is ezen a nyelven készíti a szöveges alternatívákat. Ellenőrizd a Beállítások → Általános → A webhely nyelve menüt, vagy a többnyelvű bővítmény bejegyzésnyelvét."
@@ -894,6 +1330,9 @@ msgstr "Táblázatok"
 msgid "Text"
 msgstr "Szöveg"
 
+msgid "Media"
+msgstr "Média"
+
 msgid "Screen reader users won't know what the image shows."
 msgstr "Aki képernyőolvasót használ, nem tudja meg, mit ábrázol a kép."
 
@@ -936,8 +1375,8 @@ msgstr "Címsornak látszik, de képernyőolvasóval nem lehet rá ugrani."
 msgid "Screen readers would read it with the wrong pronunciation."
 msgstr "A képernyőolvasó rossz kiejtéssel olvasná fel."
 
-msgid "Screen readers read the whole page with the wrong pronunciation."
-msgstr "A képernyőolvasó az egész oldalt rossz kiejtéssel olvassa fel."
+msgid "Screen readers may pronounce this content incorrectly."
+msgstr "A képernyőolvasók rossz kiejtéssel olvashatják fel ezt a tartalmat."
 
 msgid "This table has no headers"
 msgstr "A táblázatnak nincs fejléce"
@@ -956,6 +1395,63 @@ msgstr "Ez a szöveg nehezen olvasható"
 
 msgid "This large text is hard to read"
 msgstr "Ez a nagy szöveg nehezen olvasható"
+
+msgid "This looks like a list"
+msgstr "Ez listának látszik"
+
+msgid "Screen reader users won't know it is a list or how many items it has."
+msgstr "A képernyőolvasót használók nem tudják meg, hogy ez lista, és hány eleme van."
+
+msgid "This underlined text is not a link"
+msgstr "Ez az aláhúzott szöveg nem link"
+
+msgid "Visitors may think it is a link and try to click it."
+msgstr "A látogatók linknek hihetik, és rákattinthatnak."
+
+msgid "Empty paragraphs are used as spacing"
+msgstr "Üres bekezdések szolgálnak térközként"
+
+msgid "Screen readers announce each empty line as \"blank\"."
+msgstr "A képernyőolvasó minden üres sornál azt mondja: „üres”."
+
+msgid "This text is justified"
+msgstr "Ez a szöveg sorkizárt"
+
+msgid "Uneven gaps between words make reading harder, especially with dyslexia."
+msgstr "Az egyenetlen szóközök nehezítik az olvasást, főleg diszlexiával."
+
+msgid "This button is hard to see"
+msgstr "Ez a gomb nehezen látható"
+
+msgid "People with low vision may not notice the button."
+msgstr "Gyengénlátók nem biztos, hogy észreveszik a gombot."
+
+msgid "Keyboard and screen reader users cannot use a link without an address."
+msgstr "A billentyűzetet és képernyőolvasót használók nem tudják használni a cím nélküli linket."
+
+msgid "This embedded content has no title"
+msgstr "Ennek a beágyazott tartalomnak nincs címe"
+
+msgid "Screen reader users hear only \"frame\" and don't know what it is."
+msgstr "A képernyőolvasót használók csak annyit hallanak: „keret”, és nem tudják, mi az."
+
+msgid "This media plays sound by itself"
+msgstr "Ez a média magától hangot ad"
+
+msgid "The sound drowns out the screen reader."
+msgstr "A hang elnyomja a képernyőolvasót."
+
+msgid "This moving content cannot be paused"
+msgstr "Ezt a mozgó tartalmat nem lehet megállítani"
+
+msgid "Movement that cannot be stopped distracts and can make people unwell."
+msgstr "A meg nem állítható mozgás elvonja a figyelmet, és rosszullétet okozhat."
+
+msgid "This video has no captions"
+msgstr "Ennek a videónak nincs felirata"
+
+msgid "Deaf and hard of hearing visitors can't follow what is said."
+msgstr "A siket és nagyothalló látogatók nem tudják követni, ami elhangzik."
 
 msgid "This text is very small"
 msgstr "Ez a szöveg nagyon kicsi"

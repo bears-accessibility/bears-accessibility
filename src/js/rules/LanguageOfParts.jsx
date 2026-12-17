@@ -11,6 +11,7 @@ import { Button, Notice, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import { aiIcon } from "../ai/AiButton";
 import { dismissKey, getFreshResult, STORE } from "../audit/store";
 import { languageItemId } from "../audit/collectors";
 import { contentLanguage, contentLanguageInfo, findForeignSegments, languageName, primary, toBcp47, trimQuotes } from "../core/language";
@@ -51,8 +52,8 @@ const FixComponent = ({ block, iframeBody, path, span, itemId, itemHash }) => {
           HighlightBlock(block, iframeBody, false);
         }}
       />
-      <Button variant="tertiary" onClick={() => dismiss(dismissKey("language", spanKey, itemHash))}>
-        {__("No markup needed (name, loanword…)", "bears-accessibility")}
+      <Button variant="tertiary" onClick={() => dismiss(dismissKey("language", spanKey, itemHash), span.text)}>
+        {__("This is not a problem here", "bears-accessibility")}
       </Button>
     </div>
   );
@@ -132,35 +133,53 @@ const PageLanguageFix = ({ detectedName, hash }) => {
       <p>
         {sprintf(
           /* translators: %s: language name, e.g. Hungarian */
-          __("Set the site language to %s so that screen readers read the page with the right pronunciation.", "bears-accessibility"),
+          __("If the entire website is in %s, change the site language.", "bears-accessibility"),
           detectedName,
         )}
       </p>
       {settings.ai.canManage && settings.generalSettingsUrl ? (
-        <Button variant="secondary" href={settings.generalSettingsUrl} target="_blank" __next40pxDefaultSize>
+        <Button variant="primary" className="btn-apply" href={settings.generalSettingsUrl} target="_blank" __next40pxDefaultSize>
           {__("Open site language settings", "bears-accessibility")}
+          <span className="screen-reader-text">{__("(opens in a new tab)", "bears-accessibility")}</span>
+          <span aria-hidden="true"> ↗</span>
         </Button>
       ) : (
         <p className="bears-ai-reason">
           {__("Ask your site administrator to change the site language.", "bears-accessibility")}
         </p>
       )}
-      <p className="bears-ai-reason">
-        {sprintf(
-          /* translators: %s: language name, e.g. Hungarian */
-          __("Until then, BEARS writes its suggestions in %s, the language of the text.", "bears-accessibility"),
-          detectedName,
-        )}
-      </p>
-      <p className="description" style={{ marginTop: 12 }}>
-        {__("If only this post is in another language on purpose, a multilingual plugin (e.g. Polylang) can set the language per post.", "bears-accessibility")}
-      </p>
-      <Button variant="tertiary" onClick={() => dismiss(dismissKey("page-language", "page", hash))}>
-        {__("Skip for now", "bears-accessibility")}
-      </Button>
+      <details className="bears-fix-more">
+        <summary>
+          {sprintf(
+            /* translators: %s: language name, e.g. Hungarian */
+            __("Only this post is in %s?", "bears-accessibility"),
+            detectedName,
+          )}
+        </summary>
+        <p>
+          {__("If only this post is in another language on purpose, a multilingual plugin (e.g. Polylang) can set the language per post.", "bears-accessibility")}
+        </p>
+      </details>
+      {isAiAvailable() && (
+        <p className="bears-fix-foot">
+          {aiIcon}
+          {sprintf(
+            /* translators: %s: language name, e.g. Hungarian */
+            __("BEARS writes its suggestions in %s.", "bears-accessibility"),
+            detectedName,
+          )}
+        </p>
+      )}
+      <ReviewedLike onClick={() => dismiss(dismissKey("page-language", "page", hash), detectedName)} />
     </div>
   );
 };
+
+const ReviewedLike = ({ onClick }) => (
+  <Button variant="tertiary" onClick={onClick}>
+    {__("This is not a problem here", "bears-accessibility")}
+  </Button>
+);
 
 export const PageLanguage = (block, iframeBody, ctx) => {
   if (block !== ctx.doc.allBlocks[0]) return null;
@@ -178,12 +197,11 @@ export const PageLanguage = (block, iframeBody, ctx) => {
   return {
     key: "PageLanguage",
     severity: SEVERITY.WARNING,
-    title: sprintf(
-      /* translators: 1: configured site language name, 2: detected text language name */
-      __("The site language is %1$s, but this text is %2$s", "bears-accessibility"),
-      pageName,
-      detectedName,
-    ),
+    title: __("Site and content languages differ", "bears-accessibility"),
+    facts: [
+      [__("Site language", "bears-accessibility"), pageName],
+      [__("Content language", "bears-accessibility"), detectedName],
+    ],
     what: "",
     why: __(
       "The page language is announced to screen readers and is also the language BEARS uses for generated text alternatives. Check Settings → General → Site Language, or the post language in your multilingual plugin.",

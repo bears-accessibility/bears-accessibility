@@ -153,7 +153,7 @@ final class Settings_Page {
 
 		$results = array();
 		foreach ( array_slice( $attempts, 0, 3 ) as $preferences ) {
-			$probe     = $service->probe( $preferences, $vision );
+			$probe     = self::explain( $service->probe( $preferences, $vision ), $preferences );
 			$results[] = array_merge(
 				$probe,
 				array(
@@ -164,8 +164,69 @@ final class Settings_Page {
 			if ( $probe['ok'] ) {
 				break;
 			}
+			// The provider retired the model and named its successor: try that too,
+			// as real requests do, and remember it if it answers.
+			$successor = Service::successor_from_message( (string) $probe['message'] );
+			if ( $successor ) {
+				$next = self::explain( $service->probe( array( $successor ), $vision ), array( $successor ) );
+				if ( $next['ok'] ) {
+					Service::remember_model( $vision, $successor );
+				}
+				$results[] = array_merge(
+					$next,
+					array(
+						'tried'  => $successor,
+						'answer' => $next['ok'] ? $next['message'] : '',
+						/* translators: %s: model name */
+						'note'   => $next['ok'] ? sprintf( __( 'The first model has been retired by the provider. BEARS uses %s instead.', 'bears-accessibility' ), $successor ) : '',
+					)
+				);
+				if ( $next['ok'] ) {
+					break;
+				}
+			}
 		}
 		return rest_ensure_response( $results );
+	}
+
+	/**
+	 * Adds a short, plain explanation ('summary') to a failed probe (the full
+	 * provider message stays in 'message'), and a note when a different model
+	 * answered than the one that was asked for.
+	 */
+	private static function explain( array $probe, array $preferences ): array {
+		$requested = $preferences ? $preferences[0] : '';
+		$model_id  = is_array( $requested ) ? (string) $requested[1] : (string) $requested;
+
+		if ( $probe['ok'] ) {
+			$used = (string) ( $probe['used'] ?? '' );
+			if ( $model_id && $used && false === stripos( $used, $model_id ) ) {
+				/* translators: %s: model that answered */
+				$probe['note'] = sprintf( __( 'Note: the selected model was not used; %s answered instead.', 'bears-accessibility' ), $used );
+			}
+			return $probe;
+		}
+
+		$m = (string) $probe['message'];
+		if ( preg_match( '/\b429\b|quota|rate.?limit/i', $m ) ) {
+			$summary = preg_match( '/limit:\s*0\b/i', $m )
+				? __( 'No quota: the provider allows 0 requests for this model on your plan (free tier). Set up billing with the provider or choose another model.', 'bears-accessibility' )
+				: __( 'Quota or rate limit reached at the provider. Try again later or choose another model.', 'bears-accessibility' );
+		} elseif ( preg_match( '/\b(503|529)\b|overloaded|high demand|unavailable/i', $m ) ) {
+			$summary = __( 'The provider is overloaded right now. This is usually temporary: try again in a few minutes.', 'bears-accessibility' );
+		} elseif ( preg_match( '/\b(401|403)\b|api.?key|unauthori[sz]ed|permission/i', $m ) ) {
+			$summary = __( 'The provider rejected the API key. Check it under Settings → Connectors.', 'bears-accessibility' );
+		} elseif ( preg_match( '/\b404\b|not found|no longer available|does not exist/i', $m ) ) {
+			$summary = __( 'The provider does not offer this model (any more). Refresh the model list and choose another one.', 'bears-accessibility' );
+		} elseif ( preg_match( '/no (connected )?(ai )?model|not supported|requirements/i', $m ) ) {
+			$summary = __( 'This model cannot handle this request (for example, it does not accept images), or its provider is not connected.', 'bears-accessibility' );
+		} elseif ( preg_match( '/curl error|timed out|timeout/i', $m ) ) {
+			$summary = __( 'No answer in time (network or provider timeout).', 'bears-accessibility' );
+		} else {
+			$summary = mb_substr( $m, 0, 160 ) . ( mb_strlen( $m ) > 160 ? '…' : '' );
+		}
+		$probe['summary'] = $summary;
+		return $probe;
 	}
 
 	/**
@@ -217,7 +278,11 @@ final class Settings_Page {
 			true
 		);
 		wp_localize_script( 'bears-accessibility-settings', 'bearsSettings', self::script_data() );
-		wp_add_inline_style( 'common', '.bears-models td{vertical-align:middle}.bears-test-result{margin-left:8px}.bears-ok{color:#008a20}.bears-fail{color:#b32d2e}.bears-auto-list li{margin:2px 0}' );
+		// Own (empty) handle: inline styles on core handles can be lost when WordPress
+		// concatenates its admin styles.
+		wp_register_style( 'bears-accessibility-settings', false, array(), file_exists( $file ) ? (string) filemtime( $file ) : null );
+		wp_enqueue_style( 'bears-accessibility-settings' );
+		wp_add_inline_style( 'bears-accessibility-settings', '.bears-models td,.bears-models th{vertical-align:middle}.wp-core-ui .button.bears-test{vertical-align:middle}.bears-test-result{display:inline-flex;align-items:center;min-height:30px;margin-left:8px;vertical-align:middle}.bears-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;line-height:1.6;vertical-align:middle}.bears-badge--ok{background:#edfaef;color:#00691a}.bears-badge--fail{background:#fcf0f1;color:#8a2424}.bears-test-notice td{padding-top:0}.bears-test-box{margin:0 !important}.bears-test-box p{margin:.4em 0}.bears-test-box summary{cursor:pointer;color:#2271b1}.bears-ok{color:#008a20}.bears-fail{color:#b32d2e}.bears-auto-list li{margin:2px 0}.bears-status li{margin:4px 0}.bears-status span{display:inline-block;width:1.2em;font-weight:600}.bears-status--ok span{color:#008a20}.bears-status--off span{color:#b32d2e}.bears-status--note span{color:#996800}.bears-test-result details{margin-top:2px}.bears-test-result summary{cursor:pointer;color:#2271b1}.bears-test-details{color:#50575e;font-size:12px;word-break:break-word;margin-top:4px}' );
 	}
 
 	/* ---------- Page ---------- */
@@ -240,6 +305,26 @@ final class Settings_Page {
 			<?php if ( isset( $_GET['models-refreshed'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Model list refreshed.', 'bears-accessibility' ); ?></p></div>
 			<?php endif; ?>
+
+			<h2><?php esc_html_e( 'Status', 'bears-accessibility' ); ?></h2>
+			<?php
+			$client_ok    = Service::is_client_present();
+			$provider_ok  = (bool) $catalog['providers'];
+			$ai_plugin_ok = function_exists( 'WordPress\\AI\\get_preferred_models_for_text_generation' );
+			$status_rows  = array(
+				array( true, __( 'Rule-based checks and fixes: always on, no AI needed.', 'bears-accessibility' ) ),
+				array( $client_ok, $client_ok ? __( 'WordPress AI Client: available.', 'bears-accessibility' ) : __( 'WordPress AI Client: not available (WordPress 7.0 or newer is needed for AI suggestions).', 'bears-accessibility' ) ),
+				array( $provider_ok, $provider_ok ? __( 'AI provider: connected.', 'bears-accessibility' ) : __( 'AI provider: none connected. Add an API key under Settings → Connectors.', 'bears-accessibility' ) ),
+				array( $ai_plugin_ok ? true : null, $ai_plugin_ok ? __( 'WordPress AI plugin: active (BEARS uses its preferred models).', 'bears-accessibility' ) : __( 'WordPress AI plugin: not active. Optional – without it BEARS relies on the WordPress default model, which may be outdated. Use Test below to check.', 'bears-accessibility' ) ),
+				array( ! empty( $settings['enabled'] ), ! empty( $settings['enabled'] ) ? __( 'AI suggestions in BEARS: on.', 'bears-accessibility' ) : __( 'AI suggestions in BEARS: off.', 'bears-accessibility' ) ),
+			);
+			?>
+			<ul class="bears-status">
+				<?php foreach ( $status_rows as $row ) : ?>
+					<?php $state = true === $row[0] ? 'ok' : ( null === $row[0] ? 'note' : 'off' ); ?>
+					<li class="bears-status--<?php echo esc_attr( $state ); ?>"><span aria-hidden="true"><?php echo 'ok' === $state ? '✓' : ( 'note' === $state ? '!' : '✗' ); ?></span> <?php echo esc_html( $row[1] ); ?></li>
+				<?php endforeach; ?>
+			</ul>
 
 			<h2><?php esc_html_e( 'Connected AI providers', 'bears-accessibility' ); ?></h2>
 			<?php if ( ! $catalog['providers'] ) : ?>
@@ -439,7 +524,7 @@ final class Settings_Page {
 								<?php endif; ?>
 							</select>
 						</td>
-						<td style="width:40%">
+						<td style="width:40%;white-space:nowrap">
 							<button type="button" class="button bears-test" data-capability="<?php echo esc_attr( $vision ? 'vision' : 'text' ); ?>" data-select="<?php echo esc_attr( "bears-{$key}-{$i}" ); ?>"><?php esc_html_e( 'Test', 'bears-accessibility' ); ?></button>
 							<span class="bears-test-result"></span>
 						</td>
@@ -459,6 +544,9 @@ final class Settings_Page {
 				'choose'  => __( 'Choose a model first.', 'bears-accessibility' ),
 				'ok'      => __( 'works', 'bears-accessibility' ),
 				'failed'  => __( 'failed', 'bears-accessibility' ),
+				'details' => __( 'Details from the provider', 'bears-accessibility' ),
+				'badgeOk'   => __( 'Works', 'bears-accessibility' ),
+				'badgeFail' => __( 'Not working', 'bears-accessibility' ),
 			),
 		);
 	}

@@ -2,9 +2,9 @@
 
 The checks of BEARS, organised by WCAG 2.2 success criterion. Each check runs in the block editor, explains the problem in plain language and offers a fix that the editor approves. AI (optional, WordPress 7.0+) only adds suggestions; every check also works without it unless noted.
 
-Status as of **BEARS 1.2.0**. The version history is in the changelog (`readme.txt`).
+Status as of **BEARS 1.3.0**. The version history is in the changelog (`readme.txt`).
 
-- **Since:** the BEARS version in which the check first appeared (1.0 = rule-based base version, 1.1 = first version with the optional AI layer).
+- **Since:** the BEARS version in which the check first appeared (1.0 = rule-based base version, 1.1 = first version with the optional AI layer, 1.3 = rule-based checks from the WCAG checklist).
 - **Last extended:** the latest version that changed the check or its fix.
 - **Role of AI:** what the optional AI adds; "–" means the check and its fix are fully rule-based.
 
@@ -16,15 +16,23 @@ Status as of **BEARS 1.2.0**. The version history is in the changelog (`readme.t
 | 1.1.1 Non-text Content | A | Linked image (functional) without text alternative | ImgAlt | 1.1 | – | describes the destination / action |
 | 1.1.1 Non-text Content | A | Text alternative that is a file name, a generic word ("image", "photo") or repeats the caption | ImgAltQuality | 1.1 | 1.2: generic words in several languages, rule-based | new suggestion |
 | 1.1.1 Non-text Content | A | Text alternative too long (over 125 characters) in Image, Cover and Media & Text blocks | ImgAltLength | 1.0 | 1.2: Cover and Media & Text | shortens |
+| 1.2.2 Captions (Prerecorded) | A | Video block without a captions track (muted videos are skipped) | VideoCaptions | 1.3 | – | – |
 | 1.3.1 Info and Relationships | A | Heading levels skipped; content not starting at H2 | HeadingSequence, HeadingStartAtH2 | 1.0 | – | – |
 | 1.3.1 Info and Relationships | A | Empty heading | HeadingContent | 1.1 | – | – |
 | 1.3.1 Info and Relationships | A | Paragraph that looks like a heading | PossibleHeading | 1.1 | – | confirms and suggests the level |
 | 1.3.1 Info and Relationships | A | Very long heading | HeadingLength | 1.0 | – | – |
 | 1.3.1 Info and Relationships | A | Table without header cells (four repair options, incl. layout table) | TableHeader | 1.0 | 1.1: four repair options | decides header row / column / layout table |
 | 1.3.1 Info and Relationships | A | Table without caption | TableCaption | 1.0 | – | caption suggestion |
-| 1.4.5 Images of Text | AA | Image that contains text (poster, timetable): the text can be put on the page as real text, a table or a list | ImgAlt (image of text) | 1.1 | 1.2: numbers highlighted for checking | recognises the text and its structure |
+| 1.3.1 Info and Relationships | A | Paragraph that looks like a list (lines starting with "–", "•" or "1.", or a run of short paragraphs); converted to a List block | PossibleList | 1.3 | – | – |
+| 1.3.1 Info and Relationships | A | Underlined text that is not a link | UnderlinedText | 1.3 | – | – |
+| 1.3.1 Info and Relationships | – | Empty paragraphs used as spacing (replaced by a Spacer block or removed) | EmptyParagraph | 1.3 | – | – |
+| 1.4.2 Audio Control | A | Audio or video block that plays sound by itself | MediaAutoplay | 1.3 | – | – |
 | 1.4.3 Contrast (Minimum) | AA | Text and background contrast (normal and large text) | SmallTextContrast, LargeTextContrast | 1.0 | 1.2: compliant theme colours, closest compliant colour, live ratio | – |
 | 1.4.4 Resize Text | AA | Font size too small | SmallFontSize | 1.0 | 1.2: theme font sizes as buttons, from 16 px | – |
+| 1.4.5 Images of Text | AA | Image that contains text (poster, timetable): the text can be put on the page as real text, a table or a list | ImgAlt (image of text) | 1.1 | 1.2: numbers highlighted for checking | recognises the text and its structure |
+| 1.4.8 Visual Presentation | AAA | Justified text (block alignment or inline style) | JustifiedText | 1.3 | – | – |
+| 1.4.11 Non-text Contrast | AA | Button background or border against the page background (3:1) | ButtonContrast | 1.3 | – | – |
+| 2.2.2 Pause, Stop, Hide | A | Animated GIF that runs longer than 5 seconds (frames and loops are measured); autoplaying video without controls | MovingMedia | 1.3 | – | – |
 | 2.4.4 Link Purpose (In Context) | A | Generic link text ("click here", "more"), URL as link text, empty link or button | LinkText | 1.1 | 1.2: sentence rewrite keeps inline formatting; another model after repeated unusable rewrites | verdict + new link text or sentence |
 | 2.4.4 / 2.4.9 Link Purpose | A / AAA | Same link text leading to different places | LinkText | 1.1 | – | suggestion |
 | 2.4.4 Link Purpose (In Context) | A | Link to a file (PDF, Office) without the file type | LinkText | 1.1 | – | – (quick fix) |
@@ -32,30 +40,22 @@ Status as of **BEARS 1.2.0**. The version history is in the changelog (`readme.t
 | 3.1.1 Language of Page | A | Site language differs from the content language | PageLanguage | 1.1 | – | – |
 | 3.1.2 Language of Parts | AA | Foreign-language passage without language markup | LanguageOfParts | 1.1 | – | finds the passages |
 | 3.2.2 On Input | A | Link opening a new tab without telling the user | LinkText | 1.1 | – | – (quick fix, note in the content language) |
+| 4.1.2 Name, Role, Value | A | Link or button without a real destination (`#`, no `href`) | LinkDestination | 1.3 | – | – |
+| 4.1.2 Name, Role, Value | A | Embedded content (`iframe` in a Custom HTML or Classic block) without a title; `core/embed` is handled by WordPress | EmbedTitle | 1.3 | – | – |
 
 ## Planned
 
-Checks that WCAG asks for and that can be found in post and page content in the block editor.
+Checks that WCAG asks for and that can be found in post and page content in the block editor. Planned for 1.4: rule-based detection combined with an optional AI suggestion.
 
 | WCAG | Level | Idea | Role of AI |
 |---|---|---|---|
 | 1.2.1 Audio-only and Video-only | A | Audio / video without transcript | transcript draft |
-| 1.2.2 Captions (Prerecorded) | A | Video block without a captions track | – |
 | 1.3.1 Info and Relationships | A | Long text without headings | structure suggestion |
-| 1.3.1 Info and Relationships | A | Paragraph that looks like a list (lines starting with "–" or "1.") but is not a List block | – (convert to List block) |
 | 1.3.1 Info and Relationships | A | Empty table header cell | header text suggestion |
-| 1.3.1 Info and Relationships | A | Underlined text that is not a link | – |
-| 1.3.1 Info and Relationships | – | Empty paragraphs used as spacing (low priority) | – |
 | 1.3.3 Sensory Characteristics | A | Instructions that rely only on shape, colour or position ("click the green button", "see the box on the right") | finds such instructions |
-| 1.4.2 Audio Control | A | Audio or video block set to autoplay | – |
-| 1.4.8 Visual Presentation | AAA | Justified text | – |
-| 1.4.11 Non-text Contrast | AA | Button background against the page background (3:1) | – |
-| 2.2.2 Pause, Stop, Hide | A | Animated GIF; looping autoplay video | – |
 | 2.4.2 Page Titled | A | Empty or generic post / page title | title suggestion |
 | 3.1.4 Abbreviations | AAA | Abbreviation not explained at first use | explanation suggestion |
 | 3.1.5 Reading Level | AAA | Text that is hard to read | simpler version |
-| 4.1.2 Name, Role, Value | A | Link without a real destination (`#`, no `href`) | – |
-| 4.1.2 Name, Role, Value | A | Embedded content (`core/html` iframe) without a title; `core/embed` is handled by WordPress | – |
 
 ## Out of scope
 

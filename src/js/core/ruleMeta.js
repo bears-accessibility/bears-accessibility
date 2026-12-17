@@ -12,6 +12,7 @@ export const CATEGORIES = {
   language: __("Language", "bears-accessibility"),
   tables: __("Tables", "bears-accessibility"),
   text: __("Text", "bears-accessibility"),
+  media: __("Media", "bears-accessibility"),
 };
 
 const IMPACT_IMAGE = __("Screen reader users won't know what the image shows.", "bears-accessibility");
@@ -76,7 +77,7 @@ export const RULE_META = {
     category: "language",
     wcag: "3.1.1",
     level: "A",
-    impact: __("Screen readers read the whole page with the wrong pronunciation.", "bears-accessibility"),
+    impact: __("Screen readers may pronounce this content incorrectly.", "bears-accessibility"),
   },
   TableHeader: {
     category: "tables",
@@ -103,6 +104,73 @@ export const RULE_META = {
     level: "AA",
     title: __("This large text is hard to read", "bears-accessibility"),
     impact: IMPACT_CONTRAST,
+  },
+  PossibleList: {
+    category: "text",
+    wcag: "1.3.1",
+    level: "A",
+    title: __("This looks like a list", "bears-accessibility"),
+    impact: __("Screen reader users won't know it is a list or how many items it has.", "bears-accessibility"),
+  },
+  UnderlinedText: {
+    category: "text",
+    wcag: "1.3.1",
+    level: "A",
+    title: __("This underlined text is not a link", "bears-accessibility"),
+    impact: __("Visitors may think it is a link and try to click it.", "bears-accessibility"),
+  },
+  EmptyParagraph: {
+    category: "text",
+    title: __("Empty paragraphs are used as spacing", "bears-accessibility"),
+    impact: __("Screen readers announce each empty line as \"blank\".", "bears-accessibility"),
+  },
+  JustifiedText: {
+    category: "text",
+    wcag: "1.4.8",
+    level: "AAA",
+    title: __("This text is justified", "bears-accessibility"),
+    impact: __("Uneven gaps between words make reading harder, especially with dyslexia.", "bears-accessibility"),
+  },
+  ButtonContrast: {
+    category: "links",
+    wcag: "1.4.11",
+    level: "AA",
+    title: __("This button is hard to see", "bears-accessibility"),
+    impact: __("People with low vision may not notice the button.", "bears-accessibility"),
+  },
+  LinkDestination: {
+    category: "links",
+    wcag: "4.1.2",
+    level: "A",
+    impact: __("Keyboard and screen reader users cannot use a link without an address.", "bears-accessibility"),
+  },
+  EmbedTitle: {
+    category: "media",
+    wcag: "4.1.2",
+    level: "A",
+    title: __("This embedded content has no title", "bears-accessibility"),
+    impact: __("Screen reader users hear only \"frame\" and don't know what it is.", "bears-accessibility"),
+  },
+  MediaAutoplay: {
+    category: "media",
+    wcag: "1.4.2",
+    level: "A",
+    title: __("This media plays sound by itself", "bears-accessibility"),
+    impact: __("The sound drowns out the screen reader.", "bears-accessibility"),
+  },
+  MovingMedia: {
+    category: "media",
+    wcag: "2.2.2",
+    level: "A",
+    title: __("This moving content cannot be paused", "bears-accessibility"),
+    impact: __("Movement that cannot be stopped distracts and can make people unwell.", "bears-accessibility"),
+  },
+  VideoCaptions: {
+    category: "media",
+    wcag: "1.2.2",
+    level: "A",
+    title: __("This video has no captions", "bears-accessibility"),
+    impact: __("Deaf and hard of hearing visitors can't follow what is said.", "bears-accessibility"),
   },
   SmallFontSize: {
     category: "text",

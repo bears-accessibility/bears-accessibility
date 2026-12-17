@@ -25,7 +25,9 @@ final class Model_Catalog {
 	public static function get( bool $refresh = false ): array {
 		if ( ! $refresh ) {
 			$cached = get_transient( self::TRANSIENT );
-			if ( is_array( $cached ) ) {
+			// Valid only while the same providers are connected: after a provider
+			// plugin is switched off or on (or a key is added), list them again.
+			if ( is_array( $cached ) && ( $cached['signature'] ?? '' ) === self::signature() ) {
 				return $cached;
 			}
 		}
@@ -34,6 +36,7 @@ final class Model_Catalog {
 			'providers' => array(),
 			'errors'    => array(),
 			'fetched'   => time(),
+			'signature' => self::signature(),
 		);
 
 		if ( ! class_exists( '\WordPress\AiClient\AiClient' ) ) {
@@ -85,8 +88,34 @@ final class Model_Catalog {
 			}
 		}
 
-		set_transient( self::TRANSIENT, $result, 12 * HOUR_IN_SECONDS );
+		// An empty list is usually temporary (a provider plugin being set up): keep it briefly.
+		set_transient( self::TRANSIENT, $result, $result['providers'] ? 12 * HOUR_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
 		return $result;
+	}
+
+	/** The connected (configured) provider IDs, as a short fingerprint. */
+	private static function signature(): string {
+		if ( ! class_exists( '\WordPress\AiClient\AiClient' ) ) {
+			return 'none';
+		}
+		try {
+			$registry = \WordPress\AiClient\AiClient::defaultRegistry();
+			$ids      = array();
+			foreach ( $registry->getRegisteredProviderIds() as $provider_id ) {
+				if ( $registry->isProviderConfigured( $provider_id ) ) {
+					$ids[] = (string) $provider_id;
+				}
+			}
+			sort( $ids );
+			return md5( implode( ',', $ids ) );
+		} catch ( \Throwable $e ) {
+			return 'error';
+		}
+	}
+
+	/** Forget the list (e.g. when any plugin is switched on or off). */
+	public static function flush(): void {
+		delete_transient( self::TRANSIENT );
 	}
 
 	/** "provider::model" keys of all listed models (for validation). */

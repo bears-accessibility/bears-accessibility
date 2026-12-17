@@ -8,6 +8,7 @@
 import { addFilter } from "@wordpress/hooks";
 import { getBlockType } from "@wordpress/blocks";
 import { registerFormatType } from "@wordpress/rich-text";
+import { hash } from "./text";
 
 export const DECORATIVE_ATTR = "bears_accessibility_isDecorativeImage";
 export const IMAGE_BLOCKS = ["core/image", "core/cover", "core/media-text"];
@@ -26,6 +27,64 @@ addFilter(
     };
   },
 );
+
+/**
+ * "Checked by the editor" marks: a rule that cannot be certain (an animated
+ * GIF that stops in time, a video without speech, a "list" that is not one)
+ * offers "This is fine here"; the choice is stored on the block so it
+ * survives saving and reloading, with or without AI.
+ */
+export const REVIEWED_ATTR = "bears_accessibility_reviewed";
+export const REVIEWABLE_BLOCKS = ["core/image", "core/video", "core/paragraph", "core/heading", "core/list-item"];
+
+addFilter(
+  "blocks.registerBlockType",
+  "bears-accessibility/reviewed-attribute",
+  (blockSettings, name) => {
+    if (!REVIEWABLE_BLOCKS.includes(name)) return blockSettings;
+    return {
+      ...blockSettings,
+      attributes: {
+        ...blockSettings.attributes,
+        [REVIEWED_ATTR]: { type: "array", default: [] },
+      },
+    };
+  },
+);
+
+/**
+ * A mark is "rule:fingerprint" of the block's content: when the block changes,
+ * the mark no longer matches and the issue is checked again.
+ */
+export const blockFingerprint = (block) => {
+  const attrs = {};
+  for (const [k, v] of Object.entries(block?.attributes || {})) {
+    if (k === REVIEWED_ATTR) continue;
+    attrs[k] = v && typeof v.toHTMLString === "function" ? v.toHTMLString() : v;
+  }
+  return hash(JSON.stringify(attrs));
+};
+
+const marksOf = (block) => (Array.isArray(block?.attributes?.[REVIEWED_ATTR]) ? block.attributes[REVIEWED_ATTR] : []);
+
+export const isReviewed = (block, ruleId) => marksOf(block).includes(`${ruleId}:${blockFingerprint(block)}`);
+
+/** Rule IDs marked "not a problem here" on this block that are still valid. */
+export const reviewedRules = (block) => {
+  const fp = blockFingerprint(block);
+  return marksOf(block)
+    .filter((m) => m.endsWith(`:${fp}`))
+    .map((m) => m.slice(0, m.lastIndexOf(":")));
+};
+
+export const reviewedAttributes = (block, ruleId) => ({
+  [REVIEWED_ATTR]: [...marksOf(block).filter((m) => !m.startsWith(`${ruleId}:`)), `${ruleId}:${blockFingerprint(block)}`],
+});
+
+/** Takes the mark back ("Show again"). */
+export const unreviewedAttributes = (block, ruleId) => ({
+  [REVIEWED_ATTR]: marksOf(block).filter((m) => !m.startsWith(`${ruleId}:`)),
+});
 
 registerFormatType("bears-accessibility/lang", {
   title: "Language",

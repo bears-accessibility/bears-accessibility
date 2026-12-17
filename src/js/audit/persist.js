@@ -42,8 +42,14 @@ export const restoredFromCache = (cache, uiLang = settings.lang?.ui || "") => {
   return out;
 };
 
+/** Stored as "key|||label" (label optional, for the "not a problem" list). */
 export const dismissedFromCache = (cache) =>
-  Object.fromEntries((cache?.dismissed || []).map((key) => [key, true]));
+  Object.fromEntries(
+    (cache?.dismissed || []).map((entry) => {
+      const i = entry.indexOf("|||");
+      return i < 0 ? [entry, true] : [entry.slice(0, i), entry.slice(i + 3) || true];
+    }),
+  );
 
 /** Was this item (by hash) checked in this session or in a stored earlier check? */
 export const isChecked = (state, audit, id, hash) =>
@@ -82,10 +88,12 @@ export const buildSnapshot = (state, collected, imageKeys = []) => {
   if (Object.keys(images).length) audits.images = { checked: [], results: images };
 
   // Keep dismissals of items that still exist ("page-language" is not an audit run: keep it).
-  const dismissed = Object.keys(state.dismissed || {}).filter((key) => {
-    const [audit, h] = key.split(":");
-    return audit === "page-language" || current.has(h);
-  });
+  const dismissed = Object.keys(state.dismissed || {})
+    .filter((key) => {
+      const [audit, h] = key.split(":");
+      return audit === "page-language" || current.has(h);
+    })
+    .map((key) => (typeof state.dismissed[key] === "string" ? `${key}|||${state.dismissed[key].slice(0, 120)}` : key));
   return { audits, dismissed, ui: settings.lang?.ui || "" };
 };
 

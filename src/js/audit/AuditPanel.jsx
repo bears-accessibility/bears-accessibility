@@ -16,7 +16,8 @@ import { IMAGE_BLOCKS } from "../core/registerExtensions";
 import { imageKey } from "../rules/image/imageContext";
 import { AUDITS, auditPayload, collectLanguageItems } from "./collectors";
 import { runAiTask, describeError } from "../ai/client";
-import AiButton from "../ai/AiButton";
+import { aiIcon } from "../ai/AiButton";
+import SeverityIcon from "../SeverityIcon";
 import { settings } from "../core/settings";
 
 
@@ -31,7 +32,34 @@ const collectAll = (doc) =>
     ]),
   );
 
-const AuditPanel = ({ doc, aiCount = 0 }) => {
+/** "Checked: today 13:58" / "Checked: 12 Dec 2026" in the admin language. */
+const checkedAt = (seconds) => {
+  if (!seconds) return "";
+  const d = new Date(seconds * 1000);
+  const locale = (settings.lang.ui || "en").replace("_", "-");
+  const today = new Date().toDateString() === d.toDateString();
+  let text;
+  try {
+    text = today
+      ? new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(d)
+      : new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric" }).format(d);
+  } catch (e) {
+    text = d.toLocaleString();
+  }
+  return today
+    ? sprintf(
+        /* translators: %s: time, e.g. 13:58 */
+        __("Checked today at %s", "bears-accessibility"),
+        text,
+      )
+    : sprintf(
+        /* translators: %s: date */
+        __("Checked on %s", "bears-accessibility"),
+        text,
+      );
+};
+
+const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
   const { setRun, setResults } = useDispatch(STORE);
   const auditState = useSelect((select) => select(STORE).getState(), []);
   const collected = useMemo(() => collectAll(doc), [doc]);
@@ -62,8 +90,11 @@ const AuditPanel = ({ doc, aiCount = 0 }) => {
 
     setRun(key, { status: "running", error: null, retry: 0 });
     try {
-      const result = await runAiTask(audit.task, auditPayload(doc, changed), {
+      // "Check again": a real new answer, not the remembered one.
+      const payload = force ? { ...auditPayload(doc, changed), fresh: true } : auditPayload(doc, changed);
+      const result = await runAiTask(audit.task, payload, {
         onRetry: (n) => setRun(key, { retry: n }),
+        force,
       });
       const fresh = Object.fromEntries(
         Object.entries(result.items || {}).map(([id, value]) => [
@@ -92,6 +123,12 @@ const AuditPanel = ({ doc, aiCount = 0 }) => {
     Promise.all(Object.keys(AUDITS).map((key) => runOne(key, force === true))).then(() =>
       speak(__("The AI check has finished.", "bears-accessibility"), "polite"),
     );
+
+  // Started by the user: say so (the button keeps the focus while it runs).
+  const startCheck = (force = false) => {
+    speak(__("Checking content…", "bears-accessibility"), "polite");
+    runAll(force);
+  };
 
   // Optional (Settings → BEARS): run the meaning check whenever the post is saved.
   const { isSaving, isAutosaving } = useSelect((select) => ({
@@ -132,82 +169,112 @@ const AuditPanel = ({ doc, aiCount = 0 }) => {
   const retrying = runs.some((r) => r.status === "running" && r.retry);
   const failed = runs.filter((r) => r.status === "error");
 
-  let title;
-  let sub;
-  let tone = "pending";
-  let action = null;
+  // Three clear states (plus "failed" and "changed since"):
+  //   not checked  ✦  "AI check" · "Content not checked yet"      [Start]
+  //   checking     ◌  "AI check" · "Checking content…" + bar
+  //   complete     ✓  "AI check complete" · "3 suggestions found" [Check again]
+  const total = Object.keys(AUDITS).length;
+  const finished = runs.filter((r) => r.status === "done" || r.status === "error").length;
+
+  let state = "idle";
+  let when = "";
+  let title = __("AI check", "bears-accessibility");
+  let sub = __("Not checked yet", "bears-accessibility");
+  let button = { label: __("Start", "bears-accessibility"), onClick: () => startCheck() };
 
   if (busy) {
-    title = __("Meaning: checking…", "bears-accessibility");
+    state = "busy";
     sub = retrying
       ? __("The AI service is busy, retrying…", "bears-accessibility")
-      : __("Headings, links, language and tables are being checked by AI.", "bears-accessibility");
-    action = <Spinner />;
+      : __("Checking content…", "bears-accessibility");
+    // The button stays (it is where the keyboard focus is): only its label
+    // changes and clicks are ignored. Removing it would drop the focus to the
+    // page, and screen readers would start reading the page title.
+    button = { label: __("Checking…", "bears-accessibility"), onClick: undefined, busy: true };
   } else if (failed.length) {
-    tone = "failed";
-    title = __("Meaning: the check failed", "bears-accessibility");
+    state = "failed";
+    title = __("The AI check failed", "bears-accessibility");
     sub = failed[0].error;
-    action = (
-      <Button variant="link" onClick={runAll}>
-        {__("Retry", "bears-accessibility")}
-      </Button>
-    );
+    button = { label: __("Retry", "bears-accessibility"), onClick: () => startCheck() };
   } else if (checkedAny && pending) {
-    title = sprintf(
+    state = "changed";
+    sub = sprintf(
       /* translators: %d: number of changed items */
-      _n("Meaning: %d change since the last check", "Meaning: %d changes since the last check", pending, "bears-accessibility"),
+      _n("%d change since the last check", "%d changes since the last check", pending, "bears-accessibility"),
       pending,
     );
-    sub = __("The unchanged parts keep their earlier AI results.", "bears-accessibility");
-    action = (
-      <Button variant="link" onClick={runAll}>
-        {__("Check changes", "bears-accessibility")}
-      </Button>
-    );
+    button = { label: __("Check changes", "bears-accessibility"), onClick: () => startCheck() };
   } else if (checkedAny) {
-    // aiCount = every card with an AI badge (new AI findings and AI advice on
-    // rule cards alike), so the number matches what the user sees.
-    tone = aiCount ? "found" : "ok";
-    title = aiCount
-      ? sprintf(_n("Meaning: %d suggestion", "Meaning: %d suggestions", aiCount, "bears-accessibility"), aiCount)
-      : __("Meaning: no issues found", "bears-accessibility");
-    if (runs.length) {
-      sub = aiCount
-        ? __("Checked by AI. Its suggestions are on the cards marked AI.", "bears-accessibility")
-        : __("Checked by AI.", "bears-accessibility");
-    } else {
-      // Results come from the stored earlier check: say so.
-      sub = aiCount
-        ? __(
-            "Results of the last AI check; the content has not changed since. Its suggestions are on the cards marked AI.",
-            "bears-accessibility",
-          )
-        : __("Results of the last AI check; the content has not changed since.", "bears-accessibility");
-    }
-    action = (
-      <Button variant="link" onClick={() => runAll(true)}>
-        {__("Check again", "bears-accessibility")}
-      </Button>
-    );
-  } else {
-    title = __("Meaning: not checked yet", "bears-accessibility");
-    sub = __("Are headings, links and image texts clear? This needs AI.", "bears-accessibility");
+    // aiCount = every card with an AI badge, so the number matches the badges.
+    state = "done";
+    title = __("AI check complete", "bears-accessibility");
+    sub = aiCount
+      ? sprintf(_n("%d suggestion found", "%d suggestions found", aiCount, "bears-accessibility"), aiCount)
+      : __("No issues found", "bears-accessibility");
+    // Results kept from an earlier editing session: say when that check ran.
+    if (!runs.length) when = checkedAt(settings.auditCache?.savedAt);
+    button = { label: __("Check again", "bears-accessibility"), onClick: () => startCheck(true) };
   }
 
+  // Nothing left to fix and the AI has not looked yet: invite to go further.
+  if (promo && (state === "idle" || state === "busy")) {
+    return (
+      <div className="bears-ai-promo">
+        <p className="bears-ai-promo__title">
+          <span aria-hidden="true">{aiIcon}</span>
+          {__("Take accessibility further", "bears-accessibility")}
+        </p>
+        <p>
+          {__(
+            "AI can check what rules cannot: whether headings, links and images are clear in this context.",
+            "bears-accessibility",
+          )}
+        </p>
+        <Button
+          variant="primary"
+          className="bears-ai-promo__button"
+          onClick={state === "busy" ? undefined : () => startCheck()}
+          isBusy={state === "busy"}
+          aria-disabled={state === "busy" || undefined}
+          __next40pxDefaultSize
+        >
+          {state === "busy" ? __("Checking…", "bears-accessibility") : __("Start AI check", "bears-accessibility")}
+        </Button>
+        {langNote && <p className="bears-ai-promo__lang">{langNote}</p>}
+      </div>
+    );
+  }
+
+  const icon =
+    state === "busy" ? <Spinner /> : state === "done" ? <SeverityIcon severity="done" size={22} /> : aiIcon;
+
   return (
-    <div className={`bears-step bears-step--meaning bears-step--${tone}`}>
-      <span className="bears-step__num" aria-hidden="true">2</span>
+    <div className={`bears-step bears-step--meaning bears-ai-state--${state}`}>
+      <span className="bears-step__icon" aria-hidden="true">{icon}</span>
       <div className="bears-step__body">
         <strong>{title}</strong>
-        <span>
-          {sub}
-          {action && checkedAny && <> {action}</>}
-        </span>
-        {!checkedAny && !busy && (
-          <AiButton onClick={runAll}>{__("Check meaning with AI", "bears-accessibility")}</AiButton>
+        <span>{sub}</span>
+        {when && <span>{when}</span>}
+        {/* Own line, only when content and interface languages differ. */}
+        {langNote && state !== "busy" && state !== "failed" && <span>{langNote}</span>}
+        {state === "busy" && (
+          <span className="bears-ai-progress" aria-hidden="true">
+            <span style={{ width: `${Math.max(8, Math.round((finished / total) * 100))}%` }} />
+          </span>
         )}
-        {busy && !checkedAny && action}
       </div>
+      {button && (
+        <Button
+          variant="secondary"
+          size="compact"
+          className="bears-ai-start"
+          onClick={button.onClick}
+          isBusy={!!button.busy}
+          aria-disabled={button.busy || undefined}
+        >
+          {button.label}
+        </Button>
+      )}
     </div>
   );
 };
@@ -225,22 +292,22 @@ export const MeaningUnavailable = ({ aiCount = 0 }) => {
       : __("AI is turned off.", "bears-accessibility");
   return (
   <div className={`bears-step bears-step--meaning ${stored ? `bears-step--${aiCount ? "found" : "ok"}` : "bears-step--off"}`}>
-    <span className="bears-step__num" aria-hidden="true">2</span>
+    <span className="bears-step__icon" aria-hidden="true">{aiIcon}</span>
     <div className="bears-step__body">
       <strong>
         {stored
           ? aiCount
             ? sprintf(
                 _n(
-                  "Meaning: %d suggestion (last check)",
-                  "Meaning: %d suggestions (last check)",
+                  "AI check: %d suggestion (last check)",
+                  "AI check: %d suggestions (last check)",
                   aiCount,
                   "bears-accessibility",
                 ),
                 aiCount,
               )
-            : __("Meaning: no issues at the last check", "bears-accessibility")
-          : __("Meaning: not checked", "bears-accessibility")}
+            : __("AI check: no issues at the last check", "bears-accessibility")
+          : __("AI check: not available", "bears-accessibility")}
       </strong>
       <span>
         {offText}

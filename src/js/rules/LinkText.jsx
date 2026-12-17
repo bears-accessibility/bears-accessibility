@@ -143,10 +143,12 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
 
   return (
     <div className="bears-link-fix">
-      <p>
-        <strong>{__("Link:", "bears-accessibility")}</strong> “{link.text || "—"}” →{" "}
-        <code>{link.href || "—"}</code>
-      </p>
+      {/* No address yet: the AI can only guess where the link goes. */}
+      {!link.href && isAiAvailable() && (
+        <Notice spokenMessage="" status="info" isDismissible={false}>
+          {__("Set the link destination first for a more reliable AI suggestion.", "bears-accessibility")}
+        </Notice>
+      )}
       {result?.reason && <p className="bears-ai-reason">{result.reason}</p>}
 
       {quickFix && mode === "replace" && (
@@ -156,7 +158,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             label={sprintf(/* translators: %s: e.g. (PDF) */ __("Add “%s”", "bears-accessibility"), quickFix.trim())}
             onClick={() => apply(appendToLinkText(block, link, quickFix))}
           />
-          <Button variant="tertiary" onClick={() => setMode("write")}>
+          <Button variant="secondary" onClick={() => setMode("write")}>
             {__("Write a new link text instead", "bears-accessibility")}
           </Button>
         </>
@@ -183,7 +185,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
                   label={__("Make these words the link", "bears-accessibility")}
                   onClick={() => apply(relinkWords(block, link, anchor))}
                 />
-                <Button variant="tertiary" onClick={() => setMode("replace")}>
+                <Button variant="secondary" onClick={() => setMode("replace")}>
                   {__("Write a new link text instead", "bears-accessibility")}
                 </Button>
               </>
@@ -209,7 +211,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
               {rewriteAttrs && (
                 <ApplyButton label={__("Use this sentence", "bears-accessibility")} onClick={() => apply(rewriteAttrs)} />
               )}
-              <Button variant="tertiary" onClick={() => setMode("replace")}>
+              <Button variant="secondary" onClick={() => setMode("replace")}>
                 {__("Write a new link text instead", "bears-accessibility")}
               </Button>
             </>
@@ -228,7 +230,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             label={__("Make these words the link", "bears-accessibility")}
             onClick={() => apply(relinkWords(block, link, result.anchor))}
           />
-          <Button variant="tertiary" onClick={() => setMode("replace")}>
+          <Button variant="secondary" onClick={() => setMode("replace")}>
             {__("Write a new link text instead", "bears-accessibility")}
           </Button>
         </>
@@ -304,7 +306,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             hint={__("Write the new link text first.", "bears-accessibility")}
           />
           {result?.fix === "relink" && canRelink(link, result.anchor) && (
-            <Button variant="tertiary" onClick={() => setMode("relink")}>
+            <Button variant="secondary" onClick={() => setMode("relink")}>
               {__("Use the words already in the sentence", "bears-accessibility")}
             </Button>
           )}
@@ -312,8 +314,8 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
       )}
 
       {hint !== "empty" && (
-        <Button variant="tertiary" onClick={() => dismiss(dismissKey("links", link.id, link.hash))}>
-          {__("Keep the current text", "bears-accessibility")}
+        <Button variant="tertiary" onClick={() => dismiss(dismissKey("links", link.id, link.hash), link.text)}>
+          {__("This is not a problem here", "bears-accessibility")}
         </Button>
       )}
     </div>
@@ -367,6 +369,12 @@ const LinkText = (block, iframeBody, ctx) => {
         />
       ),
       block,
+      // The exact words are marked inside the paragraph, not only the block.
+      mark: link.text,
+      facts: [
+        [__("Current link text", "bears-accessibility"), `“${link.text || "—"}”`],
+        [__("Destination", "bears-accessibility"), link.href || __("Not set", "bears-accessibility")],
+      ],
     });
   }
   return problems;

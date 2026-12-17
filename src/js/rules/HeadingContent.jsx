@@ -20,14 +20,14 @@ import HeadingPreview from "../HeadingPreview";
 import { dismissKey, getFreshResult, STORE } from "../audit/store";
 import { headingHash, looksLikeHeading } from "../audit/collectors";
 import { isAiAvailable, SEVERITY } from "../core/settings";
-import { toHtml } from "../core/text";
+import { toHtml, toPlainText } from "../core/text";
 import { isGenericHeading } from "../core/genericWords";
 
-const KeepButton = ({ auditKey, id, hash }) => {
+const KeepButton = ({ auditKey, id, hash, label }) => {
   const { dismiss } = useDispatch(STORE);
   return (
-    <Button variant="tertiary" onClick={() => dismiss(dismissKey(auditKey, id, hash))}>
-      {__("Keep as it is", "bears-accessibility")}
+    <Button variant="tertiary" onClick={() => dismiss(dismissKey(auditKey, id, hash), label)}>
+      {__("This is not a problem here", "bears-accessibility")}
     </Button>
   );
 };
@@ -59,7 +59,7 @@ const RewriteFix = ({ block, iframeBody, result, hash }) => {
           HighlightBlock(block, iframeBody, false);
         }}
       />
-      <KeepButton auditKey="headings" id={block.clientId} hash={hash} />
+      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} />
     </div>
   );
 };
@@ -98,7 +98,7 @@ const ToParagraphFix = ({ block, iframeBody, result, hash, remove = false }) => 
             );
         }}
       />
-      {hash && <KeepButton auditKey="headings" id={block.clientId} hash={hash} />}
+      {hash && <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} />}
     </div>
   );
 };
@@ -129,7 +129,7 @@ const ToHeadingFix = ({ block, iframeBody, result, hash }) => {
           replaceBlock(block.clientId, createBlock("core/heading", { level: Number(level), content: html }));
         }}
       />
-      <KeepButton auditKey="headings" id={block.clientId} hash={hash} />
+      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} />
     </div>
   );
 };

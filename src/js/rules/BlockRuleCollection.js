@@ -3,8 +3,7 @@
  * Rules with `usesContext = true` receive (block, iframeBody, ctx) and may
  * return several problems; legacy rules keep their original signature.
  *
- * Mapping to the Equalize Digital Accessibility Checker slugs is documented in
- * docs/rule-catalog.md (useful for evaluation and comparison).
+ * The rules and their WCAG success criteria are listed in docs/rule-catalog.md.
  */
 
 // Images – WCAG 1.1.1
@@ -31,3 +30,15 @@ export { default as TableCaption } from "./TableCaption"; // + AI caption
 export { default as SmallTextContrast } from "./SmallTextContrast";
 export { default as LargeTextContrast } from "./LargeTextContrast";
 export { default as SmallFontSize } from "./SmallFontSize";
+
+// Text structure and formatting – WCAG 1.3.1 / 1.4.8 (1.3)
+export { PossibleList, UnderlinedText, EmptyParagraph, JustifiedText } from "./TextStructure";
+
+// Buttons – WCAG 1.4.11 (1.3)
+export { default as ButtonContrast } from "./ButtonContrast";
+
+// Links, buttons and embeds that go nowhere / have no name – WCAG 4.1.2 (1.3)
+export { LinkDestination, EmbedTitle } from "./NameRoleValue";
+
+// Media – WCAG 1.2.2 / 1.4.2 / 2.2.2 (1.3)
+export { MediaAutoplay, MovingMedia, VideoCaptions } from "./Media";

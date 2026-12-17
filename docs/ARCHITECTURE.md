@@ -52,13 +52,16 @@ A batch response returns **both the verdict and the suggestion**, so there is no
 
 ## Sidebar UI
 
-- **Header:** "BEARS" (WordPress title row) → full name + ⚙ (admins) → **two-step status**:
-  1. **Structure** – rule-based, always on ("Structure: 1 error, 2 warnings" / "no issues").
-  2. **Meaning** – AI, on request or on save ("not checked yet" + *Check meaning with AI* / "checking…" / "N suggestions · Check again" / "not checked – AI is turned off").
-  A clean structure is never shown as "everything is fine" while the meaning check has not run. Problems carry `source: "rule" | "ai"`; AI-found cards show an "AI" badge.
-- **Issue card (`IssueCard.jsx`):** "● 3 / 9 · Images ‹ ›" (severity dot, position, category, navigation), plain-language title, one sentence on who is affected, optional thumbnail, collapsible "More information" (long explanation + WCAG link), then the rule's fix form.
-- Titles, impact sentences, categories and WCAG references come from `core/ruleMeta.js`; a rule can override `title`, `impact`, `thumbnail` per problem. The long `why` text becomes "More information".
-- **Apply** (`ApplyButton.jsx`) is never disabled: when the form is incomplete it shows the rule's `hint`; after a fix a "Fixed." snackbar confirms it. `onClick` may return `false` when the edit could not be applied.
+The panel answers two questions: **what is left** (red, yellow, blue) and **what is done** (green = fixed, grey = marked as not a problem).
+
+- **Fixed top** (`SideBar.jsx`, height fitted to the editor by `useFitHeight`; below 700 px window height the whole panel scrolls instead):
+  - `Summary.jsx`: "To do | Fixed | Dismissed" numbers, settings cog, a progress bar with whole-device-pixel segments, and the counts per severity.
+  - `AuditPanel.jsx`: one AI row with three clear states (not checked / checking / complete) plus "changed since" and "failed"; the button keeps the focus while checking.
+  - `IssueNav` (in `IssueCard.jsx`): severity, "3 / 9 · Category", ‹ › and the "Fix later" clock.
+- **Scrolling area:** the issue card, then "More to do", "Fix later (N)" and "Done (N)". With nothing left: `AllClear.jsx` (or `LaterLeft` when only postponed issues remain – no congratulations), the AI invitation and a note that automated checks cannot find everything.
+- **Issue card (`IssueCard.jsx`):** title, optional facts list (`problem.facts`), impact sentence, affected text, "Why it matters", then a "Recommended fix" section with the rule's fix form. On narrow screens `ContextPreview` shows the issue in its context.
+- Titles, impact sentences, categories and WCAG references come from `core/ruleMeta.js`; a rule can override `title`, `impact`, `thumbnail`, `mark`, `facts` per problem.
+- **Counting:** "Fixed" only counts issues that disappeared because they were fixed in this session; issues marked "not a problem" are counted as dismissed (`core/markEvents.js`). Postponed issues stay in "To do".
 
 ## Severities
 
@@ -133,9 +136,32 @@ Block clientIds change on every editor load, so AI results are keyed by a **cont
 - `core/legacyDecorative.js`: moves the old `bears_accessibility_isDecorativeImage` flag to core `isDecorative`; `decorativeAttributes` writes only the core flag where core has one.
 - Screen reader flow: the issue card's navigation stays mounted while paging (only the content is keyed), so focus stays on the arrow and the position is announced (`core/countPhrase.js` adds the Hungarian article and suffix); after a fix the next title is focused with "Fixed. N unfixed issues left, the next one:" as hidden text; card notices do not announce themselves; AI progress is announced by `AiStatus`.
 
+## Fix form conventions (1.3)
+
+Every issue card's fix form follows the same order and the same three button levels (as in WordPress):
+
+1. explanation, inputs and choices – short options as chips (`.bears-choice`, `aria-pressed`), longer described options as a `RadioControl`;
+2. **primary** (`ApplyButton`, filled): the suggested fix;
+3. **secondary** (outlined): another way to fix or a helper step that changes or prepares the content (e.g. "Replace with a Spacer block", "Choose a captions file", "Write a new link text instead");
+4. **tertiary** (text button): leave it as it is (`ReviewedButton`, "This is not a problem here"). Postponing is not on the card: "Fix later" sits in the navigation row.
+
+All actions are full width and centred, with an 8 px gap; long labels wrap.
+
+## Additions in 1.3
+
+- **Ten rule-based checks** (`rules/TextStructure.jsx`, `rules/Media.jsx`, `rules/NameRoleValue.jsx`, `rules/ButtonContrast.jsx`), with pure helpers in `core/contentChecks.js` (list, underline, links, iframes, justification, media, GIF frame and loop parsing) and unit tests.
+- **Marks:**
+  - "This is not a problem here" (rule-based): `bears_accessibility_reviewed` block attribute, `"Rule:fingerprint"` – saved with the post, invalid when the block content changes.
+  - AI dismissals: in `_bears_ai_audit`, by content hash.
+  - "Fix later": `_bears_postponed` post meta via `POST /postponed/{id}` (saved at once, no revision), keyed by problem key without the block id + block fingerprint (`core/postponed.js`).
+- **Saving is never blocked.** `PublishCheck.jsx`: pre-publish panel and a snackbar after updating a published post, both naming all remaining issues.
+- **AI requests:** one provider per attempt (`using_provider`), a retry without temperature when another model answered, "Check again" bypasses the response caches (`fresh`).
+- **Settings page:** status list, test result labels and plain explanations of provider errors (`Settings_Page::explain`).
+- **Site editor:** the panel only shows a note for templates (planned for 1.5).
+
 ## Uninstall
 
-`uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`), the `_bears_ai_audit` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.
+`uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`), the `_bears_ai_audit` and `_bears_postponed` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.
 
 ## Open items
 

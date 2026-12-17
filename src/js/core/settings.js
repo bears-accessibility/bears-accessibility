@@ -7,6 +7,8 @@ export const settings = {
   postId: raw.postId || 0,
   /** Last stored meaning-check results of this post (see audit/persist.js), or null. */
   auditCache: raw.auditCache || null,
+  /** "Fix later" marks of this post (see core/postponed.js). */
+  postponed: Array.isArray(raw.postponed) ? raw.postponed : [],
   generalSettingsUrl: raw.generalSettingsUrl || "",
   lang: {
     site: raw.lang?.site || "",

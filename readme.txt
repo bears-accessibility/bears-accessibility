@@ -4,15 +4,17 @@ Tags: accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Finds accessibility problems while you edit in the block editor and fixes them with one click – rule-based checks plus optional AI suggestions.
+Finds accessibility problems while you edit in the block editor and fixes them with one click. Works fully without AI; AI suggestions are optional.
 
 == Description ==
 
 BEARS checks your posts and pages **while you write them** in the block editor, explains each problem in plain language, and offers a one-click fix. You always see a preview first, and nothing is changed without your approval.
+
+All checks and fixes are rule-based and run in your browser: no account, payment or external service is needed. AI suggestions are an optional extra.
 
 It is made for everyday editors, not accessibility experts: no reports to read, no settings to learn. Open the BEARS panel, go through the cards, and press Apply.
 
@@ -22,15 +24,19 @@ It is made for everyday editors, not accessibility experts: no reports to read, 
 * **Links** – empty links, "click here" and "Read more" texts, URLs as link text, the same text leading to different pages, file links, links opening a new tab.
 * **Headings** – empty or too long headings, a second H1, skipped heading levels, vague headings, paragraphs that look like headings.
 * **Tables** – missing header row or column, missing caption, layout tables.
-* **Text** – too small font size, too low colour contrast for normal and large text.
+* **Text** – too small font size, too low colour contrast for normal and large text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing.
+* **Buttons and links** – buttons that are hard to see against the page, links and buttons without an address.
+* **Media** – audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs, autoplaying videos), videos without captions, embedded content without a title.
 * **Language** – passages in another language without language markup, page language mismatch.
 
 Each check is mapped to a WCAG 2.2 success criterion, which you can read in the card's details.
 
 = How it works =
 
-* The BEARS icon appears in the top-right corner of the editor. The panel shows two lines: **Structure** (rule-based checks, updated as you type) and **Meaning** (optional AI check).
-* Issues are shown as cards, most important first: **errors** (must be fixed before saving), **warnings** and **suggestions**.
+* The BEARS icon appears in the top-right corner of the editor. The panel shows what is left to do, what you fixed and what you dismissed, with a progress bar, updated as you type. The optional AI check has its own row.
+* Issues are shown as cards, most important first: **errors**, **warnings** and **suggestions**. On a phone, each card also shows where the issue is in the post.
+* You can save at any time; your fixes are kept. Before publishing, and after updating a published post, BEARS reminds you if errors are left.
+* If a warning does not apply to your content, mark it with "This is not a problem here". If it is a real issue that you will fix later, choose "Fix later": it leaves the queue but stays on the to-do list. Both can be undone at any time.
 * Every fix shows what the content will look like afterwards. The change happens only in the editor; the post is updated when you save it.
 * Dismissed issues and AI results are remembered for each post, so you can continue where you left off.
 
@@ -58,7 +64,7 @@ Under **Settings → BEARS** administrators can choose the AI models (automatic,
 
 BEARS is developed in the open on GitHub: https://github.com/bears-accessibility/bears-accessibility – bug reports, ideas and pull requests are welcome.
 
-The editor script in the `build` folder is compiled from the uncompressed source in the `src` folder, which is included in the plugin. To rebuild it, run `npm install` and `npm run build` in the plugin folder.
+The editor script in the `build` folder is compiled from the uncompressed source code, which is available in the GitHub repository above. To rebuild it, clone the repository and run `npm install` and `npm run build`.
 
 == Installation ==
 
@@ -99,7 +105,7 @@ Yes. Open the post in the block editor and BEARS checks it right away.
 
 == Screenshots ==
 
-1. The BEARS panel: Structure and Meaning status, and an issue card with a one-click fix.
+1. The BEARS panel: to do, fixed and dismissed with a progress bar, the AI check, and an issue card with a one-click fix.
 2. Link text repair with a preview of the sentence after the fix.
 3. Image text alternative written by AI for an image of text, with options to place the text on the page.
 4. Table header repair with four options and the AI-recommended one preselected.
@@ -117,11 +123,31 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 
 * The rule-based checks do not store or send anything.
 * AI check results are stored per post in the `_bears_ai_audit` post meta (suggestions, verdicts and dismissed issues), so they are still there after reloading the editor. Saving them does not create a revision or change the post content.
+* "Fix later" marks are stored per post in the `_bears_postponed` post meta, in the same way.
+* "This is not a problem here" marks of rule-based checks are stored in the block itself (a hidden block attribute) and saved with the post.
 * AI responses are cached in transients for a limited time; the list of available models is cached for 12 hours.
 * BEARS stores no data about visitors and sets no cookies.
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.3.0 =
+* New checks, all rule-based: paragraphs that look like a list (converted to a List block), underlined text that is not a link, justified text, empty paragraphs used as spacing, links and buttons without an address, embedded content without a title, audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs are measured, autoplaying videos without controls), videos without captions, and buttons that are hard to see against the page.
+* New panel layout: what is left, what you fixed and what you dismissed, with a progress bar by severity. The numbers and the AI check stay at the top while the card area scrolls; on low screens the whole panel scrolls.
+* New: "Fix later" moves a real issue to the end of the queue. It stays on the to-do list and is remembered for the post.
+* New: one "Done" list for fixed issues and issues marked as not a problem, with Restore.
+* New: when only postponed issues are left, BEARS says so instead of congratulating.
+* New: saving is never blocked. Before publishing and after updating a published post, BEARS reminds you of the remaining issues.
+* New: "This is not a problem here" marks are tied to the content: when the block changes, the issue is checked again.
+* New: every card has the same structure, with a "Recommended fix" section, before/after previews and short facts (for example site and content language, GIF running time).
+* New: on phones, each card shows the issue in its context ("In the post").
+* New: the button contrast fix offers theme colours with a preview, the closest colour and a free colour picker; the text colour is adjusted when needed.
+* Improved: Settings → BEARS shows a status list, test results as labels, and plain explanations of provider errors (no quota, overloaded, invalid key, retired model).
+* Improved: a chosen AI model is really used. BEARS stays with its provider and retries without "temperature" when another model answered.
+* Improved: "Check again" asks the AI anew; the AI row says when the last check ran.
+* Improved screen reader and keyboard use: the AI button keeps the focus while checking; "Show the issues" goes to the first card.
+* The panel is safe in the site editor and explains that templates will be checked in a later version.
+* Works fully without AI; the readme says so.
 
 = 1.2.0 =
 * New: numbers read from an image of text (times, phone numbers, prices) are highlighted in the preview, next to a large copy of the image, so they can be checked before applying.

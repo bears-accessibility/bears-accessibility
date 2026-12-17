@@ -8,6 +8,7 @@
 import { createReduxStore, register } from "@wordpress/data";
 import { settings } from "../core/settings";
 import { dismissedFromCache, restoredFromCache } from "./persist";
+import { emitMarked } from "../core/markEvents";
 
 export const STORE = "bears-accessibility/audit";
 
@@ -39,7 +40,13 @@ const reducer = (state = DEFAULT_STATE, action) => {
         results: { ...state.results, images: { ...(state.results.images || {}), [action.key]: action.result } },
       };
     case "DISMISS":
-      return { ...state, dismissed: { ...state.dismissed, [action.key]: true } };
+      // The value is a short label (what was marked) for the "not a problem" list.
+      return { ...state, dismissed: { ...state.dismissed, [action.key]: action.label || true } };
+    case "UNDISMISS": {
+      const dismissed = { ...state.dismissed };
+      delete dismissed[action.key];
+      return { ...state, dismissed };
+    }
     default:
       return state;
   }
@@ -48,7 +55,11 @@ const reducer = (state = DEFAULT_STATE, action) => {
 const actions = {
   setRun: (audit, run) => ({ type: "SET_RUN", audit, run }),
   setResults: (audit, results) => ({ type: "SET_RESULTS", audit, results }),
-  dismiss: (key) => ({ type: "DISMISS", key }),
+  dismiss: (key, label) => {
+    emitMarked(); // not counted as fixed
+    return { type: "DISMISS", key, label };
+  },
+  undismiss: (key) => ({ type: "UNDISMISS", key }),
   setImageResult: (key, result) => ({ type: "SET_IMAGE_RESULT", key, result }),
 };
 

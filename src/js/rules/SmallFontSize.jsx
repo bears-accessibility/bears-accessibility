@@ -72,11 +72,11 @@ const FixComponent = ({ block, iframeBody, presetFontSizes, element }) => {
       {readable.length > 0 && (
         <fieldset>
           <legend>{__("Choose a readable size", "bears-accessibility")}</legend>
-          <div className="bears-font-fix__presets">
+          <div className="bears-font-fix__presets bears-choice">
             {readable.map((p) => (
               <Button
                 key={p.slug}
-                variant={choice.slug === p.slug ? "primary" : "secondary"}
+                variant="secondary"
                 aria-pressed={choice.slug === p.slug}
                 size="compact"
                 onClick={() => {
@@ -88,7 +88,7 @@ const FixComponent = ({ block, iframeBody, presetFontSizes, element }) => {
               </Button>
             ))}
             <Button
-              variant={custom ? "primary" : "secondary"}
+              variant="secondary"
               aria-pressed={custom}
               size="compact"
               onClick={() => {

@@ -19,3 +19,19 @@ const HighlightBlock = (block, iframeBody, highlight, severity = "error") => {
 };
 
 export default HighlightBlock;
+
+/**
+ * Marks the exact words a card is about (a link, an underlined phrase) inside
+ * the highlighted block. One mark at a time; an empty text only clears it.
+ */
+export const markText = (block, iframeBody, text) => {
+  iframeBody?.querySelectorAll(".bears-accessibility-highlighted-text").forEach((el) =>
+    el.classList.remove("bears-accessibility-highlighted-text"),
+  );
+  if (!text || !block || !iframeBody) return;
+  const element = iframeBody.querySelector(`[data-block="${block.clientId}"]`);
+  if (!element) return;
+  const norm = (s) => (s || "").replace(/\s+/g, " ").trim();
+  const target = [...element.querySelectorAll("a, u, span[style], strong, em")].find((el) => norm(el.textContent) === norm(text));
+  target?.classList.add("bears-accessibility-highlighted-text");
+};

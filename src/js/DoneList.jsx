@@ -1,0 +1,126 @@
+/**
+ * "Done (N)" – bottom of the panel. One list for everything the editor has
+ * dealt with, so there are only two questions: what is left (the cards and
+ * "More to do") and what is done (this list).
+ *
+ *   ✓ Fixed                        – fixed in this session (BEARS or by hand)
+ *   ⊖ Marked as not a problem      – "This is not a problem here", with Restore
+ */
+import { __, sprintf } from "@wordpress/i18n";
+import { Button } from "@wordpress/components";
+import { useDispatch } from "@wordpress/data";
+import { speak } from "@wordpress/a11y";
+import { STORE } from "./audit/store";
+import { RULE_META } from "./core/ruleMeta";
+import { reviewedRules, unreviewedAttributes } from "./core/registerExtensions";
+import { toPlainText, truncate } from "./core/text";
+import SeverityIcon from "./SeverityIcon";
+
+const AI_KINDS = {
+  links: __("Link text", "bears-accessibility"),
+  headings: __("Heading", "bears-accessibility"),
+  language: __("Text in another language", "bears-accessibility"),
+  "page-language": __("Site language", "bears-accessibility"),
+};
+
+const snippet = (block) => {
+  const a = block.attributes || {};
+  const text = toPlainText(a.content || a.text || a.caption || "");
+  if (text) return truncate(text, 60);
+  const src = a.url || a.src || "";
+  return src ? src.split("/").pop().split("?")[0] : "";
+};
+
+/** Everything marked "This is not a problem here" (rule marks on blocks + AI dismissals). */
+export const useMarkedItems = (allBlocks, dismissed) => {
+  const { updateBlockAttributes, selectBlock } = useDispatch("core/block-editor");
+  const { undismiss } = useDispatch(STORE);
+  const items = [];
+  for (const block of allBlocks || []) {
+    for (const ruleId of reviewedRules(block)) {
+      items.push({
+        key: `rule:${block.clientId}:${ruleId}`,
+        title: RULE_META[ruleId]?.title || ruleId,
+        detail: snippet(block),
+        restore: () => updateBlockAttributes(block.clientId, unreviewedAttributes(block, ruleId)),
+        show: () => selectBlock(block.clientId),
+      });
+    }
+  }
+  for (const [key, label] of Object.entries(dismissed || {})) {
+    const audit = key.split(":")[0];
+    if (!AI_KINDS[audit]) continue;
+    items.push({
+      key: `ai:${key}`,
+      title: AI_KINDS[audit],
+      detail: typeof label === "string" ? truncate(label, 60) : "",
+      restore: () => undismiss(key),
+    });
+  }
+  return items;
+};
+
+const Quote = ({ text }) =>
+  text ? (
+    <span className="bears-task__detail">
+      {sprintf(
+        /* translators: %s: quoted text */
+        __("“%s”", "bears-accessibility"),
+        truncate(text, 60),
+      )}
+    </span>
+  ) : null;
+
+const DoneList = ({ fixed, marked }) => {
+  const total = fixed.length + marked.length;
+  if (!total) return null;
+  return (
+    <details className="bears-task-group bears-task-group--done">
+      <summary>
+        {sprintf(
+          /* translators: %d: number of fixed or dismissed issues */
+          __("Done (%d)", "bears-accessibility"),
+          total,
+        )}
+      </summary>
+      <ul>
+        {fixed.map((it) => (
+          <li key={it.key} className="bears-task bears-task--fixed">
+            <SeverityIcon severity="done" size={14} />
+            <span className="bears-task__main">
+              <span className="bears-task__title">{it.title}</span>
+              <Quote text={it.mark} />
+              <span className="bears-task__status">{__("Fixed", "bears-accessibility")}</span>
+            </span>
+          </li>
+        ))}
+        {marked.map((item) => (
+          <li key={item.key} className="bears-task bears-task--marked">
+            <SeverityIcon severity="dismissed" size={14} />
+            <span className="bears-task__main">
+              <span className="bears-task__title">{item.title}</span>
+              <Quote text={item.detail} />
+              <span className="bears-task__status">{__("Marked as not a problem", "bears-accessibility")}</span>
+              <Button
+                variant="link"
+                className="bears-task__action"
+                onClick={() => {
+                  item.restore();
+                  item.show?.();
+                  speak(__("Shown again.", "bears-accessibility"), "polite");
+                }}
+              >
+                {__("Restore", "bears-accessibility")}
+              </Button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {fixed.length > 0 && (
+        <p className="bears-muted">{__("To undo a fix, use Undo in the editor.", "bears-accessibility")}</p>
+      )}
+    </details>
+  );
+};
+
+export default DoneList;
