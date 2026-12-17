@@ -7,7 +7,7 @@ import { __, sprintf } from "@wordpress/i18n";
 import { Button } from "@wordpress/components";
 import { CATEGORIES, describeProblem } from "./core/ruleMeta";
 import SeverityIcon from "./SeverityIcon";
-import { truncate } from "./core/text";
+import { quote, truncate } from "./core/text";
 
 const OtherTasks = ({ problems, currentIndex, onSelect }) => {
   const others = problems.map((p, i) => ({ p, i })).filter(({ i }) => i !== currentIndex);
@@ -31,7 +31,7 @@ const OtherTasks = ({ problems, currentIndex, onSelect }) => {
                 <SeverityIcon severity={p.severity} size={10} />
                 <span className="bears-task__main">
                   <span className="bears-task__title">{d.title}</span>
-                  {detail && <span className="bears-task__detail">“{truncate(detail, 50)}”</span>}
+                  {detail && <span className="bears-task__detail">{quote(truncate(detail, 50))}</span>}
                 </span>
                 <span className="bears-task__cat">{CATEGORIES[d.category] || d.category}</span>
               </Button>

@@ -1,30 +1,27 @@
 /**
- * "This is fine here" for rules that cannot be certain. The choice is stored
- * on the block (REVIEWED_ATTR), so the issue does not come back after saving.
+ * "This is not a problem here" for rules that cannot be certain. The decision
+ * is stored at once in post meta (core/reviewed.js): it is not a content
+ * change, so it does not need the Save button and does not count as a fix.
  */
 import { Button } from "@wordpress/components";
 import { __ } from "@wordpress/i18n";
-import { useDispatch } from "@wordpress/data";
-import { reviewedAttributes } from "./core/registerExtensions";
+import { markReviewed } from "./core/reviewed";
 import HighlightBlock from "./HighlightBlock";
 import { emitMarked } from "./core/markEvents";
 
-const ReviewedButton = ({ block, iframeBody, ruleId }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
-  return (
-    <p>
-      <Button
-        variant="tertiary"
-        onClick={() => {
-          emitMarked();
-          updateBlockAttributes(block.clientId, reviewedAttributes(block, ruleId));
-          if (iframeBody) HighlightBlock(block, iframeBody, false);
-        }}
-      >
-        {__("This is not a problem here", "bears-accessibility")}
-      </Button>
-    </p>
-  );
-};
+const ReviewedButton = ({ block, iframeBody, ruleId }) => (
+  <p>
+    <Button
+      variant="tertiary"
+      onClick={() => {
+        emitMarked(); // counted as dismissed, not as fixed
+        markReviewed(block, ruleId);
+        if (iframeBody) HighlightBlock(block, iframeBody, false);
+      }}
+    >
+      {__("This is not a problem here", "bears-accessibility")}
+    </Button>
+  </p>
+);
 
 export default ReviewedButton;

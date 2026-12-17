@@ -31,7 +31,7 @@ import {
   unjustifiedAttributes,
   unjustifyHtml,
 } from "../core/contentChecks";
-import { isReviewed } from "../core/registerExtensions";
+import { isReviewed } from "../core/reviewed";
 
 const { Button } = components;
 // Stable name in newer WordPress, experimental name in older versions.
@@ -153,7 +153,7 @@ const UnderlineFix = ({ block, iframeBody, texts }) => {
   };
   return (
     <div>
-      <p>{__("Use bold or italics instead if you want to emphasise text.", "bears-accessibility")}</p>
+      <p>{__("Use bold or italics instead if you want to emphasize text.", "bears-accessibility")}</p>
       {texts.length > 0 && <BeforeAfter rows={texts.slice(0, 3).map((t) => ({ before: <u>{t}</u>, after: t }))} />}
       <ApplyButton label={__("Remove the underline", "bears-accessibility")} onClick={apply} />
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="UnderlinedText" />

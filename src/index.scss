@@ -414,7 +414,7 @@
 
 /* One layout for every fix form: the main action (Apply) and the other
    actions ("This is not a list", "Keep the current text" …) are full-width
-   and centred under each other. Choice buttons (aria-pressed) stay inline. */
+   and centered under each other. Choice buttons (aria-pressed) stay inline. */
 .bears-issue__fix .components-button.is-secondary:not([aria-pressed]):not(.bears-swatch),
 .bears-issue__fix .components-button.is-tertiary:not([aria-pressed]) {
   width: 100%;
@@ -424,7 +424,7 @@
 
 /* Fix form rhythm (1.3): one layout for every rule.
    Order: explanation / inputs → Apply (filled) → other ways to fix (outlined)
-   → "leave it as it is" (text button). Every action is full width, centred,
+   → "leave it as it is" (text button). Every action is full width, centered,
    with the same 8px gap; buttons wrapped in <p> get no extra paragraph margin. */
 .bears-issue__fix {
   p:has(> .components-button:only-child) { margin: 8px 0 0; }
@@ -655,7 +655,7 @@
 /* The label inside the fix section replaces the extra border of the old card. */
 .bears-issue__fix.bears-fix-section { margin-top: 12px; }
 
-/* Done list: fixed (green) and marked as not a problem (grey) in one list. */
+/* Done list: fixed (green) and marked as not a problem (gray) in one list. */
 .bears-task-group--done .bears-task { padding: 8px 0; }
 .bears-task--fixed .bears-sev-icon { color: #00a32a; }
 .bears-task--marked .bears-sev-icon { color: #8c8f94; }
@@ -861,4 +861,25 @@
   .bears-context__file { font-family: monospace; font-size: 12px; }
   /* The quote line repeats what the context already shows. */
   .bears-issue__target { display: none; }
+}
+
+/* Contrast cards: a wrapped button label must grow the button, never spill
+   onto the contrast line below it (narrow panels, long translations). */
+.bears-contrast-fix__closest { margin: 8px 0 0; }
+.bears-sidebar .bears-contrast-fix__closest .components-button {
+  height: auto !important; min-height: 36px; padding-top: 8px; padding-bottom: 8px;
+  line-height: 1.4; white-space: normal;
+}
+.bears-contrast-fix .bears-contrast-fix__ratio { clear: both; position: relative; margin-top: 12px; }
+.bears-sidebar .bears-issue__fix .bears-contrast-fix p.bears-contrast-fix__ratio { margin: 12px 0 8px; }
+.bears-sidebar .bears-issue__fix .bears-contrast-fix__closest { margin: 8px 0 0; }
+/* List rows (More to do, Fix later): as tall as their text, also for one-line
+   titles (the general button rule would make them 36 px with empty space). */
+.bears-sidebar .bears-task-group .components-button.bears-task:not(.has-icon) { min-height: 0; height: auto; }
+
+/* "Your fixes are not saved yet" at the end of the work. */
+.bears-save-reminder {
+  margin: 16px 0 0; padding: 12px; border-radius: 4px; background: #fcf9e8; border: 1px solid #f0e1a1; text-align: center;
+  p { margin: 0 0 8px; color: #1e1e1e; font-size: 13px; }
+  .components-button { width: 100%; justify-content: center; }
 }

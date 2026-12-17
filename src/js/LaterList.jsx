@@ -8,7 +8,8 @@ import { Button, Icon } from "@wordpress/components";
 import { scheduled } from "@wordpress/icons";
 import { describeProblem } from "./core/ruleMeta";
 import SeverityIcon from "./SeverityIcon";
-import { truncate } from "./core/text";
+import { quote, truncate } from "./core/text";
+import SaveReminder from "./SaveReminder";
 
 /** Bottom list: "Fix later (N)"; a click brings the issue back and opens it. */
 const LaterList = ({ items, onSelect, open = false }) => {
@@ -31,7 +32,7 @@ const LaterList = ({ items, onSelect, open = false }) => {
                 <SeverityIcon severity={p.severity} size={10} />
                 <span className="bears-task__main">
                   <span className="bears-task__title">{d.title}</span>
-                  {p.mark && <span className="bears-task__detail">“{truncate(p.mark, 50)}”</span>}
+                  {p.mark && <span className="bears-task__detail">{quote(truncate(p.mark, 50))}</span>}
                 </span>
               </Button>
             </li>
@@ -66,6 +67,7 @@ export const LaterLeft = ({ count, onResume, headingRef }) => (
     <Button variant="primary" className="bears-later-left__button" onClick={onResume} __next40pxDefaultSize>
       {__("Resume fixing", "bears-accessibility")}
     </Button>
+    <SaveReminder />
   </div>
 );
 

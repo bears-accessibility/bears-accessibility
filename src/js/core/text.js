@@ -1,3 +1,4 @@
+import { __, sprintf } from "@wordpress/i18n";
 /**
  * Helpers for block rich text (string or RichTextData since WP 6.5).
  */
@@ -21,6 +22,14 @@ export const parseHtml = (html) => {
 
 export const toPlainText = (value) =>
   normalizeWs(parseHtml(toHtml(value)).textContent);
+
+/** Text in the quotation marks of the interface language (Hungarian: „…”). */
+export const quote = (text) =>
+  sprintf(
+    /* translators: %s: quoted text */
+    __("“%s”", "bears-accessibility"),
+    text,
+  );
 
 export const truncate = (text, max) =>
   text.length > max ? `${text.slice(0, max - 1)}…` : text;

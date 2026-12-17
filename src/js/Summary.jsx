@@ -106,7 +106,7 @@ const Summary = ({ problems, done, dismissed = 0, newFromAi, summaryRef, fixedMs
   const shownLeft = useAnimatedNumber(left);
   const shownDone = useAnimatedNumber(done);
 
-  // What is left first (red, yellow, blue), then what is done (green, grey).
+  // What is left first (red, yellow, blue), then what is done (green, gray).
   const segments = [
     ["error", errors],
     ["warning", warnings],

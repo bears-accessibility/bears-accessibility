@@ -24,6 +24,7 @@ function bears_accessibility_uninstall_site() {
 	// Stored AI check results (one meta row per post).
 	delete_post_meta_by_key( '_bears_ai_audit' );
 	delete_post_meta_by_key( '_bears_postponed' );
+	delete_post_meta_by_key( '_bears_reviewed' );
 
 	// Transients: model list, AI response cache, provider cooldowns.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-off cleanup on uninstall.

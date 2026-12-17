@@ -30,7 +30,7 @@ final class Table_Audit_Task extends Task {
 
 	public function system_instruction(): string {
 		return <<<'TXT'
-You analyse data tables for WCAG 2.2 success criterion 1.3.1 (Info and Relationships).
+You analyze data tables for WCAG 2.2 success criterion 1.3.1 (Info and Relationships).
 For each table (first rows only) decide:
 - first_row_is_header: the first row contains labels/categories for the columns rather than data;
 - first_column_is_header: the first column contains labels for the rows;

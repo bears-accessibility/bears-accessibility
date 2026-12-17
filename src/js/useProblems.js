@@ -8,6 +8,8 @@ import SearchForProblems from "./SearchForProblems";
 import { STORE as AUDIT_STORE } from "./audit/store";
 import { sortBySeverity } from "./core/settings";
 import { onGifChecked } from "./core/gifCheck";
+import { onRecheck } from "./core/recheck";
+import { useReviewedVersion } from "./core/reviewed";
 
 const flatten = (blocks) => (blocks || []).flatMap((b) => [b, ...flatten(b.innerBlocks)]);
 
@@ -19,14 +21,17 @@ export const useProblems = (iframeBody) => {
 
   // Some checks finish later (e.g. reading a GIF to see how long it moves).
   const [checkTick, setCheckTick] = useState(0);
+  // "Not a problem" marks live outside the blocks: recompute when they change.
+  const reviewedVersion = useReviewedVersion();
   useEffect(() => onGifChecked(() => setCheckTick((t) => t + 1)), []);
+  useEffect(() => onRecheck(() => setCheckTick((t) => t + 1)), []);
 
   const problems = useMemo(
     () =>
       iframeBody
         ? sortBySeverity(SearchForProblems(allBlocks, iframeBody, editorSettings, { auditState, postTitle }))
         : [],
-    [allBlocks, auditState, postTitle, checkTick, iframeBody],
+    [allBlocks, auditState, postTitle, checkTick, iframeBody, reviewedVersion],
   );
 
   return { problems, allBlocks, auditState, postTitle, editorSettings };

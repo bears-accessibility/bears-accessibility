@@ -52,7 +52,7 @@ A batch response returns **both the verdict and the suggestion**, so there is no
 
 ## Sidebar UI
 
-The panel answers two questions: **what is left** (red, yellow, blue) and **what is done** (green = fixed, grey = marked as not a problem).
+The panel answers two questions: **what is left** (red, yellow, blue) and **what is done** (green = fixed, gray = marked as not a problem).
 
 - **Fixed top** (`SideBar.jsx`, height fitted to the editor by `useFitHeight`; below 700 px window height the whole panel scrolls instead):
   - `Summary.jsx`: "To do | Fixed | Dismissed" numbers, settings cog, a progress bar with whole-device-pixel segments, and the counts per severity.
@@ -73,7 +73,7 @@ The panel answers two questions: **what is left** (red, yellow, blue) and **what
 
 Classification rule: **error** = certain WCAG A/AA failure that a deterministic rule can prove; **warning** = probable failure that depends on context; **suggestion** = improvement beyond the minimum, or found by the AI. The AI can never produce an `error`.
 
-Previously every detected issue locked saving. With uncertain AI findings this is not acceptable, so only `error` locks. **Behaviour change:** `ImgAltLength`, `TableCaption`, `HeadingLength`, `SmallFontSize` (no WCAG requirement), `HeadingSequence` and `HeadingStartAtH2` (structure best practice, should not block saving) are now `warning`.
+Previously every detected issue locked saving. With uncertain AI findings this is not acceptable, so only `error` locks. **Behavior change:** `ImgAltLength`, `TableCaption`, `HeadingLength`, `SmallFontSize` (no WCAG requirement), `HeadingSequence` and `HeadingStartAtH2` (structure best practice, should not block saving) are now `warning`.
 
 ## Two languages, never mixed
 
@@ -128,7 +128,7 @@ Block clientIds change on every editor load, so AI results are keyed by a **cont
 ## Additions in 1.2
 
 - `core/genericWords.js`: multilingual lists of generic alt words and vague headings (rule-based, used with or without AI).
-- `ContrastFix.jsx`: shared fix form of the contrast rules (theme palette swatches, closest compliant colour with a small margin, live ratio, colour picker). `ColorHelper.colorDistance` sorts the swatches.
+- `ContrastFix.jsx`: shared fix form of the contrast rules (theme palette swatches, closest compliant color with a small margin, live ratio, color picker). `ColorHelper.colorDistance` sorts the swatches.
 - Alt text task (version 9): `uncertain_role` and `alt_if_informative`; images of text get a number check (numbers highlighted in the preview, image shown for comparison).
 - `rewriteSentence` keeps inline formatting elements that cover the sentence or the link.
 - `Service::run()`: `escalate` moves the first model attempt to the end (after repeated bad rewrites).
@@ -145,13 +145,13 @@ Every issue card's fix form follows the same order and the same three button lev
 3. **secondary** (outlined): another way to fix or a helper step that changes or prepares the content (e.g. "Replace with a Spacer block", "Choose a captions file", "Write a new link text instead");
 4. **tertiary** (text button): leave it as it is (`ReviewedButton`, "This is not a problem here"). Postponing is not on the card: "Fix later" sits in the navigation row.
 
-All actions are full width and centred, with an 8 px gap; long labels wrap.
+All actions are full width and centered, with an 8 px gap; long labels wrap.
 
 ## Additions in 1.3
 
 - **Ten rule-based checks** (`rules/TextStructure.jsx`, `rules/Media.jsx`, `rules/NameRoleValue.jsx`, `rules/ButtonContrast.jsx`), with pure helpers in `core/contentChecks.js` (list, underline, links, iframes, justification, media, GIF frame and loop parsing) and unit tests.
 - **Marks:**
-  - "This is not a problem here" (rule-based): `bears_accessibility_reviewed` block attribute, `"Rule:fingerprint"` – saved with the post, invalid when the block content changes.
+  - "This is not a problem here" (rule-based): since 1.3.1 in `_bears_reviewed` post meta via `POST /reviewed/{id}` (saved at once – a decision, not a content change), `"Rule:fingerprint"`, invalid when the block content changes (`core/reviewed.js`). 1.3.0 marks in the `bears_accessibility_reviewed` block attribute are still read; "Restore" removes both.
   - AI dismissals: in `_bears_ai_audit`, by content hash.
   - "Fix later": `_bears_postponed` post meta via `POST /postponed/{id}` (saved at once, no revision), keyed by problem key without the block id + block fingerprint (`core/postponed.js`).
 - **Saving is never blocked.** `PublishCheck.jsx`: pre-publish panel and a snackbar after updating a published post, both naming all remaining issues.
@@ -161,7 +161,7 @@ All actions are full width and centred, with an 8 px gap; long labels wrap.
 
 ## Uninstall
 
-`uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`), the `_bears_ai_audit` and `_bears_postponed` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.
+`uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`), the `_bears_ai_audit`, `_bears_postponed` and `_bears_reviewed` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.
 
 ## Open items
 
@@ -170,4 +170,4 @@ All actions are full width and centred, with an 8 px gap; long labels wrap.
 - [x] Hungarian translations: `tools/i18n/hu_HU.py` → `python3 tools/i18n/make-translations.py` builds `languages/*.po/.mo/.json`. Bundled files take precedence over an older wordpress.org language pack. The script fails if a new string has no translation.
 - [ ] Verify the model listing (`Model_Catalog`) and the vision test against the real Google / OpenAI / Anthropic provider plugins.
 - [ ] Optional: also register the tasks as Abilities API abilities (MCP / other plugins).
-- [x] 1.2: offer both decorative and informative when the image role is uncertain; colour swatches for contrast fixes; remove unused image code.
+- [x] 1.2: offer both decorative and informative when the image role is uncertain; color swatches for contrast fixes; remove unused image code.

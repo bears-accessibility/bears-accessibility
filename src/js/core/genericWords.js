@@ -1,11 +1,11 @@
 /**
  * Generic words that never describe an image or a section, in several
- * content languages. Matching is on the whole (normalised) text only, so
+ * content languages. Matching is on the whole (normalized) text only, so
  * "Logo of the city library" is fine but "Logo" is not.
  */
 
 /** Lower-case, trim, drop surrounding punctuation and collapse spaces. */
-export const normaliseWords = (text) =>
+export const normalizeWords = (text) =>
   (text || "")
     .toLowerCase()
     .replace(/[\s ]+/g, " ")
@@ -55,5 +55,5 @@ export const GENERIC_HEADINGS = new Set([
   "overig", "overige", "diversen", "meer", "informatie", "algemeen",
 ]);
 
-export const isGenericAlt = (text) => GENERIC_ALT_WORDS.has(normaliseWords(text));
-export const isGenericHeading = (text) => GENERIC_HEADINGS.has(normaliseWords(text));
+export const isGenericAlt = (text) => GENERIC_ALT_WORDS.has(normalizeWords(text));
+export const isGenericHeading = (text) => GENERIC_HEADINGS.has(normalizeWords(text));

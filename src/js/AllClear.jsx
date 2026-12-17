@@ -4,6 +4,7 @@
  */
 import { __, _n, sprintf } from "@wordpress/i18n";
 import SeverityIcon from "./SeverityIcon";
+import SaveReminder from "./SaveReminder";
 
 const AllClear = ({ fixed, dismissed }) => (
   <div className="bears-all-clear">
@@ -46,6 +47,7 @@ const AllClear = ({ fixed, dismissed }) => (
         )}
       </p>
     )}
+    <SaveReminder />
   </div>
 );
 

@@ -16,7 +16,7 @@ import ReviewedButton from "../ReviewedButton";
 import { SEVERITY } from "../core/settings";
 import { hasCaptionTrack, playbackProblem } from "../core/contentChecks";
 import { animatedGif } from "../core/gifCheck";
-import { isReviewed } from "../core/registerExtensions";
+import { isReviewed } from "../core/reviewed";
 import { contentLanguage, languageName } from "../core/language";
 
 /* ---------------- MediaAutoplay (1.4.2) ---------------- */

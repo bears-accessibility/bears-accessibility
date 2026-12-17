@@ -3,6 +3,7 @@ const SEVERITY_CLASSES = ["error", "warning", "suggestion"].map(
 );
 
 const HighlightBlock = (block, iframeBody, highlight, severity = "error") => {
+  if (!block || !iframeBody) return; // page-level issues have no block
   const element = iframeBody.querySelector(`[data-block="${block.clientId}"]`);
   if (!element) return;
 
@@ -19,6 +20,17 @@ const HighlightBlock = (block, iframeBody, highlight, severity = "error") => {
 };
 
 export default HighlightBlock;
+
+/** Removes every BEARS block outline and text mark from the canvas. */
+export const clearHighlights = (iframeBody) => {
+  if (!iframeBody) return;
+  iframeBody.querySelectorAll(".bears-accessibility-highlighted-block").forEach((el) =>
+    el.classList.remove("bears-accessibility-highlighted-block", ...SEVERITY_CLASSES),
+  );
+  iframeBody.querySelectorAll(".bears-accessibility-highlighted-text").forEach((el) =>
+    el.classList.remove("bears-accessibility-highlighted-text"),
+  );
+};
 
 /**
  * Marks the exact words a card is about (a link, an underlined phrase) inside

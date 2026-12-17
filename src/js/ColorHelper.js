@@ -68,7 +68,7 @@ const getParentWithBackground = (element) => {
 
 export { calculateContrast, getParentWithBackground };
 
-/* ---------- deterministic colour suggestion (no AI needed) ---------- */
+/* ---------- deterministic color suggestion (no AI needed) ---------- */
 
 const toRgbArray = (color) => {
   if (color.startsWith("#")) color = hex2rgb(color);
@@ -101,7 +101,7 @@ const hslToHex = ([h, s, l]) => {
 };
 
 /**
- * Closest colour (same hue and saturation, only lightness changed) that
+ * Closest color (same hue and saturation, only lightness changed) that
  * reaches the required contrast against the background. Tries darker and
  * lighter directions and returns the smaller change, or null.
  */
@@ -120,7 +120,7 @@ const suggestAccessibleColor = (foreground, background, required = 4.5) => {
   return options[0]?.candidate || null;
 };
 
-/** Distance between two colours in RGB space (0 = same). */
+/** Distance between two colors in RGB space (0 = same). */
 const colorDistance = (a, b) => {
   const [r1, g1, b1] = toRgbArray(a);
   const [r2, g2, b2] = toRgbArray(b);

@@ -7,7 +7,7 @@ const FONT_SIZE_NORMAL = 18 * (4 / 3);
 const FONT_SIZE_NORMAL_WHEN_BOLD = 14 * (4 / 3);
 const REQUIRED_CONTRAST = 4.5;
 
-const SmallTextContrast = (block, iframeBody, editorSettings) => {
+const NormalTextContrast = (block, iframeBody, editorSettings) => {
   let backgroundColor = null,
     fontWeight = null,
     fontSize = null,
@@ -109,4 +109,4 @@ const SmallTextContrast = (block, iframeBody, editorSettings) => {
   };
 };
 
-export default SmallTextContrast;
+export default NormalTextContrast;

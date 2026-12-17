@@ -6,7 +6,7 @@ A WordPress plugin that finds accessibility problems **while you edit** in the b
 - **Optional AI checks** (WordPress 7.0+) handle what rules cannot judge: is this link text meaningful, is this heading vague, what does this image show, is this passage in another language.
 - **Nothing changes without approval.** Every fix shows a preview, and the post is only saved when you save it.
 
-Version: **1.3.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
+Version: **1.3.1** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
 
 ## What it checks
 
@@ -16,8 +16,8 @@ Version: **1.3.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ ·
 | Links | empty, generic ("click here", "Read more"), URL as text, duplicate texts to different targets, file links, new tab | new link text, existing words as the link, or the sentence rewritten | meaningful-in-context check and suggestions |
 | Headings | empty, too long, H1 in the content, skipped levels, vague or generic heading, paragraph that looks like a heading | change level, make it a paragraph / heading, new wording | wording and "is this a heading" decision |
 | Tables | no header, no caption | first row / first column as header, new header row, layout table; caption | which option fits, column labels, caption |
-| Text | too small font size, contrast of normal and large text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing | readable size, theme or closest compliant colour; List block; remove underline; left / centre / right; Spacer block or removal | – |
-| Buttons and links | button hard to see against the page (3:1), link or button without an address | theme colour with readable text, colour picker; set the address or keep only the text | – |
+| Text | too small font size, contrast of normal and large-scale text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing | readable size, theme or closest compliant color; List block; remove underline; left / center / right; Spacer block or removal | – |
+| Buttons and links | button hard to see against the page (3:1), link or button without an address | theme color with readable text, color picker; set the address or keep only the text | – |
 | Media | audio or video playing sound by itself, moving content that cannot be paused (GIF length measured, autoplaying video without controls), video without captions, embedded content without a title | autoplay off / controls on, captions file, iframe title | – |
 | Language | foreign passages without `lang`, page language mismatch | `lang` markup | detecting foreign passages |
 
@@ -33,7 +33,7 @@ The interface and the explanations follow the editor's **admin language**; every
 
 AI features use the WordPress 7.0 AI Client and the provider configured under **Settings → Connectors** (e.g. Google, OpenAI, Anthropic). BEARS calls no external service by itself, and AI only runs when the editor clicks an AI button. Model order, fallbacks and timeouts can be set under **Settings → BEARS**.
 
-AI check results (`_bears_ai_audit`) and "Fix later" marks (`_bears_postponed`) are stored per post as post meta, so they survive reloading the editor. Deleting the plugin removes all stored data. See `readme.txt` for the exact data sent to the provider.
+AI check results (`_bears_ai_audit`), "Fix later" marks (`_bears_postponed`) and "not a problem" marks (`_bears_reviewed`) are stored per post as post meta, so they survive reloading the editor. Deleting the plugin removes all stored data. See `readme.txt` for the exact data sent to the provider.
 
 ## Install
 

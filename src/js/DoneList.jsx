@@ -12,7 +12,7 @@ import { useDispatch } from "@wordpress/data";
 import { speak } from "@wordpress/a11y";
 import { STORE } from "./audit/store";
 import { RULE_META } from "./core/ruleMeta";
-import { reviewedRules, unreviewedAttributes } from "./core/registerExtensions";
+import { reviewedRules, unmarkReviewed } from "./core/reviewed";
 import { toPlainText, truncate } from "./core/text";
 import SeverityIcon from "./SeverityIcon";
 
@@ -42,7 +42,11 @@ export const useMarkedItems = (allBlocks, dismissed) => {
         key: `rule:${block.clientId}:${ruleId}`,
         title: RULE_META[ruleId]?.title || ruleId,
         detail: snippet(block),
-        restore: () => updateBlockAttributes(block.clientId, unreviewedAttributes(block, ruleId)),
+        restore: () => {
+          // Old (1.3.0) marks live in the block; newer ones in post meta.
+          const attrs = unmarkReviewed(block, ruleId);
+          if (attrs) updateBlockAttributes(block.clientId, attrs);
+        },
         show: () => selectBlock(block.clientId),
       });
     }

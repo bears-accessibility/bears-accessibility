@@ -1,10 +1,10 @@
 /**
  * Shared fix form for the two contrast rules.
  *
- * Offers, in this order: theme palette colours that pass (as swatches,
- * closest to the current colour first), the closest compliant colour with a
- * small safety margin above the threshold, and a free colour picker.
- * The live ratio is shown so the author sees why a colour passes or not.
+ * Offers, in this order: theme palette colors that pass (as swatches,
+ * closest to the current color first), the closest compliant color with a
+ * small safety margin above the threshold, and a free color picker.
+ * The live ratio is shown so the author sees why a color passes or not.
  */
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
@@ -34,7 +34,7 @@ const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, require
     suggestAccessibleColor(currentColor, backgroundColor, required + MARGIN) ||
     suggestAccessibleColor(currentColor, backgroundColor, required);
 
-  // choice: { slug, color } for a palette colour, { color } for a custom one.
+  // choice: { slug, color } for a palette color, { color } for a custom one.
   const [choice, setChoice] = useState(
     swatches[0] ? { slug: swatches[0].slug, color: swatches[0].color } : { color: closest || currentColor },
   );
@@ -72,7 +72,7 @@ const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, require
     <div className="bears-contrast-fix">
       {swatches.length > 0 && (
         <fieldset>
-          <legend>{__("Colours from your theme that are easy to read here", "bears-accessibility")}</legend>
+          <legend>{__("Colors from your theme that are easy to read here", "bears-accessibility")}</legend>
           <div className="bears-contrast-fix__swatches">
             {swatches.map((p) => (
               <Button
@@ -80,7 +80,7 @@ const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, require
                 className="bears-swatch"
                 aria-pressed={choice.slug === p.slug}
                 label={sprintf(
-                  /* translators: 1: colour name, 2: contrast ratio such as 7.1:1 */
+                  /* translators: 1: color name, 2: contrast ratio such as 7.1:1 */
                   __("%1$s (contrast %2$s)", "bears-accessibility"),
                   p.name || p.slug,
                   ratioText(p.ratio),
@@ -96,11 +96,11 @@ const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, require
       )}
 
       {closest && (
-        <p>
+        <div className="bears-contrast-fix__closest">
           <Button variant="secondary" onClick={() => setChoice({ color: closest })}>
-            {__("Use the closest compliant colour", "bears-accessibility")}
+            {__("Use the closest compliant color", "bears-accessibility")}
           </Button>
-        </p>
+        </div>
       )}
 
       <p className="bears-contrast-fix__ratio" aria-live="polite">
@@ -114,7 +114,7 @@ const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, require
       </p>
 
       <details className="bears-contrast-fix__custom">
-        <summary>{__("Choose another colour", "bears-accessibility")}</summary>
+        <summary>{__("Choose another color", "bears-accessibility")}</summary>
         <ColorPicker color={choice.color} onChange={(val) => setChoice({ color: val })} />
       </details>
 
@@ -127,7 +127,7 @@ const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, require
       <ApplyButton
         onClick={apply}
         disabled={tooLow}
-        hint={__("Pick a colour with enough contrast first.", "bears-accessibility")}
+        hint={__("Pick a color with enough contrast first.", "bears-accessibility")}
       />
     </div>
   );

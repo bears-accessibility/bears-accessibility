@@ -14,14 +14,39 @@ import { SEVERITY } from "../core/settings";
 import { calculateContrast, colorDistance, getParentWithBackground, suggestAccessibleColor } from "../ColorHelper";
 
 const REQUIRED = 3;
+
+/**
+ * Colors BEARS itself applied and already checked (contrast >= 3:1 against
+ * the measured page). Keyed by block; the value is the block's color
+ * attributes right after the fix. While they are unchanged the button is
+ * known to be fine – the rendered canvas may still show the old color for a
+ * moment (theme transitions, re-render), which made the card stay.
+ */
+const applied = new Map();
+const colorSignature = (attrs = {}) =>
+  JSON.stringify([attrs.backgroundColor || "", attrs.textColor || "", attrs.gradient || "", attrs.style?.color || {}, attrs.style?.border?.color || ""]);
 const TEXT_REQUIRED = 4.5;
 const MAX_SWATCHES = 6;
 
 const visible = (color) => !!color && !/rgba\([^)]*,\s*0\)$/.test(color.replace(/\s/g, "")) && color !== "transparent";
 const ratioText = (ratio) => `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`;
 
-/** Colours of a rendered button: { fill, page, text } or null. */
-const measure = (block, iframeBody) => {
+/**
+ * Colors the block itself asks for (preset slug or custom value). Read from
+ * the attributes, so a fix is seen at once – the rendered button may still
+ * be animating to its new color (themes add CSS transitions to buttons).
+ */
+const fromAttributes = (block, palette) => {
+  const a = block.attributes || {};
+  const preset = (slug) => palette.find((p) => p.slug === slug)?.color;
+  return {
+    fill: (a.backgroundColor && preset(a.backgroundColor)) || a.style?.color?.background || null,
+    text: (a.textColor && preset(a.textColor)) || a.style?.color?.text || null,
+  };
+};
+
+/** Colors of a rendered button: { fill, page, text } or null. */
+const measure = (block, iframeBody, palette = []) => {
   const wrapper = iframeBody?.querySelector(`[data-block="${block.clientId}"]`);
   const link = wrapper?.querySelector(".wp-block-button__link") || wrapper;
   if (!link) return null;
@@ -40,12 +65,15 @@ const measure = (block, iframeBody) => {
       return null; // text-only button: the text contrast rules apply
     }
   }
-  return { fill, page, text: style.color, kind };
+  // The block's own colors win over the rendered ones (see fromAttributes).
+  const own = fromAttributes(block, palette);
+  if (kind === "background" && own.fill && !/gradient/i.test(own.fill)) fill = own.fill;
+  return { fill, page, text: own.text || style.color, kind };
 };
 
 /**
- * Text colour that stays readable on `fill`: the current one if it is good
- * enough, otherwise the best palette colour, otherwise white or black.
+ * Text color that stays readable on `fill`: the current one if it is good
+ * enough, otherwise the best palette color, otherwise white or black.
  */
 const readableText = (fill, current, palette) => {
   if (calculateContrast(current, fill) >= TEXT_REQUIRED) return { color: current, keep: true };
@@ -59,7 +87,7 @@ const readableText = (fill, current, palette) => {
   return { color: white >= black ? "#ffffff" : "#000000" };
 };
 
-/** A tiny button drawn in the chosen colours (what the visitor will see). */
+/** A tiny button drawn in the chosen colors (what the visitor will see). */
 const MiniButton = ({ fill, text, label, outline = false }) => (
   <span
     className="bears-mini-button"
@@ -75,7 +103,7 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
   const isBorder = colors.kind === "border";
   const label = (block.attributes.text?.toString?.() || "").replace(/<[^>]+>/g, "").trim().slice(0, 18) || "Aa";
 
-  // Every theme colour that stands out from the page; the text colour is
+  // Every theme color that stands out from the page; the text color is
   // adjusted with it when needed (a dark button gets light text, and so on).
   const options = palette
     .filter((p) => typeof p.color === "string" && /^#|^rgb/i.test(p.color))
@@ -88,7 +116,7 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
   const closestColor = suggestAccessibleColor(colors.fill, colors.page, REQUIRED + 0.3) || suggestAccessibleColor(colors.fill, colors.page, REQUIRED);
   const closest = closestColor
     ? {
-        name: __("Closest to the current colour", "bears-accessibility"),
+        name: __("Closest to the current color", "bears-accessibility"),
         color: closestColor,
         ratio: calculateContrast(closestColor, colors.page),
         text: isBorder ? { color: colors.text, keep: true } : readableText(closestColor, colors.text, palette),
@@ -98,10 +126,10 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
 
   const [choice, setChoice] = useState(all[0] || null);
 
-  // Free choice, as on the text contrast cards: any colour, checked live.
+  // Free choice, as on the text contrast cards: any color, checked live.
   const custom = (color) => ({
     custom: true,
-    name: __("Your colour", "bears-accessibility"),
+    name: __("Your color", "bears-accessibility"),
     color,
     ratio: calculateContrast(color, colors.page),
     text: isBorder ? { color: colors.text, keep: true } : readableText(color, colors.text, palette),
@@ -113,6 +141,7 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
     const color = { ...style.color };
     if (isBorder) {
       style.border = { ...style.border, color: choice.slug ? `var:preset|color|${choice.slug}` : choice.color };
+      applied.set(block.clientId, colorSignature({ ...block.attributes, style }));
       updateBlockAttributes(block.clientId, { style });
       HighlightBlock(block, iframeBody, false);
       return;
@@ -136,6 +165,7 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
       }
     }
     attrs.style = { ...style, color };
+    applied.set(block.clientId, colorSignature({ ...block.attributes, ...attrs }));
     updateBlockAttributes(block.clientId, attrs);
     HighlightBlock(block, iframeBody, false);
   };
@@ -144,12 +174,12 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
     <div className="bears-contrast-fix">
       <p>
         {isBorder
-          ? __("Choose a border colour that stands out from the page.", "bears-accessibility")
-          : __("Choose a button colour that stands out from the page. BEARS adjusts the text colour if needed.", "bears-accessibility")}
+          ? __("Choose a border color that stands out from the page.", "bears-accessibility")
+          : __("Choose a button color that stands out from the page. BEARS adjusts the text color if needed.", "bears-accessibility")}
       </p>
       {all.length > 0 ? (
         <fieldset className="bears-contrast-fix__options">
-          <legend className="screen-reader-text">{__("Button colour", "bears-accessibility")}</legend>
+          <legend className="screen-reader-text">{__("Button color", "bears-accessibility")}</legend>
           {all.map((o) => (
             <Button
               key={o.slug || "closest"}
@@ -166,18 +196,18 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
                     __("Contrast %s", "bears-accessibility"),
                     ratioText(o.ratio),
                   )}
-                  {!o.text.keep && ` · ${__("text colour adjusted", "bears-accessibility")}`}
+                  {!o.text.keep && ` · ${__("text color adjusted", "bears-accessibility")}`}
                 </span>
               </span>
             </Button>
           ))}
         </fieldset>
       ) : (
-        <p>{__("No suitable theme colour was found. Choose a colour below.", "bears-accessibility")}</p>
+        <p>{__("No suitable theme color was found. Choose a color below.", "bears-accessibility")}</p>
       )}
 
       <details className="bears-contrast-fix__custom" open={all.length === 0 || undefined}>
-        <summary>{__("Choose another colour", "bears-accessibility")}</summary>
+        <summary>{__("Choose another color", "bears-accessibility")}</summary>
         <ColorPicker color={choice?.custom ? choice.color : colors.fill} onChange={(val) => setChoice(custom(val))} />
         {choice?.custom && (
           <p className="bears-contrast-fix__ratio" aria-live="polite">
@@ -201,7 +231,7 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
       <ApplyButton
         onClick={apply}
         disabled={!choice || tooLow}
-        hint={__("Pick a colour with enough contrast first.", "bears-accessibility")}
+        hint={__("Pick a color with enough contrast first.", "bears-accessibility")}
       />
     </div>
   );
@@ -209,7 +239,9 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
 
 const ButtonContrast = (block, iframeBody, ctx) => {
   if (block.name !== "core/button" || !iframeBody) return null;
-  const colors = measure(block, iframeBody);
+  // Fixed by BEARS and not changed since: no need to read the canvas again.
+  if (applied.get(block.clientId) === colorSignature(block.attributes)) return null;
+  const colors = measure(block, iframeBody, ctx.editorSettings?.colors || []);
   if (!colors) return null;
   let ratio;
   try {

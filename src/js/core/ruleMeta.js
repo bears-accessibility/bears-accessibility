@@ -91,7 +91,7 @@ export const RULE_META = {
     title: __("This table has no caption", "bears-accessibility"),
     impact: __("A caption tells users what the table is about before they read it.", "bears-accessibility"),
   },
-  SmallTextContrast: {
+  NormalTextContrast: {
     category: "text",
     wcag: "1.4.3",
     level: "AA",

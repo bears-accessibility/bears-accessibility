@@ -4,7 +4,7 @@ Tags: accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ It is made for everyday editors, not accessibility experts: no reports to read, 
 * **Links** – empty links, "click here" and "Read more" texts, URLs as link text, the same text leading to different pages, file links, links opening a new tab.
 * **Headings** – empty or too long headings, a second H1, skipped heading levels, vague headings, paragraphs that look like headings.
 * **Tables** – missing header row or column, missing caption, layout tables.
-* **Text** – too small font size, too low colour contrast for normal and large text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing.
+* **Text** – too small font size, too low color contrast for normal and large-scale text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing.
 * **Buttons and links** – buttons that are hard to see against the page, links and buttons without an address.
 * **Media** – audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs, autoplaying videos), videos without captions, embedded content without a title.
 * **Language** – passages in another language without language markup, page language mismatch.
@@ -124,12 +124,23 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * The rule-based checks do not store or send anything.
 * AI check results are stored per post in the `_bears_ai_audit` post meta (suggestions, verdicts and dismissed issues), so they are still there after reloading the editor. Saving them does not create a revision or change the post content.
 * "Fix later" marks are stored per post in the `_bears_postponed` post meta, in the same way.
-* "This is not a problem here" marks of rule-based checks are stored in the block itself (a hidden block attribute) and saved with the post.
+* "This is not a problem here" marks of rule-based checks are stored per post in the `_bears_reviewed` post meta, at once, without saving the post. (Marks from version 1.3.0, kept in a hidden block attribute, are still read.)
 * AI responses are cached in transients for a limited time; the list of available models is cached for 12 hours.
 * BEARS stores no data about visitors and sets no cookies.
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.3.1 =
+* "This is not a problem here" is kept at once, without saving the post; it counts as dismissed, not as fixed. Marks from 1.3.0 are still read.
+* When you reach the end with unsaved fixes, BEARS reminds you to save, with a Save button. BEARS never saves by itself.
+* Only the current issue's block is outlined; outlines of postponed or fixed issues are removed, also when the panel is closed.
+* Fixed: after a button color fix the card moved on only at the second click.
+* Hungarian wording and quotation marks improved.
+* The text contrast rules are named as in WCAG: contrast for normal text and for large-scale text.
+* Fixed: the contrast line could touch the "Use the closest compliant color" button.
+* Fixed: extra space under one-line rows in the "Fix later" list.
+* American English spelling throughout ("color").
 
 = 1.3.0 =
 * New checks, all rule-based: paragraphs that look like a list (converted to a List block), underlined text that is not a link, justified text, empty paragraphs used as spacing, links and buttons without an address, embedded content without a title, audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs are measured, autoplaying videos without controls), videos without captions, and buttons that are hard to see against the page.
@@ -141,7 +152,7 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * New: "This is not a problem here" marks are tied to the content: when the block changes, the issue is checked again.
 * New: every card has the same structure, with a "Recommended fix" section, before/after previews and short facts (for example site and content language, GIF running time).
 * New: on phones, each card shows the issue in its context ("In the post").
-* New: the button contrast fix offers theme colours with a preview, the closest colour and a free colour picker; the text colour is adjusted when needed.
+* New: the button contrast fix offers theme colors with a preview, the closest color and a free color picker; the text color is adjusted when needed.
 * Improved: Settings → BEARS shows a status list, test results as labels, and plain explanations of provider errors (no quota, overloaded, invalid key, retired model).
 * Improved: a chosen AI model is really used. BEARS stays with its provider and retries without "temperature" when another model answered.
 * Improved: "Check again" asks the AI anew; the AI row says when the last check ran.
@@ -152,9 +163,9 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 = 1.2.0 =
 * New: numbers read from an image of text (times, phone numbers, prices) are highlighted in the preview, next to a large copy of the image, so they can be checked before applying.
 * New: when the AI is unsure whether an image is decorative or informative, BEARS asks you; unticking "Decorative image" fills in the description the AI prepared.
-* New: contrast fix offers the readable colours of your theme, the closest compliant colour and the live contrast ratio.
+* New: contrast fix offers the readable colors of your theme, the closest compliant color and the live contrast ratio.
 * New: font size fix offers the sizes of your theme as buttons, starting from 16 px.
-* New: vague headings ("More information", "Details") and generic alt texts ("image", "photo") are recognised without AI too, in several languages.
+* New: vague headings ("More information", "Details") and generic alt texts ("image", "photo") are recognized without AI too, in several languages.
 * New: link sentences keep their bold or italic formatting when rewritten by AI.
 * New: if one AI model keeps giving unusable rewrites, BEARS asks another one.
 * New: with AI turned off, the results of the last AI check stay visible (read-only).
@@ -188,7 +199,7 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * New: Settings → BEARS – automatic or custom model order per task, with a test button.
 * New: compact panel with Structure and Meaning status; issue cards sorted by severity with plain-language explanations and WCAG references.
 * New: severities (error / warning / suggestion); only errors block saving.
-* New: closest compliant colour button for contrast issues; font size fix starts from a readable 16 px.
+* New: closest compliant color button for contrast issues; font size fix starts from a readable 16 px.
 * New: Hungarian translation.
 * New: uninstall removes settings, post meta and cached data.
 * Fix: the panel reappears immediately after leaving the code editor.

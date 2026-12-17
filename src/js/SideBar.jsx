@@ -5,7 +5,7 @@ import { countPhrase } from "./core/countPhrase";
 import { useState, useEffect, useMemo, useRef } from "@wordpress/element";
 import { useProblems } from "./useProblems";
 import { useSelect, useDispatch } from "@wordpress/data";
-import HighlightBlock, { markText } from "./HighlightBlock";
+import HighlightBlock, { markText, clearHighlights } from "./HighlightBlock";
 import "../index.scss";
 import IssueCard, { IssueNav } from "./IssueCard";
 import Summary from "./Summary";
@@ -41,7 +41,7 @@ const useFitHeight = (ref) => {
     if (!parent) return undefined;
     // Geometry only (idempotent): from the panel's top to the bottom of the
     // editor's container, minus its padding and anything placed after the
-    // panel. Never derived from scrollHeight, which popovers (colour picker)
+    // panel. Never derived from scrollHeight, which popovers (color picker)
     // can inflate and which would make the panel shrink step by step.
     const fit = () => {
       // Low screens (phones, small windows): no fixed top; the whole panel
@@ -149,10 +149,10 @@ const SideBar = ({ iframeBody }) => {
   }, []);
 
   useEffect(() => {
+    // Only the current card's block is outlined: clear everything first (also
+    // blocks of fixed or postponed issues, which are no longer in the queue).
+    clearHighlights(iframeBody);
     if (problems.length === 0 || currentIndex > problems.length - 1) return;
-    problems.forEach((problem) =>
-      HighlightBlock(problem.block, iframeBody, false),
-    );
 
     HighlightBlock(problems[currentIndex].block, iframeBody, true, problems[currentIndex].severity);
     markText(problems[currentIndex].block, iframeBody, problems[currentIndex].mark);

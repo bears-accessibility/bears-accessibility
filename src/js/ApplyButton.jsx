@@ -10,6 +10,7 @@ import { Button } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import { __ } from "@wordpress/i18n";
 import { check } from "@wordpress/icons";
+import { requestRecheck } from "./core/recheck";
 
 const ApplyButton = ({ onClick, disabled = false, hint, label }) => {
   const [showHint, setShowHint] = useState(false);
@@ -34,6 +35,8 @@ const ApplyButton = ({ onClick, disabled = false, hint, label }) => {
           }
           setShowHint(false);
           const result = onClick?.();
+          // Checks that read the rendered canvas see the fix only after it re-renders.
+          requestRecheck();
           if (result !== false) {
             createSuccessNotice(__("Fixed.", "bears-accessibility"), {
               type: "snackbar",

@@ -416,28 +416,34 @@ msgid_plural "%d accessibility errors are still in this post. Some visitors may 
 msgstr[0] "Még %d akadálymentességi hiba van a bejegyzésben. Emiatt egyes látogatók nem tudják használni az oldalt."
 msgstr[1] "Még %d akadálymentességi hiba van a bejegyzésben. Emiatt egyes látogatók nem tudják használni az oldalt."
 
+msgid "This page has unsaved changes."
+msgstr "Az oldalon mentetlen változtatások találhatók."
+
+msgid "Save"
+msgstr "Mentés"
+
 msgid "This is not a problem here"
 msgstr "Ez itt nem hiba"
 
-msgid "Colours from your theme that are easy to read here"
+msgid "Colors from your theme that are easy to read here"
 msgstr "A témád színei közül ezek itt jól olvashatók"
 
 msgid "%1$s (contrast %2$s)"
 msgstr "%1$s (kontraszt: %2$s)"
 
-msgid "Use the closest compliant colour"
+msgid "Use the closest compliant color"
 msgstr "Legközelebbi megfelelő szín"
 
 msgid "Contrast: %1$s (needed: %2$s)"
 msgstr "Kontraszt: %1$s (szükséges: %2$s)"
 
-msgid "Choose another colour"
+msgid "Choose another color"
 msgstr "Másik szín választása"
 
 msgid "The contrast is still too small!"
 msgstr "A kontraszt még mindig túl kicsi!"
 
-msgid "Pick a colour with enough contrast first."
+msgid "Pick a color with enough contrast first."
 msgstr "Előbb válassz elég kontrasztos színt."
 
 msgid "Great work!"
@@ -578,8 +584,8 @@ msgstr "Ezek az utolsó AI-ellenőrzés eredményei, új ellenőrzés nem indul.
 
 msgid "%d change since the last check"
 msgid_plural "%d changes since the last check"
-msgstr[0] "%d változás az ellenőrzés óta"
-msgstr[1] "%d változás az ellenőrzés óta"
+msgstr[0] "Az utolsó ellenőrzés óta %d változás történt"
+msgstr[1] "Az utolsó ellenőrzés óta %d változás történt"
 
 msgid "%d suggestion found"
 msgid_plural "%d suggestions found"
@@ -651,28 +657,28 @@ msgstr "A címsor nem illik az alatta lévő tartalomhoz."
 msgid "This paragraph looks like a heading but is not marked up as one."
 msgstr "Ez a bekezdés címsornak látszik, de nincs címsorként jelölve."
 
-msgid "Closest to the current colour"
+msgid "Closest to the current color"
 msgstr "A jelenlegihez legközelebbi szín"
 
-msgid "Your colour"
+msgid "Your color"
 msgstr "Saját szín"
 
-msgid "Choose a border colour that stands out from the page."
+msgid "Choose a border color that stands out from the page."
 msgstr "Válassz olyan keretszínt, amely jól elválik az oldal hátterétől."
 
-msgid "Choose a button colour that stands out from the page. BEARS adjusts the text colour if needed."
+msgid "Choose a button color that stands out from the page. BEARS adjusts the text color if needed."
 msgstr "Válassz olyan gombszínt, amely jól elválik az oldal hátterétől. A szöveg színét a BEARS szükség esetén igazítja."
 
-msgid "Button colour"
+msgid "Button color"
 msgstr "Gombszín"
 
 msgid "Contrast %s"
 msgstr "Kontraszt: %s"
 
-msgid "text colour adjusted"
+msgid "text color adjusted"
 msgstr "a szöveg színe igazítva"
 
-msgid "No suitable theme colour was found. Choose a colour below."
+msgid "No suitable theme color was found. Choose a color below."
 msgstr "A téma színei között nincs megfelelő. Válassz színt lent."
 
 msgid "The button stands out from the page with a contrast of only %s (needed: 3:1)."
@@ -910,10 +916,10 @@ msgid "This text looks like a list, but it is not a List block."
 msgstr "Ez a szöveg listának látszik, de nem Lista blokk."
 
 msgid "Screen readers announce a real list and how many items it has, so users know what to expect. Typed dashes or numbers are read as plain text."
-msgstr "A képernyőolvasók bemondják, ha valódi listáról van szó, és hány eleme van, így a felhasználó tudja, mire számítson. A begépelt kötőjeleket vagy számokat sima szövegként olvassák fel."
+msgstr "Ha a felsorolás valódi Lista blokk, a képernyőolvasó felolvassa, hogy listáról van szó, és hány eleme van, így a felhasználó tudja, mire számíthat. A kézzel begépelt kötőjeleket vagy számokat viszont csak sima szövegként olvassa fel."
 
-msgid "Use bold or italics instead if you want to emphasise text."
-msgstr "Ha ki akarsz emelni valamit, használj inkább félkövért vagy dőltet."
+msgid "Use bold or italics instead if you want to emphasize text."
+msgstr "Ha ki akarsz emelni valamit, használj helyette inkább félkövér vagy dőlt stílust."
 
 msgid "Remove the underline"
 msgstr "Aláhúzás eltávolítása"
@@ -970,8 +976,8 @@ msgstr[1] "Üres bekezdések törlése"
 
 msgid "%d empty paragraph is used as spacing"
 msgid_plural "%d empty paragraphs are used as spacing"
-msgstr[0] "%d üres bekezdés szolgál térközként"
-msgstr[1] "%d üres bekezdés szolgál térközként"
+msgstr[0] "%d üres bekezdés térközként szolgál"
+msgstr[1] "%d üres bekezdés térközként szolgál"
 
 msgid "Long text is usually a paragraph, not a heading. Make it a paragraph, or shorten it in the editor."
 msgstr "A hosszú szöveg általában bekezdés, nem címsor. Alakítsd bekezdéssé, vagy rövidítsd le a szerkesztőben."
@@ -1397,7 +1403,7 @@ msgid "This large text is hard to read"
 msgstr "Ez a nagy szöveg nehezen olvasható"
 
 msgid "This looks like a list"
-msgstr "Ez listának látszik"
+msgstr "Ez egy listának látszik"
 
 msgid "Screen reader users won't know it is a list or how many items it has."
 msgstr "A képernyőolvasót használók nem tudják meg, hogy ez lista, és hány eleme van."
@@ -1415,7 +1421,7 @@ msgid "Screen readers announce each empty line as \"blank\"."
 msgstr "A képernyőolvasó minden üres sornál azt mondja: „üres”."
 
 msgid "This text is justified"
-msgstr "Ez a szöveg sorkizárt"
+msgstr "Ez a szöveg sorkizárt formázást használ"
 
 msgid "Uneven gaps between words make reading harder, especially with dyslexia."
 msgstr "Az egyenetlen szóközök nehezítik az olvasást, főleg diszlexiával."

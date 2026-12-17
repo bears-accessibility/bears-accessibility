@@ -1,5 +1,5 @@
 /**
- * Unit tests for the deterministic parts (pre-filters, edits, colour).
+ * Unit tests for the deterministic parts (pre-filters, edits, color).
  * Run: npm run test:unit
  */
 window.bearsAccessibility = { lang: { site: "hu-HU", post: "" }, ai: { available: true } };
@@ -144,7 +144,7 @@ describe("helpers", () => {
     expect(toPlainText("<strong>Hello</strong>&nbsp; world")).toBe("Hello world");
   });
 
-  test("closest compliant colour", () => {
+  test("closest compliant color", () => {
     const c = suggestAccessibleColor("#7a9cc6", "#ffffff", 4.5);
     expect(calculateContrast(c, "#ffffff")).toBeGreaterThanOrEqual(4.5);
   });
@@ -493,7 +493,7 @@ describe("new-tab note is written in the content language", () => {
     expect(newTabNote("de")).toBe("öffnet in neuem Tab");
     expect(newTabNote("xx")).toBe("opens in a new tab");
   });
-  it("recognises the added note, so the warning goes away", () => {
+  it("recognizes the added note, so the warning goes away", () => {
     for (const text of ["online foglalás (új lapon nyílik)", "Buchung (öffnet in neuem Tab)", "Booking (opens in a new tab)"]) {
       const block = { name: "core/paragraph", clientId: "p", attributes: { content: `<a href="https://x.hu" target="_blank">${text}</a>` } };
       const links = extractLinks(block);

@@ -44,7 +44,7 @@ export const buildDocumentContext = (allBlocks, { postTitle = "" } = {}) => {
     return texts.get(block.clientId);
   };
 
-  /** Text of neighbouring text blocks (skips containers / media). */
+  /** Text of neighboring text blocks (skips containers / media). */
   const surroundingText = (block, { maxChars = 600 } = {}) => {
     const i = order.get(block.clientId);
     const collect = (step) => {

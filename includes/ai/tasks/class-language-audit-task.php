@@ -3,7 +3,7 @@
  * R4 – Language of parts (WCAG 3.1.2).
  *
  * BATCH task: the editor runs a local language detector (franc, trigram based)
- * on sentences / quoted / emphasised segments and sends ONLY the blocks that
+ * on sentences / quoted / emphasized segments and sends ONLY the blocks that
  * contain likely foreign passages, in ONE request. The model returns the exact
  * substrings to mark and their BCP 47 language tags.
  *
@@ -35,7 +35,7 @@ You identify passages whose human language differs from the page language, for W
 
 Mark a passage only if a screen reader would mispronounce it with the page language voice: quotations, titles of works, sentences or phrases in another language.
 Do NOT mark (WCAG 3.1.2 exceptions):
-- proper names (people, places, organisations, brands, products), even if foreign;
+- proper names (people, places, organizations, brands, products), even if foreign;
 - technical terms and abbreviations used in the page language (e.g. "WordPress", "plugin", "e-mail", "PDF");
 - loanwords and phrases that are part of the page language's vernacular (e.g. "fair play", "know-how", "status quo");
 - single words of indeterminate language, code, URLs, e-mail addresses, numbers.

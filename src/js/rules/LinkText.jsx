@@ -7,6 +7,7 @@
  *  3. on-demand AI suggestion for a single link from the fix component
  */
 import { useState } from "@wordpress/element";
+import { quote } from "../core/text";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, Notice, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
@@ -372,7 +373,7 @@ const LinkText = (block, iframeBody, ctx) => {
       // The exact words are marked inside the paragraph, not only the block.
       mark: link.text,
       facts: [
-        [__("Current link text", "bears-accessibility"), `“${link.text || "—"}”`],
+        [__("Current link text", "bears-accessibility"), quote(link.text || "—")],
         [__("Destination", "bears-accessibility"), link.href || __("Not set", "bears-accessibility")],
       ],
     });

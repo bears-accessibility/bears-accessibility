@@ -6,7 +6,7 @@ Author:            Kristóf Varga, Balázs Csontos
 Author URI:        https://github.com/bears-accessibility
 Tags:              accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
-Version:           1.3.0
+Version:           1.3.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:       bears-accessibility
@@ -99,6 +99,7 @@ class Bears_Accessibility_Repair_System {
 			'postId'             => $post_id,
 			'auditCache'         => AI\Rest_Controller::audit_cache( $post_id ),
 			'postponed'          => AI\Rest_Controller::postponed( $post_id ),
+			'reviewed'           => AI\Rest_Controller::reviewed( $post_id ),
 			'generalSettingsUrl' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php#WPLANG' ) : '',
 			'lang'   => array(
 				'site' => str_replace( '_', '-', self::site_locale() ),

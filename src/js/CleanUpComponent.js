@@ -1,14 +1,10 @@
 import { useDispatch } from "@wordpress/data";
+import { clearHighlights } from "./HighlightBlock";
 
 const CleanUpComponent = ({ iframeBody }) => {
   const { unlockPostSaving } = useDispatch("core/editor");
 
-  iframeBody
-    .querySelector(".bears-accessibility-highlighted-block")
-    ?.classList.remove("bears-accessibility-highlighted-block");
-  iframeBody
-    .querySelectorAll(".bears-accessibility-highlighted-text")
-    .forEach((el) => el.classList.remove("bears-accessibility-highlighted-text"));
+  clearHighlights(iframeBody);
 
   unlockPostSaving("problems-lock");
   return null;

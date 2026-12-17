@@ -1,7 +1,7 @@
 <?php
 /**
  * Connection test used by Settings → BEARS ("Test" button).
- * Tiny prompt; for vision a 24×24 two-colour PNG is attached.
+ * Tiny prompt; for vision a 24×24 two-color PNG is attached.
  *
  * @package Bears\Accessibility
  */
@@ -41,7 +41,7 @@ final class Probe_Task extends Task {
 
 	public function prepare( array $input ) {
 		return array(
-			'prompt' => $this->vision ? 'Which two colours does the attached image contain?' : 'Reply with the word OK.',
+			'prompt' => $this->vision ? 'Which two colors does the attached image contain?' : 'Reply with the word OK.',
 			'files'  => $this->vision ? array( self::TEST_PNG ) : array(),
 		);
 	}

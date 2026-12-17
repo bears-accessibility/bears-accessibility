@@ -9,6 +9,8 @@ export const settings = {
   auditCache: raw.auditCache || null,
   /** "Fix later" marks of this post (see core/postponed.js). */
   postponed: Array.isArray(raw.postponed) ? raw.postponed : [],
+  /** "Not a problem here" marks of rule-based checks (see core/reviewed.js). */
+  reviewed: Array.isArray(raw.reviewed) ? raw.reviewed : [],
   generalSettingsUrl: raw.generalSettingsUrl || "",
   lang: {
     site: raw.lang?.site || "",

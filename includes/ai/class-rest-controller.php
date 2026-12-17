@@ -80,6 +80,19 @@ final class Rest_Controller {
 			)
 		);
 
+		// "Not a problem" marks of rule-based checks (decisions, saved at once).
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/reviewed/(?P<id>\d+)',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'save_reviewed' ),
+				'permission_callback' => static function ( WP_REST_Request $request ) {
+					return current_user_can( 'edit_post', (int) $request['id'] );
+				},
+			)
+		);
+
 		// "Fix later" marks of a post (rule-based checks too, so not tied to AI).
 		register_rest_route(
 			self::NAMESPACE_V1,
@@ -97,8 +110,21 @@ final class Rest_Controller {
 	/** Post meta key of the "Fix later" marks (rule + block content fingerprint). */
 	const POSTPONED_META = '_bears_postponed';
 
+	/** Post meta key of the "This is not a problem here" marks of rule-based checks (since 1.3.1). */
+	const REVIEWED_META = '_bears_reviewed';
+
 	/** Stores the "Fix later" marks of a post (immediately; no revision, post not marked as changed). */
 	public function save_postponed( WP_REST_Request $request ) {
+		return self::save_marks( $request, self::POSTPONED_META, 300 );
+	}
+
+	/** Stores the "not a problem" marks of a post (immediately; they are decisions, not content). */
+	public function save_reviewed( WP_REST_Request $request ) {
+		return self::save_marks( $request, self::REVIEWED_META, 500 );
+	}
+
+	/** Shared: a list of short string marks in one post meta row. */
+	private static function save_marks( WP_REST_Request $request, string $meta_key, int $limit ) {
 		$post_id = (int) $request['id'];
 		$data    = $request->get_json_params();
 		if ( ! get_post( $post_id ) ) {
@@ -110,21 +136,30 @@ final class Rest_Controller {
 				$marks[] = mb_substr( sanitize_text_field( $mark ), 0, 200 );
 			}
 		}
-		$marks = array_slice( array_values( array_unique( $marks ) ), -300 );
+		$marks = array_slice( array_values( array_unique( $marks ) ), -$limit );
 		if ( $marks ) {
-			update_post_meta( $post_id, self::POSTPONED_META, wp_slash( wp_json_encode( $marks ) ) );
+			update_post_meta( $post_id, $meta_key, wp_slash( wp_json_encode( $marks ) ) );
 		} else {
-			delete_post_meta( $post_id, self::POSTPONED_META );
+			delete_post_meta( $post_id, $meta_key );
 		}
 		return new WP_REST_Response( array( 'saved' => count( $marks ) ), 200 );
 	}
 
+	/** "Not a problem" marks for the editor. */
+	public static function reviewed( int $post_id ): array {
+		return self::marks( $post_id, self::REVIEWED_META );
+	}
+
 	/** "Fix later" marks for the editor. */
 	public static function postponed( int $post_id ): array {
+		return self::marks( $post_id, self::POSTPONED_META );
+	}
+
+	private static function marks( int $post_id, string $meta_key ): array {
 		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
 			return array();
 		}
-		$marks = json_decode( (string) get_post_meta( $post_id, self::POSTPONED_META, true ), true );
+		$marks = json_decode( (string) get_post_meta( $post_id, $meta_key, true ), true );
 		return is_array( $marks ) ? array_values( array_filter( $marks, 'is_string' ) ) : array();
 	}
 

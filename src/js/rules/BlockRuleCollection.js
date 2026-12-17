@@ -27,7 +27,7 @@ export { default as TableHeader } from "./TableHeader"; // R5 + AI batch verdict
 export { default as TableCaption } from "./TableCaption"; // + AI caption
 
 // Text – WCAG 1.4.3 / 1.4.4
-export { default as SmallTextContrast } from "./SmallTextContrast";
+export { default as NormalTextContrast } from "./NormalTextContrast";
 export { default as LargeTextContrast } from "./LargeTextContrast";
 export { default as SmallFontSize } from "./SmallFontSize";
 

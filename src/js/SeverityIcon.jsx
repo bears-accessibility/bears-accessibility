@@ -1,5 +1,5 @@
 /**
- * Severity shown by shape as well as colour (WCAG 1.4.1): a filled circle for
+ * Severity shown by shape as well as color (WCAG 1.4.1): a filled circle for
  * errors, a triangle for warnings, an "i" for suggestions.
  */
 import { SVG, Path, Circle } from "@wordpress/primitives";

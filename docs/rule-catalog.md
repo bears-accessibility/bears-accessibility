@@ -1,8 +1,8 @@
-# BEARS rule catalogue
+# BEARS rule catalog
 
-The checks of BEARS, organised by WCAG 2.2 success criterion. Each check runs in the block editor, explains the problem in plain language and offers a fix that the editor approves. AI (optional, WordPress 7.0+) only adds suggestions; every check also works without it unless noted.
+The checks of BEARS, organized by WCAG 2.2 success criterion. Each check runs in the block editor, explains the problem in plain language and offers a fix that the editor approves. AI (optional, WordPress 7.0+) only adds suggestions; every check also works without it unless noted.
 
-Status as of **BEARS 1.3.0**. The version history is in the changelog (`readme.txt`).
+Status as of **BEARS 1.3.1**. The version history is in the changelog (`readme.txt`).
 
 - **Since:** the BEARS version in which the check first appeared (1.0 = rule-based base version, 1.1 = first version with the optional AI layer, 1.3 = rule-based checks from the WCAG checklist).
 - **Last extended:** the latest version that changed the check or its fix.
@@ -27,16 +27,16 @@ Status as of **BEARS 1.3.0**. The version history is in the changelog (`readme.t
 | 1.3.1 Info and Relationships | A | Underlined text that is not a link | UnderlinedText | 1.3 | – | – |
 | 1.3.1 Info and Relationships | – | Empty paragraphs used as spacing (replaced by a Spacer block or removed) | EmptyParagraph | 1.3 | – | – |
 | 1.4.2 Audio Control | A | Audio or video block that plays sound by itself | MediaAutoplay | 1.3 | – | – |
-| 1.4.3 Contrast (Minimum) | AA | Text and background contrast (normal and large text) | SmallTextContrast, LargeTextContrast | 1.0 | 1.2: compliant theme colours, closest compliant colour, live ratio | – |
+| 1.4.3 Contrast (Minimum) | AA | Contrast for normal text (at least 4.5:1) and for large-scale text (18 pt, or 14 pt bold; at least 3:1) | NormalTextContrast, LargeTextContrast | 1.0 | 1.2: compliant theme colors, closest compliant color, live ratio | – |
 | 1.4.4 Resize Text | AA | Font size too small | SmallFontSize | 1.0 | 1.2: theme font sizes as buttons, from 16 px | – |
-| 1.4.5 Images of Text | AA | Image that contains text (poster, timetable): the text can be put on the page as real text, a table or a list | ImgAlt (image of text) | 1.1 | 1.2: numbers highlighted for checking | recognises the text and its structure |
+| 1.4.5 Images of Text | AA | Image that contains text (poster, timetable): the text can be put on the page as real text, a table or a list | ImgAlt (image of text) | 1.1 | 1.2: numbers highlighted for checking | recognizes the text and its structure |
 | 1.4.8 Visual Presentation | AAA | Justified text (block alignment or inline style) | JustifiedText | 1.3 | – | – |
 | 1.4.11 Non-text Contrast | AA | Button background or border against the page background (3:1) | ButtonContrast | 1.3 | – | – |
 | 2.2.2 Pause, Stop, Hide | A | Animated GIF that runs longer than 5 seconds (frames and loops are measured); autoplaying video without controls | MovingMedia | 1.3 | – | – |
 | 2.4.4 Link Purpose (In Context) | A | Generic link text ("click here", "more"), URL as link text, empty link or button | LinkText | 1.1 | 1.2: sentence rewrite keeps inline formatting; another model after repeated unusable rewrites | verdict + new link text or sentence |
 | 2.4.4 / 2.4.9 Link Purpose | A / AAA | Same link text leading to different places | LinkText | 1.1 | – | suggestion |
 | 2.4.4 Link Purpose (In Context) | A | Link to a file (PDF, Office) without the file type | LinkText | 1.1 | – | – (quick fix) |
-| 2.4.6 Headings and Labels | AA | Vague or generic heading ("More information", "Details") | HeadingContent | 1.1 | 1.2: recognised rule-based in several languages, also without AI | rewrite suggestion |
+| 2.4.6 Headings and Labels | AA | Vague or generic heading ("More information", "Details") | HeadingContent | 1.1 | 1.2: recognized rule-based in several languages, also without AI | rewrite suggestion |
 | 3.1.1 Language of Page | A | Site language differs from the content language | PageLanguage | 1.1 | – | – |
 | 3.1.2 Language of Parts | AA | Foreign-language passage without language markup | LanguageOfParts | 1.1 | – | finds the passages |
 | 3.2.2 On Input | A | Link opening a new tab without telling the user | LinkText | 1.1 | – | – (quick fix, note in the content language) |
@@ -52,7 +52,7 @@ Checks that WCAG asks for and that can be found in post and page content in the 
 | 1.2.1 Audio-only and Video-only | A | Audio / video without transcript | transcript draft |
 | 1.3.1 Info and Relationships | A | Long text without headings | structure suggestion |
 | 1.3.1 Info and Relationships | A | Empty table header cell | header text suggestion |
-| 1.3.3 Sensory Characteristics | A | Instructions that rely only on shape, colour or position ("click the green button", "see the box on the right") | finds such instructions |
+| 1.3.3 Sensory Characteristics | A | Instructions that rely only on shape, color or position ("click the green button", "see the box on the right") | finds such instructions |
 | 2.4.2 Page Titled | A | Empty or generic post / page title | title suggestion |
 | 3.1.4 Abbreviations | AAA | Abbreviation not explained at first use | explanation suggestion |
 | 3.1.5 Reading Level | AAA | Text that is hard to read | simpler version |

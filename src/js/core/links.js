@@ -4,7 +4,7 @@
  */
 import { getRichTextLocations, hash, normalizeWs, parseHtml, toPlainText } from "./text";
 
-/** Generic link texts (normalised, lower case). Extend per language. */
+/** Generic link texts (normalized, lower case). Extend per language. */
 export const GENERIC_LINK_TEXTS = new Set([
   // hu
   "ide", "itt", "kattints", "kattints ide", "kattintson", "kattintson ide",
@@ -130,7 +130,7 @@ const sentenceAround = (fullText, linkText, radius = 220) => {
 };
 
 /**
- * Classify one link. `textIndex` maps normalised text -> Set(href) for the page.
+ * Classify one link. `textIndex` maps normalized text -> Set(href) for the page.
  * @return {null|{hint, certain}} certain=true: no AI needed to know it is a problem.
  */
 export const classifyLink = (link, textIndex) => {
@@ -151,7 +151,7 @@ export const classifyLink = (link, textIndex) => {
   return null;
 };
 
-/** normalised text -> Set of hrefs, over the whole document. */
+/** normalized text -> Set of hrefs, over the whole document. */
 export const buildLinkTextIndex = (links) => {
   const index = new Map();
   for (const l of links) {
