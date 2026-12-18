@@ -8,6 +8,8 @@ import ApplyButton from "../ApplyButton";
 import HeadingPreview from "../HeadingPreview";
 import { getFreshResult } from "../audit/store";
 import { headingHash } from "../audit/collectors";
+import ReviewedButton from "../ReviewedButton";
+import { isReviewed } from "../core/reviewed";
 
 const FixComponent = ({ block, iframeBody }) => {
   const { replaceBlock } = useDispatch("core/block-editor");
@@ -35,13 +37,14 @@ const FixComponent = ({ block, iframeBody }) => {
           HighlightBlock(block, iframeBody, false);
         }}
       />
+      <ReviewedButton block={block} iframeBody={iframeBody} ruleId="HeadingLength" />
     </div>
   );
 };
 
 const HeadingLength = (block, iframeBody, ctx) => {
   const isValid = () =>
-    block.name === "core/heading" && String(block.attributes.content || "").length > 120;
+    block.name === "core/heading" && String(block.attributes.content || "").length > 120 && !isReviewed(block, "HeadingLength");
 
   if (!isValid()) {
     return null;

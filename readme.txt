@@ -4,7 +4,7 @@ Tags: accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,12 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.3.3 =
+* The fix forms ask what to write, as a question with an example below, instead of naming the field (e.g. "What should the link say?" instead of "New link text"). Placeholder texts that disappear while typing were removed.
+* Table caption: the heading above the table can be used as the caption with one click.
+* "This is not a problem here" is also offered where the author may have a good reason: table caption, justified text, very long heading and long text alternative.
+* Only "Recommended fix" is bold on the issue cards; questions and labels are regular text, so the order of the card is easier to follow.
 
 = 1.3.2 =
 * Fixed: contrast checks read semi-transparent theme colors (e.g. a faint gray surface such as #0a0a0a08) and modern CSS color notations (color(), oklch(), lab(), hsl()) correctly. Before, such backgrounds could be taken for black, which reported readable text as hard to read and suggested light colors.

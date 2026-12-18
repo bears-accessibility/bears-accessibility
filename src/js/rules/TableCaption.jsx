@@ -1,6 +1,6 @@
 import { useState } from "@wordpress/element";
-import { __ } from "@wordpress/i18n";
-import { TextControl } from "@wordpress/components";
+import { __, sprintf } from "@wordpress/i18n";
+import { Button, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
@@ -10,10 +10,12 @@ import AiButton from "../ai/AiButton";
 import { useAiTask } from "../ai/useAiTask";
 import { contentLanguage } from "../core/language";
 import { isAiAvailable, SEVERITY } from "../core/settings";
-import { toPlainText } from "../core/text";
+import { quote, toPlainText } from "../core/text";
 import { isMarkedLayout } from "../core/table";
 import { getFreshResult } from "../audit/store";
 import { tableHash } from "../audit/collectors";
+import ReviewedButton from "../ReviewedButton";
+import { isReviewed } from "../core/reviewed";
 
 const tableRows = (block) =>
   ["head", "body"].flatMap((section) =>
@@ -23,6 +25,8 @@ const tableRows = (block) =>
   );
 
 const FixComponent = ({ block, iframeBody, ctx }) => {
+  // A heading right above the table usually names its content.
+  const heading = ctx?.doc?.nearestHeading ? ctx.doc.nearestHeading(block) : "";
   const [caption, setCaption] = useState("");
   const ai = useAiTask("table-caption");
   const { updateBlockAttributes } = useDispatch("core/block-editor");
@@ -49,11 +53,20 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
       )}
       <AiStatus {...ai} onRetry={() => generate(true)} />
       <TextControl
-        label={__("Table caption", "bears-accessibility")}
-        placeholder={__("Enter caption text", "bears-accessibility")}
+        label={__("What is this table about?", "bears-accessibility")}
+        help={__("A few words that name the content, e.g. “Workshop prices”.", "bears-accessibility")}
         value={caption}
         onChange={setCaption}
       />
+      {heading && caption.trim() !== heading && (
+        <Button variant="secondary" onClick={() => setCaption(heading)}>
+          {sprintf(
+            /* translators: %s: text of the heading above the table */
+            __("Use the heading above: %s", "bears-accessibility"),
+            quote(heading),
+          )}
+        </Button>
+      )}
       <ApplyButton
         onClick={() => {
           updateBlockAttributes(block.clientId, { caption: escapeHTML(caption) });
@@ -62,6 +75,7 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
         disabled={!caption.trim()}
         hint={__("Write a caption first.", "bears-accessibility")}
       />
+      <ReviewedButton block={block} iframeBody={iframeBody} ruleId="TableCaption" />
     </div>
   );
 };
@@ -73,6 +87,7 @@ const TableCaption = (block, iframeBody, ctx) => {
   }
   // A layout table is not a data table: it needs no caption either.
   if (isMarkedLayout(block.attributes)) return null;
+  if (isReviewed(block, "TableCaption")) return null;
   const verdict = getFreshResult(ctx.audit, "tables", block.clientId, tableHash(block));
   if (verdict?.layout_table && verdict.confidence >= 0.7) return null;
 

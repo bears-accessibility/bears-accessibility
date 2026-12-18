@@ -300,6 +300,7 @@ const JustifiedFix = ({ block, iframeBody }) => {
           HighlightBlock(block, iframeBody, false);
         }}
       />
+      <ReviewedButton block={block} iframeBody={iframeBody} ruleId="JustifiedText" />
     </div>
   );
 };
@@ -315,6 +316,7 @@ const justifiedLocations = (block) => {
 
 export const JustifiedText = (block, iframeBody) => {
   if (!isJustified(block.attributes) && !justifiedLocations(block).length) return null;
+  if (isReviewed(block, "JustifiedText")) return null;
   return {
     severity: SEVERITY.SUGGESTION,
     what: __("This text is justified.", "bears-accessibility"),

@@ -42,14 +42,13 @@ const LinkDestinationFix = ({ block, iframeBody, link }) => {
 
   return (
     <div>
-      <p>
-        {link.button
-          ? __("Where should this button take visitors?", "bears-accessibility")
-          : __("Where should this link take visitors?", "bears-accessibility")}
-      </p>
       <TextControl
-        label={__("Link address", "bears-accessibility")}
-        placeholder="https://"
+        label={
+          link.button
+            ? __("Where should this button take visitors?", "bears-accessibility")
+            : __("Where should this link take visitors?", "bears-accessibility")
+        }
+        help={__("A web address, e.g. https://example.org/program", "bears-accessibility")}
         type="url"
         value={url}
         onChange={setUrl}
@@ -116,17 +115,17 @@ const EmbedTitleFix = ({ block, iframeBody, frame }) => {
   const host = hostOf(frame.src);
   return (
     <div>
-      <p>
-        {host
-          ? sprintf(
-              /* translators: %s: web site, e.g. youtube.com */
-              __("Describe in a few words what this embedded content from %s is, e.g. \"Map of our office\" or \"Video: how to apply\".", "bears-accessibility"),
-              host,
-            )
-          : __("Describe in a few words what this embedded content is, e.g. \"Map of our office\" or \"Video: how to apply\".", "bears-accessibility")}
-      </p>
       <TextControl
-        label={__("Title of the embedded content", "bears-accessibility")}
+        label={
+          host
+            ? sprintf(
+                /* translators: %s: web site, e.g. youtube.com */
+                __("What is this content from %s?", "bears-accessibility"),
+                host,
+              )
+            : __("What is this embedded content?", "bears-accessibility")
+        }
+        help={__("A few words, e.g. “Map of our office” or “Video: how to apply”.", "bears-accessibility")}
         value={title}
         onChange={setTitle}
         __nextHasNoMarginBottom

@@ -30,7 +30,8 @@ const FixComponent = ({ block, iframeBody, path, span, itemId, itemHash }) => {
     <div>
       {span.reason && <p className="bears-ai-reason">{span.reason}</p>}
       <TextControl
-        label={__("Language code (e.g. en = English, de = German, la = Latin)", "bears-accessibility")}
+        label={__("Which language is it?", "bears-accessibility")}
+        help={__("Language code, e.g. en = English, de = German, la = Latin.", "bears-accessibility")}
         value={lang}
         onChange={setLang}
       />

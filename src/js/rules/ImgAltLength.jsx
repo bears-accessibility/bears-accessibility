@@ -11,6 +11,8 @@ import { isAiAvailable, SEVERITY } from "../core/settings";
 import { toPlainText } from "../core/text";
 import { IMAGE_BLOCKS } from "../core/registerExtensions";
 import { altKeyOf, imageRefOf } from "./image/imageContext";
+import ReviewedButton from "../ReviewedButton";
+import { isReviewed } from "../core/reviewed";
 
 const MAX = 125;
 
@@ -45,8 +47,7 @@ const FixComponent = ({ block, iframeBody }) => {
         </Notice>
       )}
       <TextareaControl
-        label={__("Text alternative", "bears-accessibility")}
-        placeholder={__("Enter alt text", "bears-accessibility")}
+        label={__("What does the image show?", "bears-accessibility")}
         value={alt}
         onChange={setAlt}
       />
@@ -67,6 +68,7 @@ const FixComponent = ({ block, iframeBody }) => {
         disabled={alt.length > MAX || alt.length === 0}
         hint={__("Shorten the text to 125 characters or fewer.", "bears-accessibility")}
       />
+      <ReviewedButton block={block} iframeBody={iframeBody} ruleId="ImgAltLength" />
     </div>
   );
 };
@@ -76,7 +78,7 @@ const ImgAltLength = (block, iframeBody) => {
   const isValid = (block) => {
     if (!IMAGE_BLOCKS.includes(block.name)) return false;
     if (block.name === "core/media-text" && block.attributes?.mediaType !== "image") return false;
-    return (block.attributes?.[altKeyOf(block)] || "").length > MAX;
+    return (block.attributes?.[altKeyOf(block)] || "").length > MAX && !isReviewed(block, "ImgAltLength");
   };
 
   if (!isValid(block)) {

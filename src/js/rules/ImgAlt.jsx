@@ -221,8 +221,7 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
       {!textOnPage && (
       <>
       <TextareaControl
-        label={__("Text alternative", "bears-accessibility")}
-        placeholder={__("What does the image show, or what is it for?", "bears-accessibility")}
+        label={__("What does the image show, or what is it for?", "bears-accessibility")}
         value={alt}
         onChange={setAlt}
         disabled={isDecor}

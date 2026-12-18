@@ -287,10 +287,10 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             </Notice>
           )}
           <TextControl
-            label={__("New link text", "bears-accessibility")}
+            label={__("What should the link say?", "bears-accessibility")}
             value={text}
             onChange={setText}
-            help={__("Describe the destination or action. It must still read well in the sentence.", "bears-accessibility")}
+            help={__("Say where it goes or what it does, e.g. “Map of the garden”. It must still read well in the sentence.", "bears-accessibility")}
           />
           {text.trim() && link.kind !== "button" && <Preview parts={previewReplace(link, text.trim())} />}
           {duplicate && (

@@ -40,7 +40,8 @@ const RewriteFix = ({ block, iframeBody, result, hash }) => {
       {result.reason && <p className="bears-ai-reason">{result.reason}</p>}
       <TextControl
         __nextHasNoMarginBottom
-        label={__("Suggested heading", "bears-accessibility")}
+        label={__("What should the heading say?", "bears-accessibility")}
+        help={__("Name the topic of the section, e.g. “Opening hours”.", "bears-accessibility")}
         value={text}
         onChange={setText}
       />

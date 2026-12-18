@@ -2,7 +2,7 @@
 
 The checks of BEARS, organized by WCAG 2.2 success criterion. Each check runs in the block editor, explains the problem in plain language and offers a fix that the editor approves. AI (optional, WordPress 7.0+) only adds suggestions; every check also works without it unless noted.
 
-Status as of **BEARS 1.3.2**. The version history is in the changelog (`readme.txt`).
+Status as of **BEARS 1.3.3**. The version history is in the changelog (`readme.txt`).
 
 - **Since:** the BEARS version in which the check first appeared (1.0 = rule-based base version, 1.1 = first version with the optional AI layer, 1.3 = rule-based checks from the WCAG checklist).
 - **Last extended:** the latest version that changed the check or its fix.

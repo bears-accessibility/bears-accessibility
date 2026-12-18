@@ -597,11 +597,14 @@ msgstr[1] "AI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)"
 msgid "Suggest caption with AI"
 msgstr "Felirat írása AI-val"
 
-msgid "Table caption"
-msgstr "Táblázat felirata"
+msgid "What is this table about?"
+msgstr "Miről szól ez a táblázat?"
 
-msgid "Enter caption text"
-msgstr "Írd be a feliratot"
+msgid "A few words that name the content, e.g. “Workshop prices”."
+msgstr "Néhány szó, ami megnevezi a tartalmát, pl. „Foglalkozások árai”."
+
+msgid "Use the heading above: %s"
+msgstr "A fölötte lévő címsor használata: %s"
 
 msgid "Write a caption first."
 msgstr "Előbb írj feliratot."
@@ -612,8 +615,11 @@ msgstr "A táblázatoknak legyen a tartalmukat leíró felirata."
 msgid "Screen readers cannot interpret tables without the proper structure. Table captions describe the context and general understanding of the table."
 msgstr "Megfelelő szerkezet nélkül a képernyőolvasók nem tudják értelmezni a táblázatokat. A felirat a táblázat témáját és célját írja le."
 
-msgid "Suggested heading"
-msgstr "Javasolt címsor"
+msgid "What should the heading say?"
+msgstr "Mi legyen a címsor?"
+
+msgid "Name the topic of the section, e.g. “Opening hours”."
+msgstr "Nevezd meg a szakasz témáját, pl. „Nyitvatartás”."
 
 msgid "Use this heading"
 msgstr "Ezt a címsort kérem"
@@ -720,11 +726,8 @@ msgstr "Rövidítés AI-val"
 msgid "Some information did not fit into the short alt text. Consider adding a longer description in the text near the image or in the caption."
 msgstr "Néhány információ nem fért bele a rövid alternatív szövegbe. Érdemes hosszabb leírást adni a kép melletti szövegben vagy a képaláírásban."
 
-msgid "Text alternative"
-msgstr "Alternatív szöveg"
-
-msgid "Enter alt text"
-msgstr "Írd be az alternatív szöveget"
+msgid "What does the image show?"
+msgstr "Mit mutat a kép?"
 
 msgid "%1$d characters (recommended maximum: %2$d)"
 msgstr "%1$d karakter (ajánlott legfeljebb %2$d)"
@@ -1165,11 +1168,11 @@ msgstr "Az AI így fogalmazta át a mondatot: „%s”, de benne hagyta a régi 
 msgid "The AI suggested “%s”, but those words are already in the sentence, so it would say the same thing twice. Let the AI rewrite the sentence, or write your own link text."
 msgstr "Az AI ezt javasolta: „%s”, de ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Fogalmaztasd át a mondatot az AI-val, vagy írj saját linkszöveget."
 
-msgid "New link text"
-msgstr "Új linkszöveg"
+msgid "What should the link say?"
+msgstr "Mi legyen a link szövege?"
 
-msgid "Describe the destination or action. It must still read well in the sentence."
-msgstr "Írd le a célt vagy a műveletet. A mondatban is jól kell hangzania."
+msgid "Say where it goes or what it does, e.g. “Map of the garden”. It must still read well in the sentence."
+msgstr "Mondja meg, hová visz vagy mit csinál, pl. „A kert térképe”. A mondatban is jól kell hangzania."
 
 msgid "These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link."
 msgstr "Ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Írj más szöveget, vagy helyezd át a linket a meglévő szavakra."
@@ -1201,8 +1204,8 @@ msgstr "Hová vigye ez a gomb a látogatókat?"
 msgid "Where should this link take visitors?"
 msgstr "Hová vigye ez a link a látogatókat?"
 
-msgid "Link address"
-msgstr "Link címe"
+msgid "A web address, e.g. https://example.org/program"
+msgstr "Webcím, pl. https://example.org/program"
 
 msgid "Set the link address"
 msgstr "Link címének beállítása"
@@ -1225,14 +1228,14 @@ msgstr "Link cím nélkül."
 msgid "A link without an address cannot be reached with the keyboard, and screen readers may not announce it as a link, or announce a link that does nothing."
 msgstr "A cím nélküli link billentyűzettel nem érhető el, és a képernyőolvasó vagy nem mondja be linknek, vagy olyan linket mond be, ami nem csinál semmit."
 
-msgid "Describe in a few words what this embedded content from %s is, e.g. \"Map of our office\" or \"Video: how to apply\"."
-msgstr "Írd le néhány szóban, mi ez a(z) %s oldalról beágyazott tartalom, például „Irodánk térképe” vagy „Videó: így jelentkezz”."
+msgid "What is this content from %s?"
+msgstr "Mi ez a(z) %s oldalról beágyazott tartalom?"
 
-msgid "Describe in a few words what this embedded content is, e.g. \"Map of our office\" or \"Video: how to apply\"."
-msgstr "Írd le néhány szóban, mi ez a beágyazott tartalom, például „Irodánk térképe” vagy „Videó: így jelentkezz”."
+msgid "What is this embedded content?"
+msgstr "Mi ez a beágyazott tartalom?"
 
-msgid "Title of the embedded content"
-msgstr "A beágyazott tartalom címe"
+msgid "A few words, e.g. “Map of our office” or “Video: how to apply”."
+msgstr "Néhány szó, pl. „Irodánk térképe” vagy „Videó: hogyan jelentkezz”."
 
 msgid "Write a title first."
 msgstr "Előbb írj címet."
@@ -1243,8 +1246,11 @@ msgstr "Beágyazott tartalom cím nélkül."
 msgid "Screen readers announce an embedded frame by its title. Without one, users hear only \"frame\" and cannot tell whether it is worth entering."
 msgstr "A képernyőolvasó a beágyazott keretet a címével mondja be. Cím nélkül csak annyit hall a felhasználó, hogy „keret”, és nem tudja, érdemes-e belépni."
 
-msgid "Language code (e.g. en = English, de = German, la = Latin)"
-msgstr "Nyelvkód (pl. en = angol, de = német, la = latin)"
+msgid "Which language is it?"
+msgstr "Milyen nyelvű?"
+
+msgid "Language code, e.g. en = English, de = German, la = Latin."
+msgstr "Nyelvkód, pl. en = angol, de = német, la = latin."
 
 msgid "The passage could not be marked automatically (the text changed or spans several formats). Select it and add the language manually."
 msgstr "A szakaszt nem sikerült automatikusan megjelölni (a szöveg megváltozott, vagy több formázáson nyúlik át). Jelöld ki, és add meg kézzel a nyelvét."
