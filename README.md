@@ -1,10 +1,15 @@
 # BEARS – Block Editor Accessibility Repair System
 
-A WordPress plugin that finds accessibility problems **while you edit** in the block editor and fixes them with one click – always with the editor's approval.
+A WordPress plugin that helps editors make their content accessible while they write. BEARS checks posts and pages in the block editor, explains each problem in plain language and fixes it with one click – no accessibility expertise needed.
 
-- **Rule-based checks** run in the browser, instantly, without sending anything anywhere.
-- **Optional AI checks** (WordPress 7.0+) handle what rules cannot judge: is this link text meaningful, is this heading vague, what does this image show, is this passage in another language.
-- **Nothing changes without approval.** Every fix shows a preview, and the post is only saved when you save it.
+## How it helps
+
+- **Finds problems as you write** – missing alternative texts, low contrast, empty table headers, unclear link texts, skipped headings and more, each mapped to WCAG 2.2.
+- **Fixes them in the content** – every fix shows a preview and is applied with one click; it stays in the post, nothing is added to the published page.
+- **Helps with the hard parts using AI** – alternative texts, link texts, headings, captions, transcripts of recordings and clearer wording. BEARS checks the suggestions with its rules (for example, a clearer version keeps every number), and you approve them.
+- **Works without AI too** – all rule-based checks run in the browser without sending anything anywhere. AI (WordPress 7.0+) uses the provider you connect in WordPress.
+
+BEARS supports accessibility work; it does not replace an expert review or testing with assistive technology.
 
 Version: **1.4.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
 
@@ -21,6 +26,8 @@ Version: **1.4.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ ·
 | Media | audio or video playing sound by itself, moving content that cannot be paused (GIF length measured, autoplaying video without controls), video without captions, audio without a transcript, embedded content without a title | autoplay off / controls on, captions file, Transcript section, file or link, iframe title | draft transcript of a Media Library recording (audio-capable model) |
 | Language | foreign passages without `lang`, page language mismatch | `lang` markup | detecting foreign passages |
 
+The **Fix** column works without AI; the **AI** column is what AI adds where the rules are not enough.
+
 Severities: **error** (certain WCAG failure), **warning**, **suggestion**. Saving is never blocked; before publishing, BEARS reminds the editor of the remaining issues. Issues can be marked "This is not a problem here" or postponed with "Fix later" (still counted as to do). AI can raise a suggestion to a warning but never lowers an error.
 
 The full list, by WCAG 2.2 success criterion, is in [docs/rule-catalog.md](docs/rule-catalog.md).
@@ -31,13 +38,13 @@ The interface and the explanations follow the editor's **admin language**; every
 
 ## AI and privacy
 
-AI features use the WordPress 7.0 AI Client and the provider configured under **Settings → Connectors** (e.g. Google, OpenAI, Anthropic). BEARS calls no external service by itself, and AI only runs when the editor clicks an AI button. Model order, fallbacks and timeouts can be set under **Settings → BEARS**.
+AI features use the WordPress 7.0 AI Client and the provider configured under **Settings → Connectors** (e.g. Google, OpenAI, Anthropic). BEARS calls no external service by itself, and AI only runs when the editor clicks an AI button. AI transcripts need a model that can listen to audio (e.g. Gemini); BEARS tells the editor when none of the connected models can. Model order, fallbacks and timeouts can be set under **Settings → BEARS**.
 
 AI check results (`_bears_ai_audit`), "Fix later" marks (`_bears_postponed`) and "not a problem" marks (`_bears_reviewed`) are stored per post as post meta, so they survive reloading the editor. Deleting the plugin removes all stored data. See `readme.txt` for the exact data sent to the provider.
 
 ## Install
 
-Download the release zip and upload it under **Plugins → Add New → Upload Plugin**, or clone this repository into `wp-content/plugins/bears-accessibility` and build it:
+Install **BEARS** from the WordPress.org plugin directory (**Plugins → Add New**, search for "BEARS accessibility"), or download the release zip from GitHub and upload it under **Plugins → Add New → Upload Plugin**. To build from source, clone this repository into `wp-content/plugins/bears-accessibility`:
 
 ```bash
 npm install

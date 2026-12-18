@@ -1,6 +1,6 @@
 === BEARS – Block Editor Accessibility Repair System ===
 Contributors: kristofvarga, csbalazs
-Tags: accessibility, a11y, wcag, alt text, block editor
+Tags: accessibility, wcag, alt text, block editor, ai
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,17 +8,20 @@ Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Finds accessibility problems while you edit in the block editor and fixes them with one click. Works fully without AI; AI suggestions are optional.
+Helps you make your content accessible while you write: finds problems, explains them and fixes them with one click, with AI help.
 
 == Description ==
 
-BEARS checks your posts and pages **while you write them** in the block editor, explains each problem in plain language, and offers a one-click fix. You always see a preview first, and nothing is changed without your approval.
+BEARS helps you make your posts and pages accessible **while you write them** in the block editor. It explains each problem in plain language and fixes it with one click – no accessibility expertise needed.
 
-All checks and fixes are rule-based and run in your browser: no account, payment or external service is needed. AI suggestions are an optional extra.
+* **Finds problems as you write** – missing alternative texts, low contrast, empty table headers, unclear link texts, skipped headings and more, each mapped to WCAG 2.2.
+* **Fixes them in the content** – every fix shows a preview and is applied with one click; it stays in the post, nothing is added to the published page.
+* **Helps with the hard parts using AI** – alternative texts, link texts, headings, captions, transcripts of recordings and clearer wording. BEARS checks the suggestions with its rules (for example, a clearer version keeps every number), and you approve them.
+* **Works without AI too** – all rule-based checks run in your browser without sending anything anywhere; no account, payment or external service is needed. AI (WordPress 7.0+) uses the provider you connect in WordPress.
 
-It is made for everyday editors, not accessibility experts: no reports to read, no settings to learn. Open the BEARS panel, go through the cards, and press Apply.
+BEARS supports accessibility work; it does not replace an expert review or testing with assistive technology.
 
-= What BEARS checks =
+= What BEARS checks (rule-based, always on) =
 
 * **Images** – missing, too long, file-name-like or generic alternative text; decorative images; linked images without a description.
 * **Links** – empty links, "click here" and "Read more" texts, URLs as link text, the same text leading to different pages, file links, links opening a new tab.
@@ -40,9 +43,9 @@ Each check is mapped to a WCAG 2.2 success criterion, which you can read in the 
 * Every fix shows what the content will look like afterwards. The change happens only in the editor; the post is updated when you save it.
 * Dismissed issues and AI results are remembered for each post, so you can continue where you left off.
 
-= Optional AI suggestions (WordPress 7.0+) =
+= Where AI helps (WordPress 7.0+) =
 
-Some questions need an understanding of the content: Is this link text meaningful? Is this heading vague? What does this image show? If an AI provider is set up in WordPress under **Settings → Connectors**, BEARS can help with:
+If an AI provider is set up in WordPress under **Settings → Connectors**, BEARS adds these to the rule-based checks:
 
 * **Image text alternatives** – BEARS first decides the image's role (decorative, link or logo, image of text, chart, photo) and writes a description to match. The text of an image of text can be placed on the page as real text, a table or a list; charts get a data table.
 * **Link texts** – a new link text, making existing words the link, or rewriting the sentence around the link.
@@ -52,7 +55,7 @@ Some questions need an understanding of the content: Is this link text meaningfu
 * **Language** – finding passages in another language.
 * **Transcripts** – a draft transcript of a recording in the Media Library (up to about 15 minutes), with a model that can listen to audio, such as Gemini. You check and correct it before adding it.
 
-AI runs only when you click an AI button, and you approve every suggestion. Without AI, all rule-based checks keep working.
+AI runs only when you click an AI button, its suggestions are checked by the rules where possible, and you approve every one. Without AI, all rule-based checks keep working.
 
 = Two languages, never mixed =
 
@@ -95,7 +98,7 @@ Rule-based checks run in your browser and send nothing. When you click an AI but
 
 = Does BEARS make my site fully accessible? =
 
-No tool can guarantee that. BEARS catches common problems in the content you write in the block editor. It does not check your theme, menus or plugins, and some questions (for example whether a description is accurate) still need your judgement.
+No tool can do that on its own: many accessibility requirements need human judgement, and not every rule can be checked by code. BEARS supports the accessibility work. It catches common problems while you write and helps you fix them, so that an expert review or a test with assistive technology can focus on what needs a person. It does not check your theme, menus or plugins.
 
 = Will it slow down my site? =
 
