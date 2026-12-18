@@ -893,6 +893,7 @@
 .bears-publish-check {
   .components-base-control__label,
   .components-input-control__label,
+  label.components-input-control__label.components-input-control__label,
   .components-toggle-group-control .components-base-control__label,
   legend {
     text-transform: none;
@@ -901,4 +902,29 @@
     line-height: 1.4;
     color: #1e1e1e;
   }
+}
+
+/* Short writing tips (reading level card). */
+.bears-tips { margin: 0 0 12px 1.2em; padding: 0; list-style: disc; }
+.bears-tips li { margin-bottom: 4px; }
+
+/* 1.4: nothing in a fix form may be wider than the panel (the link search
+   field has a 300px minimum width in core; buttons keep their padding inside). */
+.bears-sidebar {
+  .bears-issue__fix { min-width: 0; }
+  .bears-issue__fix .components-button { box-sizing: border-box; max-width: 100%; }
+  .block-editor-url-input,
+  .block-editor-url-input input,
+  .block-editor-url-input__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .bears-transcript-fix .components-radio-control { margin: 8px 0 12px; }
+}
+
+/* 1.4: notices inside a card keep their distance from the fields around them. */
+.bears-sidebar .bears-issue__content .components-notice {
+  margin: 12px 0 16px;
 }

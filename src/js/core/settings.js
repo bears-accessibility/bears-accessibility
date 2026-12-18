@@ -12,6 +12,8 @@ export const settings = {
   /** "Not a problem here" marks of rule-based checks (see core/reviewed.js). */
   reviewed: Array.isArray(raw.reviewed) ? raw.reviewed : [],
   generalSettingsUrl: raw.generalSettingsUrl || "",
+  /** The site title: words in it are names, not abbreviations to explain. */
+  siteName: raw.siteName || "",
   lang: {
     site: raw.lang?.site || "",
     post: raw.lang?.post || "",
@@ -25,6 +27,8 @@ export const settings = {
     reason: raw.ai?.reason || "",
     canManage: !!raw.ai?.canManage,
     settingsUrl: raw.ai?.settingsUrl || "",
+    /** Can a connected model listen to audio? null: not known yet. */
+    audio: typeof raw.ai?.audio === "boolean" ? raw.ai.audio : null,
   },
 };
 

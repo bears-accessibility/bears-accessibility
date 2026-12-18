@@ -147,6 +147,17 @@ Every issue card's fix form follows the same order and the same three button lev
 
 All actions are full width and centered, with an 8 px gap; long labels wrap.
 
+## Additions in 1.4
+
+- **Seven checks with optional AI** (`rules/TableHeaderCell.jsx`, `PageTitle.jsx`, `SectionHeadings.jsx`, `Abbreviations.jsx`, `SensoryInstructions.jsx`, `AudioTranscript.jsx`, `ReadingLevel.jsx`). Detection is rule-based and lives in pure, unit-tested helpers: `core/checks14.js`, `core/wordlists.js` (en, hu), `core/readability.js`, `core/textedit.js` (replace text inside one text node, keeping links).
+- **AI tasks** in `includes/ai/tasks/class-content-tasks.php`: `header-cells`, `page-title`, `section-headings`, `abbreviation`, `sensory-rewrite`, `simplify` (keeps every number of the original), `transcript`. All on demand, one item, content-language output. `transcript` sends a Media Library recording (at most 20 MB / about 15 minutes) and runs only on models whose input modalities include audio (`Model_Catalog::audio_models()`, `Service::audio_attempts()`); the editor learns from the stored model list whether such a model exists (`ai.audio`: true, false or null = not known yet).
+- **Page-level checks** (PageTitle, like PageLanguage) are reported on the first block; a generic title can be dismissed (`page-title` audit key).
+- **Card content is keyed by the problem and its facts**, so a changed problem of the same block (the next sensory phrase, an emptied transcript section) always gets a fresh form. Cards about a part of the page (`blocks`) outline every block of it.
+- **Judgment calls** (SectionHeadings, Abbreviations, SensoryInstructions, AudioTranscript, ReadingLevel) offer "This is not a problem here"; the sidebar then announces "Dismissed", not "Fixed".
+- **SensoryInstructions** asks only for the name of the thing; `withName()` (`core/wordlists.js`) adds it in quotes before the noun and keeps the color or position. The `sensory-rewrite` task returns the name separately and never a placeholder.
+- **SectionHeadings** inserts H2/H3 under the page title or an H2 and a sibling under an H3 or deeper (`insertedHeadingLevel()`); text in a `core/details` block is not counted.
+- **AI results**: `AiStatus` scrolls the card to the Apply button when a suggestion arrives (focus stays; no animation with reduced motion); `AiButton done` shows "New suggestion with AI".
+
 ## Additions in 1.3
 
 - **Ten rule-based checks** (`rules/TextStructure.jsx`, `rules/Media.jsx`, `rules/NameRoleValue.jsx`, `rules/ButtonContrast.jsx`), with pure helpers in `core/contentChecks.js` (list, underline, links, iframes, justification, media, GIF frame and loop parsing) and unit tests.

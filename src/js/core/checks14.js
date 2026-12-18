@@ -1,0 +1,150 @@
+/**
+ * Detection helpers of the 1.4 rules, kept free of React and WordPress
+ * packages so they can be unit tested (src/js/__tests__/checks14.test.js).
+ */
+import { toPlainText } from "./text";
+import { words } from "./readability";
+import { GENERIC_TITLES, isRomanNumeral, KNOWN_ABBREVIATIONS, listLang, TRANSCRIPT_WORDS } from "./wordlists";
+
+const MIN_WORDS = 350;
+const MIN_BLOCKS = 5;
+const AUDIO_EMBEDS = ["spotify", "soundcloud", "mixcloud", "reverbnation", "anchor", "podbean"];
+
+export const bodyRows = (attrs) => attrs?.body || [];
+const hasRowHeaders = (attrs) =>
+  bodyRows(attrs).length > 0 && bodyRows(attrs).every((row) => row.cells?.[0]?.tag === "th");
+
+/** Empty header cells as { section, row, col, kind: "column"|"row" }. */
+export const emptyHeaderCells = (attrs) => {
+  const out = [];
+  (attrs?.head || []).forEach((row, r) =>
+    (row.cells || []).forEach((cell, c) => {
+      if (toPlainText(cell.content).trim()) return;
+      if (c === 0 && hasRowHeaders(attrs)) return; // empty corner above the row headers
+      out.push({ section: "head", row: r, col: c, kind: "column" });
+    }),
+  );
+  bodyRows(attrs).forEach((row, r) => {
+    const cell = row.cells?.[0];
+    if (cell?.tag === "th" && !toPlainText(cell.content).trim()) {
+      out.push({ section: "body", row: r, col: 0, kind: "row" });
+    }
+  });
+  return out;
+};
+
+export const isGenericTitle = (title, lang) => {
+  const t = String(title || "").trim().toLowerCase();
+  if (!t) return false;
+  const lists = new Set([...GENERIC_TITLES[listLang(lang)], ...GENERIC_TITLES.en]);
+  return lists.has(t);
+};
+
+/**
+ * Stretches of text between headings (nested blocks included, in document
+ * order): [{ blocks: paragraphs, words, units, level }]. List items count as
+ * text, but a heading can only be inserted before a paragraph.
+ */
+const insideDetails = (block, parentOf) => {
+  for (let p = parentOf(block), i = 0; p && i < 20; p = parentOf(p), i++) if (p.name === "core/details") return true;
+  return false;
+};
+
+/**
+ * Level for a heading inserted into a stretch: under the page title or an H2
+ * a subheading (H2 / H3); under an H3 or deeper a sibling of that heading,
+ * because the text after a subheading is usually split into more parts of
+ * the same rank, not into sub-sub-parts.
+ */
+export const insertedHeadingLevel = (stretchLevel) =>
+  stretchLevel <= 2 ? Math.max(2, stretchLevel + 1) : Math.min(6, stretchLevel);
+
+export const textStretches = (allBlocks, parentOf, textOf) => {
+  const stretches = [];
+  let current = { blocks: [], words: 0, units: 0, level: 1 };
+  for (const block of allBlocks) {
+    if (block.name === "core/heading") {
+      stretches.push(current);
+      current = { blocks: [], words: 0, units: 0, level: block.attributes?.level || 2 };
+      continue;
+    }
+    if (block.name !== "core/paragraph" && block.name !== "core/list-item") continue;
+    // A collapsible section (e.g. a Transcript) is not running text: it does
+    // not count, and no heading goes inside it.
+    if (insideDetails(block, parentOf)) continue;
+    const n = words(textOf(block)).length;
+    if (!n) continue;
+    current.words += n;
+    current.units += 1;
+    if (block.name === "core/paragraph" && parentOf(block)?.name !== "core/quote") current.blocks.push(block);
+  }
+  stretches.push(current);
+  return stretches.filter((s) => s.words >= MIN_WORDS && s.units >= MIN_BLOCKS && s.blocks.length >= 2);
+};
+
+const TOKEN = /(?<![\p{L}\p{N}])(\p{Lu}[\p{Lu}\p{N}]{1,5})(?![\p{L}\p{N}])/gu;
+
+/** Candidate abbreviations of a text, in order of appearance. */
+export const abbreviationsIn = (text) => {
+  const out = [];
+  const plain = String(text || "");
+  // A text written all in capitals is shouting, not abbreviations.
+  const letters = plain.replace(/[^\p{L}]/gu, "");
+  if (letters.length > 20 && letters === letters.toUpperCase()) return out;
+  for (const m of plain.matchAll(TOKEN)) {
+    const token = m[1];
+    if (out.includes(token) || KNOWN_ABBREVIATIONS.has(token) || isRomanNumeral(token)) continue;
+    if ((token.match(/\p{Lu}/gu) || []).length < 2) continue;
+    out.push(token);
+  }
+  return out;
+};
+
+/** Is the abbreviation explained somewhere in the document text or HTML? */
+export const isExplained = (abbr, docText, docHtml = "") => {
+  const a = abbr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (new RegExp(`<abbr[^>]*title=[^>]*>\\s*${a}\\s*</abbr>`, "i").test(docHtml)) return true;
+  // "Full form (ABC)" – at least two words before the bracket
+  if (new RegExp(`\\p{L}+[\\s-]+\\p{L}+\\s*\\(\\s*${a}\\s*\\)`, "u").test(docText)) return true;
+  // "ABC (full form)" or "ABC – full form"
+  if (new RegExp(`(?<![\\p{L}\\p{N}])${a}\\s*(?:\\(\\s*\\p{Ll}|[–—-]\\s+\\p{L}+\\s+\\p{L}+)`, "u").test(docText)) return true;
+  return false;
+};
+
+export const isAudioBlock = (block) =>
+  (block.name === "core/audio" && !!block.attributes?.src) ||
+  (block.name === "core/embed" && AUDIO_EMBEDS.includes(block.attributes?.providerNameSlug));
+
+export const mentionsTranscript = (text, lang) => {
+  const t = String(text || "").toLowerCase();
+  const lists = new Set([...TRANSCRIPT_WORDS[listLang(lang)], ...TRANSCRIPT_WORDS.en]);
+  return [...lists].some((w) => t.includes(w));
+};
+
+/** A transcript section counts once it holds any text (short recordings have short transcripts). */
+export const MIN_TRANSCRIPT_WORDS = 1;
+
+/**
+ * Is there a transcript next to the audio at allBlocks[index]?
+ * Looks at the caption and the next few blocks (flat document order).
+ * A "Transcript" section that is still empty does not count.
+ *
+ * @return {{state: "ok"|"empty"|"missing", section?: Object}}
+ */
+export const transcriptNear = (allBlocks, index, textOf, lang, caption = "") => {
+  if (mentionsTranscript(caption, lang)) return { state: "ok" };
+  const end = Math.min(allBlocks.length, index + 8);
+  for (let j = index + 1; j < end; j++) {
+    const b = allBlocks[j];
+    const attrs = b.attributes || {};
+    if (b.name === "core/details" && mentionsTranscript(toPlainText(attrs.summary), lang)) {
+      const inner = [];
+      const walk = (blocks) => blocks.forEach((x) => { inner.push(textOf(x)); walk(x.innerBlocks || []); });
+      walk(b.innerBlocks || []);
+      return words(inner.join(" ")).length >= MIN_TRANSCRIPT_WORDS ? { state: "ok" } : { state: "empty", section: b };
+    }
+    if (b.name === "core/file" && mentionsTranscript(`${toPlainText(attrs.fileName)} ${attrs.href || ""}`, lang)) return { state: "ok" };
+    if (mentionsTranscript(`${textOf(b)} ${attrs.content ? String(attrs.content) : ""}`, lang)) return { state: "ok" };
+  }
+  return { state: "missing" };
+};

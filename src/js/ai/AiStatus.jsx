@@ -6,14 +6,23 @@ import { speak } from "@wordpress/a11y";
 /**
  * Shared loading / error / retry UI for AI calls.
  */
-const AiStatus = ({ status, error, retry, fatal, onRetry }) => {
-  // Screen readers: say when the AI starts, and when its suggestion is ready.
+const AiStatus = ({ status, error, retry, fatal, onRetry, loadingText }) => {
+  const anchor = useRef(null);
+  // Screen readers: say when the AI starts, and when its suggestion is ready
+  // and where. Sighted users: the card scrolls to the result and its Apply
+  // button (focus stays where it is; no animation with reduced motion).
   const prev = useRef(status);
   useEffect(() => {
     if (status === "loading" && prev.current !== "loading") {
-      speak(__("Generating suggestion…", "bears-accessibility"), "polite");
+      speak(loadingText || __("Generating suggestion…", "bears-accessibility"), "polite");
     } else if (prev.current === "loading" && status === "done") {
-      speak(__("The AI suggestion is ready.", "bears-accessibility"), "polite");
+      speak(__("The AI suggestion is ready. Compare it below and apply it.", "bears-accessibility"), "polite");
+      setTimeout(() => {
+        const card = anchor.current?.closest(".bears-issue__content");
+        const target = card ? [...card.querySelectorAll(".btn-apply")].pop() || card.querySelector(".bears-before-after") : null;
+        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        target?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+      }, 80);
     } else if (prev.current === "loading" && status === "error" && error) {
       speak(error, "assertive");
     }
@@ -22,7 +31,7 @@ const AiStatus = ({ status, error, retry, fatal, onRetry }) => {
 
   if (status === "loading") {
     return (
-      <p className="bears-ai-status">
+      <p className="bears-ai-status" ref={anchor}>
         <Spinner />{" "}
         {retry > 0
           ? sprintf(
@@ -30,12 +39,13 @@ const AiStatus = ({ status, error, retry, fatal, onRetry }) => {
               __("The AI service is busy, retrying (%d)…", "bears-accessibility"),
               retry,
             )
-          : __("Generating suggestion…", "bears-accessibility")}
+          : loadingText || __("Generating suggestion…", "bears-accessibility")}
       </p>
     );
   }
   if (status === "error") {
     return (
+      <div ref={anchor}>
       <Notice spokenMessage="" status="error" isDismissible={false}>
         <p>{error}</p>
         {onRetry && !fatal && (
@@ -44,9 +54,11 @@ const AiStatus = ({ status, error, retry, fatal, onRetry }) => {
           </Button>
         )}
       </Notice>
+      </div>
     );
   }
-  return null;
+  // An empty anchor keeps the place, so the card can be found when the result arrives.
+  return <span ref={anchor} hidden />;
 };
 
 export default AiStatus;

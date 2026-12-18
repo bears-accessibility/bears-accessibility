@@ -130,10 +130,21 @@ final class Service {
 		}
 		// $prepared: [ 'prompt' => string, 'files' => string[] (data URIs) ].
 
-		$settings  = self::settings();
+		$settings = self::settings();
+		$attempts = $task->is_audio() ? self::audio_attempts() : self::model_attempts( $task->is_vision(), $settings );
+		if ( ! $attempts ) {
+			return new WP_Error(
+				'bears_ai_no_audio_model',
+				__( 'None of the connected AI models can listen to audio.', 'bears-accessibility' ),
+				array(
+					'status'         => 501,
+					'no_audio_model' => true,
+				)
+			);
+		}
 		$cache_key = 'bears_ai_' . md5(
 			wp_json_encode(
-				array( $task->id(), $task->version(), 'schema-rev-3', Task::language_names( $input ), $prepared['prompt'], array_map( 'md5', $prepared['files'] ), self::model_attempts( $task->is_vision(), $settings ), ! empty( $input['escalate'] ) )
+				array( $task->id(), $task->version(), 'schema-rev-3', Task::language_names( $input ), $prepared['prompt'], array_map( 'md5', $prepared['files'] ), $attempts, ! empty( $input['escalate'] ) )
 			)
 		);
 
@@ -145,9 +156,11 @@ final class Service {
 			return $cached;
 		}
 
-		$timeout         = (float) ( $task->is_vision() ? $settings['timeout_vision'] : $settings['timeout_text'] );
+		$timeout = (float) ( $task->is_vision() ? $settings['timeout_vision'] : $settings['timeout_text'] );
+		if ( $task->is_audio() ) {
+			$timeout = max( (float) $settings['timeout_vision'], 180.0 ); // listening takes about as long as the recording
+		}
 		$this->languages = Task::language_names( $input );
-		$attempts = self::model_attempts( $task->is_vision(), $settings );
 
 		$last_error = null;
 		$tried      = array();
@@ -204,7 +217,7 @@ final class Service {
 
 			$validated['_model'] = $this->last_model ?: 'unknown';
 			$validated['_lang']  = $this->languages[0]; // diagnostic: target language actually requested
-			if ( false !== strpos( $this->last_model, ' / ' ) ) {
+			if ( ! $task->is_audio() && false !== strpos( $this->last_model, ' / ' ) ) {
 				// Remember what works, so the next request starts with it.
 				self::remember_replacement( $task->is_vision(), explode( ' / ', $this->last_model, 2 ) );
 			}
@@ -269,6 +282,48 @@ final class Service {
 			$unique[ wp_json_encode( $attempt ) ] = $attempt;
 		}
 		return array_values( $unique );
+	}
+
+	/**
+	 * Attempts for an audio task: only models that accept audio, one per
+	 * attempt (at most 3), the admin's configured models first. Empty when
+	 * no connected model can listen.
+	 */
+	public static function audio_attempts(): array {
+		// Speech output, live/realtime and image models do not answer a normal text request.
+		$audio = array_values(
+			array_filter(
+				(array) Model_Catalog::audio_models(),
+				static function ( $m ) {
+					return ! preg_match( '/tts|live|realtime|image|embedding/i', $m[1] );
+				}
+			)
+		);
+		if ( ! $audio ) {
+			return array();
+		}
+		$settings  = self::settings();
+		$preferred = array_map(
+			array( __CLASS__, 'to_preference' ),
+			'custom' === ( $settings['mode'] ?? 'auto' ) ? array_merge( (array) $settings['vision_models'], (array) $settings['text_models'] ) : array()
+		);
+		usort(
+			$audio,
+			static function ( $a, $b ) use ( $preferred ) {
+				$rank = static function ( $m ) use ( $preferred ) {
+					$i = array_search( $m, $preferred, true );
+					// Prefer configured models, then fast general models ("flash", "mini").
+					return false !== $i ? $i : 100 + ( preg_match( '/flash|mini/i', $m[1] ) ? 0 : 1 );
+				};
+				return $rank( $a ) <=> $rank( $b );
+			}
+		);
+		return array_map(
+			static function ( $m ) {
+				return array( $m );
+			},
+			array_slice( $audio, 0, 3 )
+		);
 	}
 
 	/** Preferred models of the WordPress AI plugin, if it is active. */

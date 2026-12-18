@@ -155,6 +155,11 @@ const SideBar = ({ iframeBody }) => {
     if (problems.length === 0 || currentIndex > problems.length - 1) return;
 
     HighlightBlock(problems[currentIndex].block, iframeBody, true, problems[currentIndex].severity);
+    // A card about a whole part of the page (e.g. a long text without
+    // headings) outlines every block of it, scrolled to the first one.
+    for (const other of problems[currentIndex].blocks || []) {
+      if (other !== problems[currentIndex].block) HighlightBlock(other, iframeBody, true, problems[currentIndex].severity, false);
+    }
     markText(problems[currentIndex].block, iframeBody, problems[currentIndex].mark);
   }, [currentIndex, problems.length, problems[currentIndex]?.key]);
 
@@ -174,6 +179,7 @@ const SideBar = ({ iframeBody }) => {
     return () => window.removeEventListener("bears:focus-first", onFocusFirst);
   }, []);
   const shownKeyRef = useRef(null);
+  const markedItemsRef = useRef(0);
   const [focusTitle, setFocusTitle] = useState(false);
   const [focusPager, setFocusPager] = useState(null);
   const [fixedMsg, setFixedMsg] = useState("");
@@ -181,7 +187,12 @@ const SideBar = ({ iframeBody }) => {
   // When the card on screen disappears (it was fixed) while the user works in
   // the panel, move focus to the next card – or to the status line when none
   // is left – and say how many issues remain. Typing in the canvas is left alone.
+  const markedCountRef = useRef(null);
   useEffect(() => {
+    // Was the card dismissed ("This is not a problem here") rather than fixed?
+    const marked = markedItemsRef.current;
+    const wasDismissed = markedCountRef.current !== null && marked > markedCountRef.current;
+    markedCountRef.current = marked;
     const shown = shownKeyRef.current;
     const keys = problems.map((p) => p.key);
     if (shown && !keys.includes(shown) && !postponed.has(shown)) {
@@ -192,11 +203,8 @@ const SideBar = ({ iframeBody }) => {
         // focus (hidden text), so the screen reader reads it together with the
         // new title. A separate live announcement would be cut off by the focus move.
         // With issues left, the card adds its position ("Fixed. 2nd issue of 7: …").
-        setFixedMsg(
-          problems.length || found.length
-            ? __("Fixed.", "bears-accessibility")
-            : `${__("Fixed.", "bears-accessibility")} ${__("No issues left.", "bears-accessibility")}`,
-        );
+        const done = wasDismissed ? __("Dismissed.", "bears-accessibility") : __("Fixed.", "bears-accessibility");
+        setFixedMsg(problems.length || found.length ? done : `${done} ${__("No issues left.", "bears-accessibility")}`);
         if (problems.length) setFocusTitle(true);
         else setTimeout(() => (laterRef.current || statusRef.current)?.focus(), 0);
       }
@@ -274,6 +282,7 @@ const SideBar = ({ iframeBody }) => {
   );
   const doneCount = fixedItems.length;
   const markedItems = useMarkedItems(allBlocks, auditState.dismissed);
+  markedItemsRef.current = markedItems.length;
 
 
   const current = problems[currentIndex];

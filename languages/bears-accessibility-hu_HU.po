@@ -8,19 +8,37 @@ msgstr ""
 "X-Domain: bears-accessibility\n"
 
 msgid "AI features need WordPress 7.0+ with a configured AI connector."
-msgstr "Az AI-funkciókhoz WordPress 7.0 vagy újabb és beállított AI-csatlakozó kell."
+msgstr "Az MI-funkciókhoz WordPress 7.0 vagy újabb és beállított MI-csatlakozó kell."
+
+msgid "None of the connected AI models can listen to audio."
+msgstr "A bekötött MI-modellek közül egyik sem fogad hangot."
 
 msgid "The AI response could not be processed."
-msgstr "Az AI válaszát nem sikerült feldolgozni."
+msgstr "Az MI válaszát nem sikerült feldolgozni."
 
 msgid "No connected AI model supports this request. Check Settings → Connectors."
-msgstr "Egyik bekötött AI-modell sem támogatja ezt a kérést. Ellenőrizd: Beállítások → Csatlakozók."
+msgstr "Egyik bekötött MI-modell sem támogatja ezt a kérést. Ellenőrizd: Beállítások → Csatlakozók."
 
 msgid "AI request failed."
-msgstr "Az AI-kérés nem sikerült."
+msgstr "Az MI-kérés nem sikerült."
 
 msgid "The image could not be read (unsupported type, e.g. SVG, or not reachable)."
 msgstr "A kép nem olvasható (nem támogatott típus, pl. SVG, vagy nem elérhető)."
+
+msgid "An AI transcript can only be made of an audio file in the Media Library."
+msgstr "MI-átirat csak a médiatárban lévő hangfájlhoz készíthető."
+
+msgid "You cannot use this file."
+msgstr "Ezt a fájlt nem használhatod."
+
+msgid "This audio format cannot be sent to the AI. MP3, WAV, OGG, FLAC, M4A and AAC files work."
+msgstr "Ez a hangformátum nem küldhető el az MI-nek. MP3, WAV, OGG, FLAC, M4A és AAC fájl használható."
+
+msgid "The audio file could not be read."
+msgstr "A hangfájl nem olvasható."
+
+msgid "This recording is too long for an AI transcript (at most about 15 minutes)."
+msgstr "Ez a felvétel túl hosszú az MI-átirathoz (legfeljebb kb. 15 perc)."
 
 msgid "Settings"
 msgstr "Beállítások"
@@ -65,7 +83,7 @@ msgid "used first"
 msgstr "ezt használja először"
 
 msgid "AI features need WordPress 7.0 or newer. The rule-based checks work without them."
-msgstr "Az AI-funkciókhoz WordPress 7.0 vagy újabb kell. A szabályalapú ellenőrzések nélküle is működnek."
+msgstr "Az MI-funkciókhoz WordPress 7.0 vagy újabb kell. A szabályalapú ellenőrzések nélküle is működnek."
 
 msgid "Model list refreshed."
 msgstr "A modellista frissítve."
@@ -74,19 +92,19 @@ msgid "Status"
 msgstr "Állapot"
 
 msgid "Rule-based checks and fixes: always on, no AI needed."
-msgstr "Szabályalapú ellenőrzés és javítás: mindig működik, AI nem kell hozzá."
+msgstr "Szabályalapú ellenőrzés és javítás: mindig működik, MI nem kell hozzá."
 
 msgid "WordPress AI Client: available."
 msgstr "WordPress AI-kliens: elérhető."
 
 msgid "WordPress AI Client: not available (WordPress 7.0 or newer is needed for AI suggestions)."
-msgstr "WordPress AI-kliens: nem elérhető (az AI-javaslatokhoz WordPress 7.0 vagy újabb kell)."
+msgstr "WordPress AI-kliens: nem elérhető (az MI-javaslatokhoz WordPress 7.0 vagy újabb kell)."
 
 msgid "AI provider: connected."
-msgstr "AI-szolgáltató: csatlakoztatva."
+msgstr "MI-szolgáltató: csatlakoztatva."
 
 msgid "AI provider: none connected. Add an API key under Settings → Connectors."
-msgstr "AI-szolgáltató: nincs csatlakoztatva. Adj meg egy API-kulcsot a Beállítások → Kapcsolatok oldalon."
+msgstr "MI-szolgáltató: nincs csatlakoztatva. Adj meg egy API-kulcsot a Beállítások → Kapcsolatok oldalon."
 
 msgid "WordPress AI plugin: active (BEARS uses its preferred models)."
 msgstr "WordPress AI bővítmény: aktív (a BEARS az általa ajánlott modelleket használja)."
@@ -95,16 +113,16 @@ msgid "WordPress AI plugin: not active. Optional – without it BEARS relies on 
 msgstr "WordPress AI bővítmény: nem aktív. Nem kötelező, de nélküle a BEARS a WordPress alapértelmezett modelljére támaszkodik, ami elavult lehet. Lent a Teszt gombbal ellenőrizheted."
 
 msgid "AI suggestions in BEARS: on."
-msgstr "AI-javaslatok a BEARS-ben: bekapcsolva."
+msgstr "MI-javaslatok a BEARS-ben: bekapcsolva."
 
 msgid "AI suggestions in BEARS: off."
-msgstr "AI-javaslatok a BEARS-ben: kikapcsolva."
+msgstr "MI-javaslatok a BEARS-ben: kikapcsolva."
 
 msgid "Connected AI providers"
-msgstr "Bekötött AI-szolgáltatók"
+msgstr "Bekötött MI-szolgáltatók"
 
 msgid "No configured AI provider was found. Add an API key under Settings → Connectors, then refresh the model list."
-msgstr "Nincs beállított AI-szolgáltató. Adj meg API-kulcsot a Beállítások → Csatlakozók menüben, majd frissítsd a modellistát."
+msgstr "Nincs beállított MI-szolgáltató. Adj meg API-kulcsot a Beállítások → Csatlakozók menüben, majd frissítsd a modellistát."
 
 msgid "%1$d text models, %2$d of them accept images"
 msgstr "%1$d szöveges modell, ebből %2$d képet is fogad"
@@ -116,13 +134,13 @@ msgid "Last fetched: %s"
 msgstr "Utoljára lekérve: %s"
 
 msgid "AI assistance"
-msgstr "AI-segítség"
+msgstr "MI-segítség"
 
 msgid "Use AI suggestions in the editor"
-msgstr "AI-javaslatok használata a szerkesztőben"
+msgstr "MI-javaslatok használata a szerkesztőben"
 
 msgid "When off, BEARS uses only its rule-based checks and sends no content to any AI service."
-msgstr "Kikapcsolva a BEARS csak szabályalapú ellenőrzéseket végez, és semmilyen tartalmat nem küld AI-szolgáltatásnak."
+msgstr "Kikapcsolva a BEARS csak szabályalapú ellenőrzéseket végez, és semmilyen tartalmat nem küld MI-szolgáltatásnak."
 
 msgid "Check the meaning automatically when a post is saved"
 msgstr "Tartalmi ellenőrzés automatikusan, a bejegyzés mentésekor"
@@ -179,10 +197,10 @@ msgid "Language check"
 msgstr "Nyelvi ellenőrzés"
 
 msgid "Thorough: send every paragraph to the AI, not only those the local detector flags"
-msgstr "Alapos: minden bekezdés menjen az AI-hoz, ne csak azok, amelyeket a helyi felismerő megjelöl"
+msgstr "Alapos: minden bekezdés menjen az MI-hez, ne csak azok, amelyeket a helyi felismerő megjelöl"
 
 msgid "Finds more short foreign phrases, but uses more AI requests. Useful for evaluation."
-msgstr "Több rövid idegen nyelvű kifejezést talál, de több AI-kérést használ. Kiértékeléshez hasznos."
+msgstr "Több rövid idegen nyelvű kifejezést talál, de több MI-kérést használ. Kiértékeléshez hasznos."
 
 msgid "Timeout for images (s)"
 msgstr "Időkorlát képekhez (mp)"
@@ -277,6 +295,9 @@ msgstr "Visszaállítás"
 msgid "To undo a fix, use Undo in the editor."
 msgstr "Egy javítás visszavonásához használd a szerkesztő Visszavonás gombját."
 
+msgid "Dismissed."
+msgstr "Elvetve."
+
 msgid "Fixed."
 msgstr "Javítva."
 
@@ -369,7 +390,7 @@ msgid "%1$d / %2$d · %3$s"
 msgstr "%1$d / %2$d · %3$s"
 
 msgid "AI"
-msgstr "AI"
+msgstr "MI"
 
 msgid "Previous issue"
 msgstr "Előző probléma"
@@ -484,34 +505,37 @@ msgid "Tried: %s"
 msgstr "Kipróbált modellek: %s"
 
 msgid "The AI model has been retired by the provider and BEARS found no working replacement. Choose an available model in Settings → Connectors or in the BEARS model list."
-msgstr "A szolgáltató kivezette az AI-modellt, és a BEARS nem talált működő utódot. Válassz elérhető modellt a Beállítások → Csatlakozók menüben vagy a BEARS modellistájában."
+msgstr "A szolgáltató kivezette az MI-modellt, és a BEARS nem talált működő utódot. Válassz elérhető modellt a Beállítások → Csatlakozók menüben vagy a BEARS modellistájában."
 
 msgid "AI is not configured."
-msgstr "Az AI nincs beállítva."
+msgstr "Az MI nincs beállítva."
 
 msgid "The AI model is overloaded right now (503). Please try again in a minute."
-msgstr "Az AI-modell most túlterhelt (503). Próbáld újra egy perc múlva."
+msgstr "Az MI-modell most túlterhelt (503). Próbáld újra egy perc múlva."
 
 msgid "Too many AI requests (rate limit). Please wait a little."
-msgstr "Túl sok AI-kérés (korlát). Várj egy kicsit."
+msgstr "Túl sok MI-kérés (korlát). Várj egy kicsit."
 
 msgid "The AI service did not answer in time (timeout)."
-msgstr "Az AI-szolgáltatás nem válaszolt időben (időtúllépés)."
+msgstr "Az MI-szolgáltatás nem válaszolt időben (időtúllépés)."
 
 msgid "The AI request failed."
-msgstr "Az AI-kérés nem sikerült."
+msgstr "Az MI-kérés nem sikerült."
 
 msgid "Generating suggestion…"
 msgstr "Javaslat készül…"
 
-msgid "The AI suggestion is ready."
-msgstr "Az AI javaslata elkészült."
+msgid "The AI suggestion is ready. Compare it below and apply it."
+msgstr "Az MI javaslata elkészült. Lent hasonlítsd össze, és alkalmazd."
 
 msgid "The AI service is busy, retrying (%d)…"
-msgstr "Az AI-szolgáltatás foglalt, újrapróbálás (%d)…"
+msgstr "Az MI-szolgáltatás foglalt, újrapróbálás (%d)…"
 
 msgid "Try again"
 msgstr "Újra"
+
+msgid "New suggestion with AI"
+msgstr "Új javaslat MI-vel"
 
 msgid "Checked today at %s"
 msgstr "Ellenőrizve ma %s-kor"
@@ -520,13 +544,13 @@ msgid "Checked on %s"
 msgstr "Ellenőrizve: %s"
 
 msgid "The AI check has finished."
-msgstr "Az AI-ellenőrzés befejeződött."
+msgstr "Az MI-ellenőrzés befejeződött."
 
 msgid "Checking content…"
 msgstr "A tartalom ellenőrzése folyamatban…"
 
 msgid "AI check"
-msgstr "AI-ellenőrzés"
+msgstr "MI-ellenőrzés"
 
 msgid "Not checked yet"
 msgstr "Még nincs ellenőrizve"
@@ -535,13 +559,13 @@ msgid "Start"
 msgstr "Indítás"
 
 msgid "The AI service is busy, retrying…"
-msgstr "Az AI-szolgáltatás foglalt, újrapróbálás…"
+msgstr "Az MI-szolgáltatás foglalt, újrapróbálás…"
 
 msgid "Checking…"
 msgstr "Ellenőrzés…"
 
 msgid "The AI check failed"
-msgstr "Az AI-ellenőrzés nem sikerült"
+msgstr "Az MI-ellenőrzés nem sikerült"
 
 msgid "Retry"
 msgstr "Újra"
@@ -550,7 +574,7 @@ msgid "Check changes"
 msgstr "Ellenőrzés"
 
 msgid "AI check complete"
-msgstr "AI-ellenőrzés kész"
+msgstr "MI-ellenőrzés kész"
 
 msgid "Check again"
 msgstr "Újraellenőrzés"
@@ -559,25 +583,25 @@ msgid "Take accessibility further"
 msgstr "Lépj tovább az akadálymentességben"
 
 msgid "AI can check what rules cannot: whether headings, links and images are clear in this context."
-msgstr "Az AI azt is ellenőrizni tudja, amit a szabályok nem: hogy a címsorok, linkek és képek ebben a környezetben érthetőek-e."
+msgstr "Az MI azt is ellenőrizni tudja, amit a szabályok nem: hogy a címsorok, linkek és képek ebben a környezetben érthetőek-e."
 
 msgid "Start AI check"
-msgstr "AI-ellenőrzés indítása"
+msgstr "MI-ellenőrzés indítása"
 
 msgid "No AI provider is connected."
-msgstr "Nincs bekötött AI-szolgáltató."
+msgstr "Nincs bekötött MI-szolgáltató."
 
 msgid "AI is turned off."
-msgstr "Az AI ki van kapcsolva."
+msgstr "Az MI ki van kapcsolva."
 
 msgid "AI check: no issues at the last check"
-msgstr "AI-ellenőrzés: a legutóbbi ellenőrzés nem talált problémát"
+msgstr "MI-ellenőrzés: a legutóbbi ellenőrzés nem talált problémát"
 
 msgid "AI check: not available"
-msgstr "AI-ellenőrzés: nem elérhető"
+msgstr "MI-ellenőrzés: nem elérhető"
 
 msgid "These are the results of the last AI check; no new checks are made."
-msgstr "Ezek az utolsó AI-ellenőrzés eredményei, új ellenőrzés nem indul."
+msgstr "Ezek az utolsó MI-ellenőrzés eredményei, új ellenőrzés nem indul."
 
 msgid "%d change since the last check"
 msgid_plural "%d changes since the last check"
@@ -591,11 +615,11 @@ msgstr[1] "%d javaslatot talált"
 
 msgid "AI check: %d suggestion (last check)"
 msgid_plural "AI check: %d suggestions (last check)"
-msgstr[0] "AI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)"
-msgstr[1] "AI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)"
+msgstr[0] "MI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)"
+msgstr[1] "MI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)"
 
 msgid "Suggest caption with AI"
-msgstr "Felirat írása AI-val"
+msgstr "Felirat írása MI-vel"
 
 msgid "What is this table about?"
 msgstr "Miről szól ez a táblázat?"
@@ -603,8 +627,8 @@ msgstr "Miről szól ez a táblázat?"
 msgid "A few words that name the content, e.g. “Workshop prices”."
 msgstr "Néhány szó, ami megnevezi a tartalmát, pl. „Foglalkozások árai”."
 
-msgid "Use the heading above: %s"
-msgstr "A fölötte lévő címsor használata: %s"
+msgid "Copy the heading right above the table: %s"
+msgstr "A táblázat előtti címsor átvétele: %s"
 
 msgid "Write a caption first."
 msgstr "Előbb írj feliratot."
@@ -614,6 +638,63 @@ msgstr "A táblázatoknak legyen a tartalmukat leíró felirata."
 
 msgid "Screen readers cannot interpret tables without the proper structure. Table captions describe the context and general understanding of the table."
 msgstr "Megfelelő szerkezet nélkül a képernyőolvasók nem tudják értelmezni a táblázatokat. A felirat a táblázat témáját és célját írja le."
+
+msgid "The sentence points at something only by its color (%s). Visitors who can't see colors won't find it."
+msgstr "A mondat csak a színével mutat rá valamire (%s). Aki nem látja a színeket, nem találja meg."
+
+msgid "The sentence points at something only by where it is on the page (%s). Visitors who can't see the page won't find it."
+msgstr "A mondat csak azzal mutat rá valamire, hogy hol van az oldalon (%s). Aki nem látja az oldalt, nem találja meg."
+
+msgid "The sentence points at something only by how it looks or sounds (%s). Not every visitor can see or hear it."
+msgstr "A mondat csak a kinézetével vagy a hangjával mutat rá valamire (%s). Ezt nem minden látogató látja vagy hallja."
+
+msgid "Name it too, with the text that is on it: the label of a button, the name of a field or the title of a box."
+msgstr "Nevezd meg azt is, amire mutat, azzal a szöveggel, ami rajta olvasható: egy gomb feliratával, egy mező nevével vagy egy doboz címével."
+
+msgid "Suggest the name with AI"
+msgstr "Név javaslata MI-vel"
+
+msgid "Rewrite with AI"
+msgstr "Átírás MI-vel"
+
+msgid "The AI could not tell the name from the text. Write it yourself."
+msgstr "Az MI a szövegből nem tudta kitalálni a nevet. Írd be te."
+
+msgid "What does it say?"
+msgstr "Mi olvasható rajta?"
+
+msgid "If nothing is written on it, give it a title or label first, or rewrite the sentence."
+msgstr "Ha nincs rajta ilyen szöveg, előbb adj neki címet vagy feliratot, vagy írd át a mondatot."
+
+msgid "How should the sentence read?"
+msgstr "Hogyan szóljon a mondat?"
+
+msgid "Name the thing too, not only its color or position."
+msgstr "Ne csak a színét vagy a helyét írd le, hanem a nevét is."
+
+msgid "The sentence still gives only the position or color (%s). Add the name or label of the thing too."
+msgstr "A mondat még mindig csak a helyet vagy a színt adja meg (%s). Írd mellé az elem nevét vagy feliratát is."
+
+msgid "The sentence contains links or formatting, so it could not be replaced automatically. Change it in the editor."
+msgstr "A mondatban link vagy formázás van, ezért nem lehetett automatikusan lecserélni. Módosítsd a szerkesztőben."
+
+msgid "Write the name first."
+msgstr "Előbb írd be a nevet."
+
+msgid "Change the sentence first."
+msgstr "Előbb módosítsd a mondatot."
+
+msgid "I'd rather rewrite the whole sentence"
+msgstr "Inkább átírom az egész mondatot"
+
+msgid "Just add the name instead"
+msgstr "Inkább csak a nevet adom meg"
+
+msgid "Phrase"
+msgstr "Kifejezés"
+
+msgid "Blind visitors don't see colors or shapes, color-blind visitors may not tell the colors apart, and on a phone things “on the right” are often below. Name the thing by its text or label too."
+msgstr "A vak látogatók nem látják a színeket és formákat, a színtévesztők nem mindig tudják megkülönböztetni a színeket, telefonon pedig a „jobb oldalon” lévő dolgok gyakran lent vannak. Nevezd meg feliratával vagy nevével is."
 
 msgid "What should the heading say?"
 msgstr "Mi legyen a címsor?"
@@ -658,7 +739,7 @@ msgid "This heading is empty."
 msgstr "Ez a címsor üres."
 
 msgid "The heading “%s” is too vague to describe its section."
-msgstr "A(z) „%s” címsor túl általános, nem írja le a szakaszt."
+msgstr "Ez a címsor túl általános, nem írja le a szakaszt: „%s”."
 
 msgid "This text does not look like a section heading."
 msgstr "Ez a szöveg nem tűnik szakaszcímnek."
@@ -721,7 +802,7 @@ msgid "Text smaller than 18pt (or bold 14pt) should display a minimum contrast r
 msgstr "A 18 pontnál (félkövéren 14 pontnál) kisebb szövegnél a kontrasztarány legalább 4,5:1 legyen."
 
 msgid "Shorten with AI"
-msgstr "Rövidítés AI-val"
+msgstr "Rövidítés MI-vel"
 
 msgid "Some information did not fit into the short alt text. Consider adding a longer description in the text near the image or in the caption."
 msgstr "Néhány információ nem fért bele a rövid alternatív szövegbe. Érdemes hosszabb leírást adni a kép melletti szövegben vagy a képaláírásban."
@@ -748,7 +829,7 @@ msgid "Check the numbers against the image"
 msgstr "A számok összevetése a képpel"
 
 msgid "The AI may misread numbers. Before applying, compare the highlighted numbers with the image – or, if you cannot see the image, with the original source (for example the document the poster was made from)."
-msgstr "Az AI tévesen olvashatja le a számokat. Alkalmazás előtt vesd össze a kiemelt számokat a képpel, vagy ha nem látod a képet, az eredeti forrással (például a dokumentummal, amiből a plakát készült)."
+msgstr "Az MI tévesen olvashatja le a számokat. Alkalmazás előtt vesd össze a kiemelt számokat a képpel, vagy ha nem látod a képet, az eredeti forrással (például a dokumentummal, amiből a plakát készült)."
 
 msgid "Decorative"
 msgstr "Dekoratív"
@@ -790,13 +871,13 @@ msgid "Decoration only – screen readers skip it."
 msgstr "Csak díszítő elem – a képernyőolvasó átugorja."
 
 msgid "Write another with AI"
-msgstr "Másik változat AI-val"
+msgstr "Másik változat MI-vel"
 
 msgid "Write it with AI"
-msgstr "Írja meg az AI"
+msgstr "Írja meg az MI"
 
 msgid "The AI is not sure. How is this image used on the page?"
-msgstr "Az AI nem biztos benne. Milyen szerepe van ennek a képnek az oldalon?"
+msgstr "Az MI nem biztos benne. Milyen szerepe van ennek a képnek az oldalon?"
 
 msgid "Informative – it shows something the text does not say"
 msgstr "Informatív – olyat mutat, amit a szöveg nem mond el"
@@ -859,7 +940,7 @@ msgid "Put the text on the page"
 msgstr "Szöveg kitétele az oldalra"
 
 msgid "Write a text alternative, let the AI write one, or mark the image as decorative."
-msgstr "Írj alternatív szöveget, írasd meg az AI-val, vagy jelöld a képet dekoratívnak."
+msgstr "Írj alternatív szöveget, írasd meg az MI-vel, vagy jelöld a képet dekoratívnak."
 
 msgid "This linked image has no text alternative"
 msgstr "Ennek a linkként működő képnek nincs alternatív szövege"
@@ -911,6 +992,49 @@ msgstr "A címsorszinteket nem szabad kihagyni."
 
 msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should use the proper structure, skipping levels can cause confusion."
 msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futják át az oldalt, a képernyőolvasót használók pedig a címsorokból értik meg a szerkezetet. A kihagyott szintek összezavarhatják őket."
+
+msgid "Header of column %d"
+msgstr "%d. oszlop fejléce"
+
+msgid "Header of row %d"
+msgstr "%d. sor fejléce"
+
+msgid "and"
+msgstr "és"
+
+msgid "row %s"
+msgstr "%s. sor"
+
+msgid "rows %s"
+msgstr "%s. sor"
+
+msgid "column %s"
+msgstr "%s. oszlop"
+
+msgid "columns %s"
+msgstr "%s. oszlop"
+
+msgid "Suggest headers with AI"
+msgstr "Fejlécek javaslata MI-vel"
+
+msgid "What do these values have in common? %s"
+msgstr "Mi a közös ezekben az értékekben? %s"
+
+msgid "Write a header for every empty cell first."
+msgstr "Előbb írj fejlécet minden üres cellába."
+
+msgid "A header cell names the data in its column or row. When it is empty, screen readers read the values without saying what they are."
+msgstr "A fejléccella megnevezi az oszlop vagy sor adatait. Ha üres, a képernyőolvasó felolvassa az értékeket, de nem mondja meg, mik azok."
+
+msgid "%1$d cell: %2$s"
+msgid_plural "%1$d cells: %2$s"
+msgstr[0] "%1$d cella: %2$s"
+msgstr[1] "%1$d cella: %2$s"
+
+msgid "Empty header cell"
+msgid_plural "Empty header cells"
+msgstr[0] "Üres fejléccella"
+msgstr[1] "Üres fejléccellák"
 
 msgid "Turn these lines into a numbered List block."
 msgstr "Alakítsd ezeket a sorokat számozott Lista blokká."
@@ -1070,7 +1194,7 @@ msgid "Choose or upload a captions file"
 msgstr "Feliratfájl kiválasztása vagy feltöltése"
 
 msgid "%1$s will be added as %2$s captions."
-msgstr "A(z) %1$s %2$s feliratként kerül a videóhoz."
+msgstr "A kiválasztott fájl (%1$s) %2$s feliratként kerül a videóhoz."
 
 msgid "Add captions"
 msgstr "Felirat hozzáadása"
@@ -1083,6 +1207,53 @@ msgstr "Ennek a videónak nincs felirata."
 
 msgid "Deaf and hard of hearing visitors need captions to follow what is said, and many people watch videos with the sound off."
 msgstr "A siket és nagyothalló látogatók csak felirattal tudják követni, ami elhangzik, és sokan hang nélkül néznek videót."
+
+msgid "Add headings that name the topic of each part."
+msgstr "Adj hozzá címsorokat, amelyek megnevezik az egyes részek témáját."
+
+msgid "Suggest headings with AI"
+msgstr "Címsorok javaslata MI-vel"
+
+msgid "Headings to add"
+msgstr "Hozzáadandó címsorok"
+
+msgid "Before: %s"
+msgstr "Ez elé: %s"
+
+msgid "Add the chosen headings"
+msgstr "A kiválasztott címsorok hozzáadása"
+
+msgid "Choose at least one heading."
+msgstr "Válassz legalább egy címsort."
+
+msgid "Where should a heading go?"
+msgstr "Hová kerüljön címsor?"
+
+msgid "Name the topic of the part that follows, e.g. “Getting here”."
+msgstr "Nevezd meg az utána következő rész témáját, pl. „Megközelítés”."
+
+msgid "Add the heading"
+msgstr "Címsor hozzáadása"
+
+msgid "Write the heading first."
+msgstr "Előbb írd meg a címsort."
+
+msgid "Part without a heading"
+msgstr "Címsor nélküli rész"
+
+msgid "Recommended"
+msgstr "Ajánlott"
+
+msgid "a heading about every 300 words"
+msgstr "kb. 300 szavanként egy címsor"
+
+msgid "Screen reader users move through a page by its headings, and everyone scans headings to find what they need. A long text without headings has to be read from the start."
+msgstr "A képernyőolvasót használók a címsorok mentén haladnak az oldalon, és mindenki a címsorokat futja át, hogy megtalálja, amit keres. Egy címsorok nélküli hosszú szöveget az elejétől kell olvasni."
+
+msgid "%1$d words, %2$d paragraph"
+msgid_plural "%1$d words, %2$d paragraphs"
+msgstr[0] "%1$d szó, %2$d bekezdés"
+msgstr[1] "%1$d szó, %2$d bekezdés"
 
 msgid "Screen reader users often hear only the link text, without the sentence around it."
 msgstr "A képernyőolvasót használók gyakran csak a link szövegét hallják, a mondat többi része nélkül."
@@ -1124,7 +1295,7 @@ msgid "The link text may not say where it goes"
 msgstr "Lehet, hogy a link szövege nem mondja meg, hová visz"
 
 msgid "Set the link destination first for a more reliable AI suggestion."
-msgstr "Előbb add meg a link címét, így az AI-javaslat megbízhatóbb lesz."
+msgstr "Előbb add meg a link címét, így az MI-javaslat megbízhatóbb lesz."
 
 msgid "Add %s to the link"
 msgstr "%s hozzáadása a linkhez"
@@ -1151,22 +1322,22 @@ msgid "The sentence already says where the link goes. Make those words the link 
 msgstr "A mondatban már benne van, hová vezet a link. Ezért a link átkerülhet ezekre a szavakra, az általános linkszöveg pedig kimarad."
 
 msgid "Rewrite the sentence with AI"
-msgstr "Mondat átfogalmazása AI-val"
+msgstr "Mondat átfogalmazása MI-vel"
 
 msgid "Suggest another link text"
 msgstr "Másik linkszöveg javaslata"
 
 msgid "Suggest link text with AI"
-msgstr "Linkszöveg írása AI-val"
+msgstr "Linkszöveg írása MI-vel"
 
 msgid "The first model kept failing, so BEARS asked another one: %s."
 msgstr "Az első modell többször is hibázott, ezért a BEARS egy másikat kérdezett meg: %s."
 
 msgid "The AI rewrote the sentence as “%s”, but it kept the old link text or cut a word in two, so BEARS did not offer it. Try again or write your own link text."
-msgstr "Az AI így fogalmazta át a mondatot: „%s”, de benne hagyta a régi linkszöveget, vagy kettévágott egy szót, ezért a BEARS nem ajánlotta fel. Próbáld újra, vagy írj saját linkszöveget."
+msgstr "Az MI így fogalmazta át a mondatot: „%s”, de benne hagyta a régi linkszöveget, vagy kettévágott egy szót, ezért a BEARS nem ajánlotta fel. Próbáld újra, vagy írj saját linkszöveget."
 
 msgid "The AI suggested “%s”, but those words are already in the sentence, so it would say the same thing twice. Let the AI rewrite the sentence, or write your own link text."
-msgstr "Az AI ezt javasolta: „%s”, de ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Fogalmaztasd át a mondatot az AI-val, vagy írj saját linkszöveget."
+msgstr "Az MI ezt javasolta: „%s”, de ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Fogalmaztasd át a mondatot az MI-vel, vagy írj saját linkszöveget."
 
 msgid "What should the link say?"
 msgstr "Mi legyen a link szövege?"
@@ -1174,11 +1345,14 @@ msgstr "Mi legyen a link szövege?"
 msgid "Say where it goes or what it does, e.g. “Map of the garden”. It must still read well in the sentence."
 msgstr "Mondja meg, hová visz vagy mit csinál, pl. „A kert térképe”. A mondatban is jól kell hangzania."
 
-msgid "These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link."
-msgstr "Ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Írj más szöveget, vagy helyezd át a linket a meglévő szavakra."
+msgid "These words are already in the sentence. Apply makes them the link, so the sentence does not say the same thing twice."
+msgstr "Ezek a szavak már szerepelnek a mondatban. Az Alkalmaz gomb ezeket teszi linkké, így a mondat nem mondja kétszer ugyanazt."
 
-msgid "Make the existing words the link"
-msgstr "A meglévő szavak legyenek a link"
+msgid "These words are already in the sentence, so it would say the same thing twice. Write a different text."
+msgstr "Ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Írj más szöveget."
+
+msgid "Write a text that is not in the sentence yet."
+msgstr "Olyan szöveget írj, ami még nincs benne a mondatban."
 
 msgid "Write the new link text first."
 msgstr "Előbb írd be az új linkszöveget."
@@ -1197,6 +1371,129 @@ msgstr "Cél"
 
 msgid "Not set"
 msgstr "Nincs megadva"
+
+msgid "The audio comes from another address, not from the Media Library. For an AI transcript, upload the file to the Media Library and swap it in the Audio block (Replace button). You can also write the transcript yourself below."
+msgstr "A hangfájl külső címről jön, nem a médiatárból. MI-átirathoz töltsd fel a fájlt a médiatárba, és cseréld le az Audió blokkban (Csere gomb). Az átiratot alább kézzel is megírhatod."
+
+msgid "An AI transcript needs a model that can listen to audio (e.g. Gemini). None of the connected models can do this. You can write the transcript yourself below."
+msgstr "Az MI-átirathoz olyan modell kell, amely hangot is fogad (például Gemini). A bekötött modellek közül egyik sem képes erre. Az átiratot alább kézzel is megírhatod."
+
+msgid "The recording is longer than about 15 minutes, too long for an AI transcript. You can write the transcript yourself below, or split the recording."
+msgstr "A felvétel hosszabb kb. 15 percnél, ez túl hosszú az MI-átirathoz. Az átiratot alább kézzel is megírhatod, vagy feldarabolhatod a felvételt."
+
+msgid "No AI transcript for this recording"
+msgstr "Ehhez a felvételhez nem készíthető MI-átirat"
+
+msgid "New transcript with AI"
+msgstr "Új átirat MI-vel"
+
+msgid "Make a transcript with AI"
+msgstr "Átirat készítése MI-vel"
+
+msgid "Making the transcript… Listening can take a minute or two, you can keep working meanwhile."
+msgstr "Az átirat készül… A felvétel meghallgatása egy-két percig is eltarthat, közben nyugodtan dolgozhatsz tovább."
+
+msgid "This is a machine transcript. Listen to the recording and correct it before adding it, especially names and numbers."
+msgstr "Ez gépi átirat. Beillesztés előtt hallgasd meg a felvételt, és javítsd ki, különösen a neveket és a számokat."
+
+msgid "Add to the Transcript section"
+msgstr "Beírás az Átirat részbe"
+
+msgid "Add the transcript"
+msgstr "Átirat hozzáadása"
+
+msgid "Add the file"
+msgstr "Fájl hozzáadása"
+
+msgid "Add the link"
+msgstr "Link hozzáadása"
+
+msgid "Write the transcript first."
+msgstr "Előbb írd be az átiratot."
+
+msgid "Choose the file first."
+msgstr "Előbb válaszd ki a fájlt."
+
+msgid "Give the address of the page first."
+msgstr "Előbb add meg az oldal címét."
+
+msgid "There is a Transcript section below the audio, but it is still empty. Write what is said in the recording:"
+msgstr "Az audio alatt már van Átirat rész, de még üres. Írd bele, mi hangzik el a felvételen:"
+
+msgid "Visitors who can't hear the recording need what is said in it as text. It goes below the audio."
+msgstr "Aki nem hallja a felvételt, annak szövegként kell, ami elhangzik benne. Az audio alá kerül."
+
+msgid "How do you add the transcript?"
+msgstr "Hogyan adod meg az átiratot?"
+
+msgid "I write it here"
+msgstr "Megírom itt"
+
+msgid "It is in a file"
+msgstr "Fájlban van"
+
+msgid "It is on another page"
+msgstr "Másik oldalon van"
+
+msgid "What is said in the recording?"
+msgstr "Mi hangzik el a felvételen?"
+
+msgid "Type or paste what is said. If several people speak, start their lines with their name, e.g. “Anna: …”. Each line becomes a paragraph."
+msgstr "Írd vagy másold be, amit a felvételen mondanak. Ha többen beszélnek, a sor elejére írd a nevüket, pl. „Anna: …”. Minden sor külön bekezdés lesz."
+
+msgid "Text on the page is best. A file works too if it is accessible itself (e.g. a Word document or a well-made PDF)."
+msgstr "A legjobb, ha az átirat az oldalon olvasható. Fájl is megfelel, ha az maga is akadálymentes (például Word-dokumentum vagy jól elkészített PDF)."
+
+msgid "Choose another file"
+msgstr "Másik fájl választása"
+
+msgid "Choose or upload the transcript file"
+msgstr "Átiratfájl kiválasztása vagy feltöltése"
+
+msgid "Chosen: %s"
+msgstr "Kiválasztva: %s"
+
+msgid "Where is the transcript?"
+msgstr "Hol van az átirat?"
+
+msgid "Type the title of a page on this site to search for it, or paste the address of another site (e.g. the podcast's page)."
+msgstr "Írd be egy oldal címét ezen a webhelyen a kereséshez, vagy illeszd be egy másik webhely címét (például a podcast oldaláét)."
+
+msgid "This points to another site: check that the full transcript is there."
+msgstr "Ez egy másik webhelyre mutat: nézd meg, hogy ott valóban a teljes átirat van-e."
+
+msgid "The transcript section is empty"
+msgstr "Az átirat rész üres"
+
+msgid "Deaf and hard of hearing visitors can't follow a recording. A transcript also helps those who can't play sound and makes the content searchable."
+msgstr "A siket és nagyothalló látogatók nem tudják követni a felvételt. Az átirat azoknak is segít, akik nem tudnak hangot lejátszani, és kereshetővé teszi a tartalmat."
+
+msgid "Find the full form with AI"
+msgstr "Teljes alak keresése MI-vel"
+
+msgid "The AI is not sure about this one: check it before applying."
+msgstr "Az MI ebben nem biztos: ellenőrizd, mielőtt alkalmazod."
+
+msgid "What does %s stand for?"
+msgstr "Mit jelent ez a rövidítés: %s?"
+
+msgid "It will be written at its first use, e.g. “%1$s (%2$s)”. If it is a name (e.g. a brand), not an abbreviation, choose “This is not a problem here”."
+msgstr "Az első előfordulásánál kerül a szövegbe, pl. „%1$s (%2$s)”. Ha ez egy név (pl. márkanév), nem rövidítés, válaszd az „Ez itt nem hiba” lehetőséget."
+
+msgid "Full form"
+msgstr "Teljes alak"
+
+msgid "The abbreviation could not be found in the text (it may be split by formatting). Add the full form in the editor."
+msgstr "A rövidítést nem találtam a szövegben (lehet, hogy formázás szakítja meg). Írd be a teljes alakot a szerkesztőben."
+
+msgid "Write the full form first."
+msgstr "Előbb írd be a teljes alakot."
+
+msgid "%s is not explained"
+msgstr "Nincs megmagyarázva: %s"
+
+msgid "Not everyone knows what an abbreviation means, and screen readers may read it out letter by letter or as a word. Writing the full form at the first use helps everyone."
+msgstr "Nem mindenki tudja, mit jelent egy rövidítés, és a képernyőolvasó betűnként vagy szóként olvashatja fel. Ha az első előfordulásnál kiírod a teljes alakot, az mindenkinek segít."
 
 msgid "Where should this button take visitors?"
 msgstr "Hová vigye ez a gomb a látogatókat?"
@@ -1229,7 +1526,7 @@ msgid "A link without an address cannot be reached with the keyboard, and screen
 msgstr "A cím nélküli link billentyűzettel nem érhető el, és a képernyőolvasó vagy nem mondja be linknek, vagy olyan linket mond be, ami nem csinál semmit."
 
 msgid "What is this content from %s?"
-msgstr "Mi ez a(z) %s oldalról beágyazott tartalom?"
+msgstr "Mi ez a beágyazott tartalom (forrás: %s)?"
 
 msgid "What is this embedded content?"
 msgstr "Mi ez a beágyazott tartalom?"
@@ -1295,7 +1592,7 @@ msgid "The page language is announced to screen readers and is also the language
 msgstr "Az oldal nyelvét a képernyőolvasók is megkapják, és a BEARS is ezen a nyelven készíti a szöveges alternatívákat. Ellenőrizd a Beállítások → Általános → A webhely nyelve menüt, vagy a többnyelvű bővítmény bejegyzésnyelvét."
 
 msgid "%s (recommended by AI)"
-msgstr "%s (az AI ezt javasolja)"
+msgstr "%s (az MI ezt javasolja)"
 
 msgid "The first row is the header: %s"
 msgstr "Az első sor a fejléc: %s"
@@ -1341,6 +1638,93 @@ msgstr "Egyetlen szöveg se legyen kisebb 9 pontnál (12 px), a törzsszöveg pe
 
 msgid "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content."
 msgstr "A látássérült felhasználók nehezen olvassák a nagyon kicsi szöveget. A minimális betűméret biztosítja, hogy a tartalom mindenki számára olvasható legyen."
+
+msgid "Split long sentences: one thought per sentence."
+msgstr "Bontsd fel a hosszú mondatokat: egy mondat, egy gondolat."
+
+msgid "Use everyday words instead of technical terms, or explain them."
+msgstr "Szakszavak helyett használj hétköznapi szavakat, vagy magyarázd meg őket."
+
+msgid "Put the most important information first."
+msgstr "A legfontosabb információ kerüljön az elejére."
+
+msgid "Rewrite more clearly with AI"
+msgstr "Átírás érthetőbbre MI-vel"
+
+msgid "The content stays the same, only the wording changes: shorter sentences, everyday words. Every number, name and date is kept."
+msgstr "A tartalom nem változik, csak a megfogalmazás: rövidebb mondatok, hétköznapibb szavak. Minden szám, név és dátum megmarad."
+
+msgid "Use the rewritten text"
+msgstr "Az átírt szöveg használata"
+
+msgid "This paragraph has links or formatting, which a replacement would remove. Copy the parts you like into the editor."
+msgstr "Ebben a bekezdésben link vagy formázás van, amelyet a csere eltávolítana. Másold át a szerkesztőbe, ami tetszik."
+
+msgid "Copied"
+msgstr "Másolva"
+
+msgid "Copy the rewritten text"
+msgstr "Az átírt szöveg másolása"
+
+msgid "Average sentence length"
+msgstr "Mondatok átlagos hossza"
+
+msgid "%d words (easy to read: under 20)"
+msgstr "%d szó (könnyen olvasható: 20 alatt)"
+
+msgid "Longest sentence"
+msgstr "Leghosszabb mondat"
+
+msgid "%d words"
+msgstr "%d szó"
+
+msgid "very hard"
+msgstr "nagyon nehéz"
+
+msgid "hard"
+msgstr "nehéz"
+
+msgid "fairly hard"
+msgstr "közepesen nehéz"
+
+msgid "easy"
+msgstr "könnyű"
+
+msgid "Reading ease"
+msgstr "Olvashatóság"
+
+msgid "%1$s (%2$d of 100; 60 or more is easy)"
+msgstr "%1$s (%2$d/100; 60-tól könnyű)"
+
+msgid "Long sentences and difficult words are hard for many readers: people with reading or learning difficulties, those reading in a second language, or anyone reading on a phone. Simple text reaches more people."
+msgstr "A hosszú mondatok és a nehéz szavak sok olvasónak gondot okoznak: az olvasási vagy tanulási nehézséggel élőknek, az idegen nyelven olvasóknak és bárkinek, aki telefonon olvas. Az egyszerű szöveg több emberhez jut el."
+
+msgid "Suggest a title with AI"
+msgstr "Cím javaslata MI-vel"
+
+msgid "What is this page about?"
+msgstr "Miről szól ez az oldal?"
+
+msgid "A short, unique title, e.g. “Spring Open Day 2027”. It appears in the browser tab and in search results."
+msgstr "Rövid, egyedi cím, pl. „Tavaszi nyílt nap 2027”. Ez jelenik meg a böngészőfülön és a keresési találatokban."
+
+msgid "Use this title"
+msgstr "Ez legyen a cím"
+
+msgid "Write the title first."
+msgstr "Előbb írd meg a címet."
+
+msgid "The title says little about the page"
+msgstr "A cím keveset mond az oldalról"
+
+msgid "This page has no title"
+msgstr "Ennek az oldalnak nincs címe"
+
+msgid "Current title"
+msgstr "Jelenlegi cím"
+
+msgid "The title is shown in the browser tab, in bookmarks and in search results, and screen readers announce it first. A clear title tells visitors where they are."
+msgstr "A cím megjelenik a böngészőfülön, a könyvjelzőkben és a keresési találatokban, és a képernyőolvasó ezt mondja be először. Egy egyértelmű cím megmutatja a látogatóknak, hol vannak."
 
 msgid "Images"
 msgstr "Képek"
@@ -1482,6 +1866,45 @@ msgstr "Ennek a videónak nincs felirata"
 
 msgid "Deaf and hard of hearing visitors can't follow what is said."
 msgstr "A siket és nagyothalló látogatók nem tudják követni, ami elhangzik."
+
+msgid "The table has empty header cells"
+msgstr "A táblázatban üres fejléccella van"
+
+msgid "Screen readers read the values without saying what they are."
+msgstr "A képernyőolvasó felolvassa az értékeket, de nem mondja meg, mik azok."
+
+msgid "The page title needs attention"
+msgstr "Az oldal címe javításra szorul"
+
+msgid "Visitors and screen readers use the title to know where they are."
+msgstr "A látogatók és a képernyőolvasók a címből tudják, hol vannak."
+
+msgid "Long text without headings"
+msgstr "Hosszú szöveg címsorok nélkül"
+
+msgid "An abbreviation is not explained"
+msgstr "Egy rövidítés nincs megmagyarázva"
+
+msgid "Readers who don't know it can't understand the text."
+msgstr "Aki nem ismeri, nem érti a szöveget."
+
+msgid "The instruction relies on color or position"
+msgstr "Az utasítás színre vagy elhelyezkedésre épül"
+
+msgid "Blind and color-blind visitors can't find what is meant."
+msgstr "A vak és színtévesztő látogatók nem találják meg, mire gondolsz."
+
+msgid "This audio has no transcript"
+msgstr "Ehhez a hanghoz nincs átirat"
+
+msgid "Deaf and hard of hearing visitors can't follow it."
+msgstr "A siket és nagyothalló látogatók nem tudják követni."
+
+msgid "This text may be hard to understand"
+msgstr "Ez a szöveg nehezen érthető lehet"
+
+msgid "Many readers struggle with long sentences and difficult words."
+msgstr "Sok olvasónak gondot okoznak a hosszú mondatok és a nehéz szavak."
 
 msgid "This text is very small"
 msgstr "Ez a szöveg nagyon kicsi"

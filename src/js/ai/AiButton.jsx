@@ -3,6 +3,7 @@
  * "Generate Alt Text" button (full-width, outlined, icon + label).
  */
 import { Button } from "@wordpress/components";
+import { __ } from "@wordpress/i18n";
 import { SVG, Path } from "@wordpress/primitives";
 
 export const aiIcon = (
@@ -11,7 +12,11 @@ export const aiIcon = (
   </SVG>
 );
 
-const AiButton = ({ onClick, busy = false, disabled = false, children }) => (
+/**
+ * done: a suggestion is already there, so a click asks for a NEW one; the
+ * label says so ("again" or "New suggestion with AI").
+ */
+const AiButton = ({ onClick, busy = false, disabled = false, done = false, again, children }) => (
   <Button
     className="bears-ai-button"
     variant="secondary"
@@ -24,7 +29,7 @@ const AiButton = ({ onClick, busy = false, disabled = false, children }) => (
     isBusy={busy}
     __next40pxDefaultSize
   >
-    {children}
+    {done ? again || __("New suggestion with AI", "bears-accessibility") : children}
   </Button>
 );
 

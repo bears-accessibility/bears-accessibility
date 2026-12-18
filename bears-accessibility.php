@@ -6,7 +6,7 @@ Author:            Kristóf Varga, Balázs Csontos
 Author URI:        https://github.com/bears-accessibility
 Tags:              accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
-Version:           1.3.3
+Version:           1.4.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:       bears-accessibility
@@ -33,6 +33,7 @@ require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-link-audit-task.
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-heading-audit-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-language-audit-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-table-audit-task.php';
+require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-content-tasks.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/class-rest-controller.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/admin/class-settings-page.php';
 
@@ -101,6 +102,8 @@ class Bears_Accessibility_Repair_System {
 			'postponed'          => AI\Rest_Controller::postponed( $post_id ),
 			'reviewed'           => AI\Rest_Controller::reviewed( $post_id ),
 			'generalSettingsUrl' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php#WPLANG' ) : '',
+			// Names in the site title (e.g. a brand in capitals) are not abbreviations to explain.
+			'siteName'           => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 			'lang'   => array(
 				'site' => str_replace( '_', '-', self::site_locale() ),
 				'post' => self::post_language( $post_id ),
@@ -114,6 +117,9 @@ class Bears_Accessibility_Repair_System {
 				'namespace'        => AI\Rest_Controller::NAMESPACE_V1,
 				'thoroughLanguage' => ! empty( AI\Service::settings()['thorough_language'] ),
 				'autoCheckOnSave'  => ! empty( AI\Service::settings()['auto_check_on_save'] ),
+				// Can a connected model listen to audio? Null: not known yet (the
+				// model list is not stored; the editor does not wait for it).
+				'audio'            => self::audio_known(),
 			),
 		);
 	}
@@ -126,6 +132,15 @@ class Bears_Accessibility_Repair_System {
 	 * both can return the user's profile language (determine_locale / locale
 	 * switching). Content is published in the site language, so read the option.
 	 */
+	/** True/false when the stored model list says whether a model can listen to audio; null when unknown. */
+	private static function audio_known() {
+		if ( '' !== AI\Service::unavailable_reason() ) {
+			return false;
+		}
+		$models = AI\Model_Catalog::audio_models( false );
+		return null === $models ? null : (bool) $models;
+	}
+
 	public static function site_locale(): string {
 		$locale = (string) get_option( 'WPLANG' );
 		if ( '' === $locale && is_multisite() ) {

@@ -4,7 +4,7 @@ Tags: accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.3
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,11 +22,11 @@ It is made for everyday editors, not accessibility experts: no reports to read, 
 
 * **Images** – missing, too long, file-name-like or generic alternative text; decorative images; linked images without a description.
 * **Links** – empty links, "click here" and "Read more" texts, URLs as link text, the same text leading to different pages, file links, links opening a new tab.
-* **Headings** – empty or too long headings, a second H1, skipped heading levels, vague headings, paragraphs that look like headings.
-* **Tables** – missing header row or column, missing caption, layout tables.
-* **Text** – too small font size, too low color contrast for normal and large-scale text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing.
+* **Headings and structure** – empty or too long headings, a second H1, skipped heading levels, vague headings, paragraphs that look like headings, long text without headings, an empty or generic page title.
+* **Tables** – missing header row or column, empty header cells, missing caption, layout tables.
+* **Text** – too small font size, too low color contrast for normal and large-scale text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing, instructions that rely only on color or position ("click the green button"), unexplained abbreviations, text that is hard to read.
 * **Buttons and links** – buttons that are hard to see against the page, links and buttons without an address.
-* **Media** – audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs, autoplaying videos), videos without captions, embedded content without a title.
+* **Media** – audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs, autoplaying videos), videos without captions, audio without a transcript, embedded content without a title.
 * **Language** – passages in another language without language markup, page language mismatch.
 
 Each check is mapped to a WCAG 2.2 success criterion, which you can read in the card's details.
@@ -47,14 +47,16 @@ Some questions need an understanding of the content: Is this link text meaningfu
 * **Image text alternatives** – BEARS first decides the image's role (decorative, link or logo, image of text, chart, photo) and writes a description to match. The text of an image of text can be placed on the page as real text, a table or a list; charts get a data table.
 * **Link texts** – a new link text, making existing words the link, or rewriting the sentence around the link.
 * **Headings** – clearer wording, or whether a paragraph should really be a heading.
-* **Tables** – which header option fits, column names and a caption.
+* **Tables** – which header option fits, column names, empty header cells and a caption.
+* **Structure and wording** – a page title, headings for a long text, the full form of an abbreviation, the name of a button or box that a sentence points at only by color or position, a clearer version of a hard paragraph (every number, name and date is kept).
 * **Language** – finding passages in another language.
+* **Transcripts** – a draft transcript of a recording in the Media Library (up to about 15 minutes), with a model that can listen to audio, such as Gemini. You check and correct it before adding it.
 
 AI runs only when you click an AI button, and you approve every suggestion. Without AI, all rule-based checks keep working.
 
 = Two languages, never mixed =
 
-Explanations follow your **admin language**, while everything inserted into the page (alternative texts, link texts, headings, captions, the "opens in a new tab" note) is written in the **language of your content**. A Hungarian translation is included.
+Explanations follow your **admin language**, while everything inserted into the page (alternative texts, link texts, headings, captions, the "opens in a new tab" note) is written in the **language of your content**. A Hungarian translation is included. The word lists behind some checks (generic titles, sensory instructions, transcripts) and the reading level check cover English and Hungarian.
 
 = Settings =
 
@@ -118,7 +120,7 @@ Yes. Open the post in the block editor and BEARS checks it right away.
 
 When an AI feature is used, BEARS sends the data needed for that single check to the AI provider the site administrator set up in WordPress (Settings → Connectors), through the WordPress AI Client. BEARS does not contact any service by itself and does not choose the provider.
 
-Data sent, depending on the check: the image (a resized copy) with its caption, media library title and description and nearby text (alternative text); link texts, link targets and the paragraph around them (link texts); headings and a short excerpt of the text below them (headings); paragraphs that may contain foreign-language passages (language markup); the first rows of a table (table header and caption).
+Data sent, depending on the check: the image (a resized copy) with its caption, media library title and description and nearby text (alternative text); link texts, link targets and the paragraph around them (link texts); headings and a short excerpt of the text below them (headings); paragraphs that may contain foreign-language passages (language markup); the first rows of a table (table header and caption); the values of a column with an empty header cell (header text); the beginning of the post text (page title); the paragraphs of a long text without headings (headings); the paragraph with an abbreviation (full form); the sentence with an instruction relying on color or position and its paragraph (name of the thing); a hard-to-read paragraph (clearer version); the audio file from the Media Library with its caption (transcript, only with a model that accepts audio).
 
 The provider's terms of use and privacy policy apply, for example for Google Gemini: https://ai.google.dev/gemini-api/terms and https://policies.google.com/privacy , for OpenAI: https://openai.com/policies/terms-of-use and https://openai.com/policies/privacy-policy , for Anthropic: https://www.anthropic.com/legal/commercial-terms and https://www.anthropic.com/legal/privacy
 
@@ -133,6 +135,20 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.4.0 =
+* New: empty table header cells (WCAG 1.3.1), with header suggestions from the column values (AI).
+* New: empty or generic page title, e.g. "Hello world!" or "New post" (WCAG 2.4.2), with a title suggestion (AI).
+* New: long text without headings (WCAG 1.3.1): add a heading where you choose, or let the AI suggest where headings belong.
+* New: instructions that rely only on color, shape or position, e.g. "click the green button" (WCAG 1.3.3): give the label of the button or box, and BEARS adds it to the sentence; the color or position can stay. The AI can suggest the name.
+* New: audio without a transcript (WCAG 1.2.1): write the transcript in the card (or let the AI draft it from the recording), add a transcript file, or link to a transcript page. An empty Transcript section is reported too.
+* New: abbreviations not explained at their first use (WCAG 3.1.4, AAA), with the full form (AI).
+* New: text that is hard to read (WCAG 3.1.5, AAA), with writing tips and a clearer version (AI) that keeps every number, name and date.
+* Word lists for these checks in English and Hungarian.
+* The font size buttons show the size in pixels.
+* When an AI suggestion arrives, the card scrolls to it; screen readers are told where it is. AI buttons say "New suggestion" once there is one.
+* Link texts: if the new text is already in the sentence, the existing words become the link, so the sentence does not say the same thing twice.
+* Links and embedded content in Custom HTML blocks are checked again in WordPress 7.1 and later.
 
 = 1.3.3 =
 * The fix forms ask what to write, as a question with an example below, instead of naming the field (e.g. "What should the link say?" instead of "New link text"). Placeholder texts that disappear while typing were removed.

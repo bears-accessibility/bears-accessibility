@@ -28,6 +28,7 @@ export const useAiTask = (task) => {
         setState({
           status: "error",
           result: null,
+          code: error?.code || "",
           error: describeError(error),
           fatal: !!error?.data?.model_unavailable || error?.data?.status === 501,
           retry: 0,

@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Model_Catalog {
 
-	const TRANSIENT = 'bears_accessibility_ai_models';
+	const TRANSIENT = 'bears_accessibility_ai_models_v2'; // v2: models carry the audio flag
 
 	/**
 	 * @return array{providers: list<array{id:string,name:string,models:list<array{id:string,name:string,vision:bool}>}>, errors: array<string,string>, fetched: int}
@@ -68,6 +68,7 @@ final class Model_Catalog {
 						'id'     => $model->getId(),
 						'name'   => $model->getName(),
 						'vision' => self::supports_image_input( $model ),
+						'audio'  => self::supports_audio_input( $model ),
 					);
 				}
 
@@ -143,15 +144,60 @@ final class Model_Catalog {
 		return false;
 	}
 
+	/**
+	 * Audio-capable models of the connected providers, as AI client
+	 * preferences ([ provider, model ]). Uses only the stored list unless
+	 * $refresh: the editor must not wait for providers to list their models.
+	 *
+	 * @return list<array{0:string,1:string}>|null Null: not known yet.
+	 */
+	public static function audio_models( bool $refresh = true ): ?array {
+		if ( ! $refresh ) {
+			$cached = get_transient( self::TRANSIENT );
+			if ( ! is_array( $cached ) || ( $cached['signature'] ?? '' ) !== self::signature() ) {
+				return null;
+			}
+		}
+		$models = array();
+		foreach ( ( $refresh ? self::get() : $cached )['providers'] as $provider ) {
+			foreach ( $provider['models'] as $model ) {
+				if ( ! empty( $model['audio'] ) ) {
+					$models[] = array( $provider['id'], $model['id'] );
+				}
+			}
+		}
+		return $models;
+	}
+
+	/** Does the model accept text + audio input (needed for transcripts)? */
+	private static function supports_audio_input( $model ): bool {
+		if ( ! class_exists( '\WordPress\AiClient\Messages\Enums\ModalityEnum' ) ) {
+			return false;
+		}
+		return self::supports_input(
+			$model,
+			array(
+				\WordPress\AiClient\Messages\Enums\ModalityEnum::text(),
+				\WordPress\AiClient\Messages\Enums\ModalityEnum::audio(),
+			)
+		);
+	}
+
 	/** Does the model accept text + image input (needed for alt text)? */
 	private static function supports_image_input( $model ): bool {
 		if ( ! class_exists( '\WordPress\AiClient\Messages\Enums\ModalityEnum' ) ) {
 			return false;
 		}
-		$wanted = array(
-			\WordPress\AiClient\Messages\Enums\ModalityEnum::text(),
-			\WordPress\AiClient\Messages\Enums\ModalityEnum::image(),
+		return self::supports_input(
+			$model,
+			array(
+				\WordPress\AiClient\Messages\Enums\ModalityEnum::text(),
+				\WordPress\AiClient\Messages\Enums\ModalityEnum::image(),
+			)
 		);
+	}
+
+	private static function supports_input( $model, array $wanted ): bool {
 		// Compare with the SDK's own enum value (it is not the snake_case constant).
 		$option_name = \WordPress\AiClient\Providers\Models\Enums\OptionEnum::inputModalities()->value;
 		foreach ( $model->getSupportedOptions() as $option ) {

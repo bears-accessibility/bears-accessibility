@@ -3,7 +3,8 @@
  * REST endpoints used by the editor:
  *   POST /bears-accessibility/v1/ai/{task}
  *
- * Tasks: alt-text, alt-shorten, table-caption (on demand, one item)
+ * Tasks: alt-text, alt-shorten, table-caption, header-cells, page-title,
+ *        section-headings, abbreviation, sensory-rewrite, simplify (on demand, one item)
  *        audit-links, audit-headings, audit-language, audit-tables (batch)
  *
  * @package Bears\Accessibility
@@ -35,6 +36,13 @@ final class Rest_Controller {
 			new Tasks\Heading_Audit_Task(),
 			new Tasks\Language_Audit_Task(),
 			new Tasks\Table_Audit_Task(),
+			new Tasks\Header_Cells_Task(),
+			new Tasks\Page_Title_Task(),
+			new Tasks\Section_Headings_Task(),
+			new Tasks\Abbreviation_Task(),
+			new Tasks\Sensory_Rewrite_Task(),
+			new Tasks\Simplify_Task(),
+			new Tasks\Transcript_Task(),
 		);
 
 		/**

@@ -146,6 +146,10 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
         : null;
 
   const duplicate = mode === "replace" && text.trim() && repeatsSentence(link, text);
+  const relinkInstead = !!duplicate && canRelink(link, text.trim());
+  // A link at the start of a sentence starts with a capital letter.
+  const startsSentence = /(^|[.!?…]\s*)$/.test((link.before || "").trimEnd() ? `${(link.before || "").trimEnd()} ` : "");
+  const finalText = startsSentence && text.trim() ? text.trim().charAt(0).toLocaleUpperCase() + text.trim().slice(1) : text.trim();
 
   return (
     <div className="bears-link-fix">
@@ -292,24 +296,31 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             onChange={setText}
             help={__("Say where it goes or what it does, e.g. “Map of the garden”. It must still read well in the sentence.", "bears-accessibility")}
           />
-          {text.trim() && link.kind !== "button" && <Preview parts={previewReplace(link, text.trim())} />}
+          {/* Words already in the sentence: Apply links them instead of saying it twice. */}
+          {text.trim() && link.kind !== "button" && (
+            <Preview parts={relinkInstead ? previewRelink(link, text.trim()) : previewReplace(link, finalText)} />
+          )}
           {duplicate && (
             <Notice spokenMessage="" status="warning" isDismissible={false}>
-              {__(
-                "These words are already in the sentence, so it would say the same thing twice. Write a different text, or make the existing words the link.",
-                "bears-accessibility",
-              )}
+              {relinkInstead
+                ? __(
+                    "These words are already in the sentence. Apply makes them the link, so the sentence does not say the same thing twice.",
+                    "bears-accessibility",
+                  )
+                : __(
+                    "These words are already in the sentence, so it would say the same thing twice. Write a different text.",
+                    "bears-accessibility",
+                  )}
             </Notice>
           )}
-          {duplicate && canRelink(link, text.trim()) && (
-            <Button variant="secondary" onClick={() => apply(relinkWords(block, link, text.trim()))}>
-              {__("Make the existing words the link", "bears-accessibility")}
-            </Button>
-          )}
           <ApplyButton
-            onClick={() => apply(replaceLinkText(block, link, text.trim()))}
-            disabled={!text.trim()}
-            hint={__("Write the new link text first.", "bears-accessibility")}
+            onClick={() => apply(relinkInstead ? relinkWords(block, link, text.trim()) : replaceLinkText(block, link, finalText))}
+            disabled={!text.trim() || (duplicate && !relinkInstead)}
+            hint={
+              duplicate && !relinkInstead
+                ? __("Write a text that is not in the sentence yet.", "bears-accessibility")
+                : __("Write the new link text first.", "bears-accessibility")
+            }
           />
           {result?.fix === "relink" && canRelink(link, result.anchor) && (
             <Button variant="secondary" onClick={() => setMode("relink")}>

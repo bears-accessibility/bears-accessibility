@@ -33,7 +33,7 @@ const FixComponent = ({ block, iframeBody }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton onClick={() => shorten(!!ai.result)} busy={ai.status === "loading"}>
+        <AiButton onClick={() => shorten(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
             {__("Shorten with AI", "bears-accessibility")}
           </AiButton>
       )}

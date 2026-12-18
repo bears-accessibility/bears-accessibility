@@ -85,6 +85,11 @@ export const getRichTextLocations = (block) => {
     const html = toHtml(attrs[key]);
     if (html) out.push({ path: [key], html });
   }
+  // Custom HTML: newer WordPress versions keep `content` out of the attributes.
+  if (block.name === "core/html" && (attrs.content === undefined || attrs.content === null)) {
+    const html = rawBlockHtml(block);
+    if (html) out.push({ path: ["content"], html });
+  }
   if (block.name === "core/table") {
     for (const section of ["head", "body", "foot"]) {
       (attrs[section] || []).forEach((row, r) =>

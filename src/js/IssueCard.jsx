@@ -26,6 +26,10 @@ const uniqueFacts = (facts) => {
 };
 
 /** Long URLs break after "/", "." and similar, not in the middle of a word. */
+/** Key of the card content: the problem and what it currently says. */
+const contentKey = (problem) =>
+  [problem.key, ...(problem.facts || []).map(([, value]) => (typeof value === "string" || typeof value === "number" ? value : ""))].join("\u001f");
+
 const breakable = (value) => {
   if (typeof value !== "string" || !/[/.?&=_-]/.test(value) || value.length <= 24) return value;
   return value.split(/(?<=[/.?&=_-])/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
@@ -170,8 +174,11 @@ const IssueCard = ({ problem, total, focusTitle = false, onTitleFocused, fixedMs
 
   return (
     <div className={`bears-issue bears-issue--${problem.severity}`}>
-      {/* Keyed: a new problem gets a fresh fix form; the nav above stays. */}
-      <div key={problem.key} className="bears-issue__content">
+      {/* Keyed: a new problem gets a fresh fix form; the nav above stays.
+          The facts are part of the key, so a changed problem of the same
+          block (e.g. the next phrase, fewer empty cells) never keeps the
+          old form contents. */}
+      <div key={contentKey(problem)} className="bears-issue__content">
         <div className="bears-issue__head">
           {d.thumbnail && <img className="bears-issue__thumb" src={d.thumbnail} alt="" />}
           <div>

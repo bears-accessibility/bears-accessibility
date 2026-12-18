@@ -42,3 +42,12 @@ export { LinkDestination, EmbedTitle } from "./NameRoleValue";
 
 // Media – WCAG 1.2.2 / 1.4.2 / 2.2.2 (1.3)
 export { MediaAutoplay, MovingMedia, VideoCaptions } from "./Media";
+
+// 1.4 – rule-based checks with optional AI suggestions
+export { default as EmptyHeaderCell } from "./TableHeaderCell"; // WCAG 1.3.1
+export { default as PageTitle } from "./PageTitle"; // WCAG 2.4.2
+export { default as SectionHeadings } from "./SectionHeadings"; // WCAG 1.3.1 / 2.4.10
+export { default as Abbreviations } from "./Abbreviations"; // WCAG 3.1.4 (AAA)
+export { default as SensoryInstructions } from "./SensoryInstructions"; // WCAG 1.3.3
+export { default as AudioTranscript } from "./AudioTranscript"; // WCAG 1.2.1
+export { default as ReadingLevel } from "./ReadingLevel"; // WCAG 3.1.5 (AAA)

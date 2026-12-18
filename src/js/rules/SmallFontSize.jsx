@@ -84,7 +84,8 @@ const FixComponent = ({ block, iframeBody, presetFontSizes, element }) => {
                   setCustom(false);
                 }}
               >
-                {p.name || p.slug}
+                {/* The size in px helps to choose: theme names (Small, Medium…) say little. */}
+                {`${p.name || p.slug} · ${Math.round(p.px)} px`}
               </Button>
             ))}
             <Button

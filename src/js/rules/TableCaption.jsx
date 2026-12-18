@@ -25,8 +25,12 @@ const tableRows = (block) =>
   );
 
 const FixComponent = ({ block, iframeBody, ctx }) => {
-  // A heading right above the table usually names its content.
-  const heading = ctx?.doc?.nearestHeading ? ctx.doc.nearestHeading(block) : "";
+  // Only a heading RIGHT above the table names it (a heading further up is
+  // usually the title of a whole section). The button fills the field;
+  // Apply stays the one action that changes the page.
+  const all = ctx?.doc?.allBlocks || [];
+  const prev = all[all.indexOf(block) - 1];
+  const heading = prev?.name === "core/heading" && ctx.doc.parentOf(prev) === ctx.doc.parentOf(block) ? ctx.doc.textOf(prev) : "";
   const [caption, setCaption] = useState("");
   const ai = useAiTask("table-caption");
   const { updateBlockAttributes } = useDispatch("core/block-editor");
@@ -47,7 +51,7 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton onClick={() => generate(!!ai.result)} busy={ai.status === "loading"}>
+        <AiButton onClick={() => generate(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
             {__("Suggest caption with AI", "bears-accessibility")}
           </AiButton>
       )}
@@ -61,8 +65,8 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
       {heading && caption.trim() !== heading && (
         <Button variant="secondary" onClick={() => setCaption(heading)}>
           {sprintf(
-            /* translators: %s: text of the heading above the table */
-            __("Use the heading above: %s", "bears-accessibility"),
+            /* translators: %s: text of the heading right above the table */
+            __("Copy the heading right above the table: %s", "bears-accessibility"),
             quote(heading),
           )}
         </Button>

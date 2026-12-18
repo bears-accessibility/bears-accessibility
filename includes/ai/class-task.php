@@ -31,6 +31,11 @@ abstract class Task {
 		return false;
 	}
 
+	/** Sends an audio file: needs a model that accepts audio input. */
+	public function is_audio(): bool {
+		return false;
+	}
+
 	abstract public function system_instruction(): string;
 
 	/** JSON schema of the expected answer (subset supported by all providers). */
