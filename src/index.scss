@@ -227,9 +227,8 @@
 }
 .bears-link-preview__label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
   color: #50575e;
 }
 .bears-link-preview__link {
@@ -330,7 +329,7 @@
 
 .bears-font-fix {
   fieldset { border: 0; margin: 0 0 12px; padding: 0; }
-  legend { font-size: 11px; font-weight: 500; text-transform: uppercase; margin-bottom: 8px; padding: 0; }
+  legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0; color: #1e1e1e; }
   &__presets { display: flex; flex-wrap: wrap; gap: 6px; }
 }
 
@@ -344,7 +343,7 @@
     text-align: left;
   }
   fieldset { border: 0; margin: 0 0 12px; padding: 0; }
-  legend { font-size: 11px; font-weight: 500; text-transform: uppercase; margin-bottom: 8px; padding: 0; }
+  legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; padding: 0; color: #1e1e1e; }
   &__swatches { display: flex; flex-wrap: wrap; gap: 6px; }
   .bears-swatch {
     padding: 3px;
@@ -383,7 +382,7 @@
   padding: 8px 10px;
   border-left: 3px solid var(--wp-admin-theme-color, #3858e9);
   background: #f6f7f7;
-  &__label { display: block; font-size: 11px; text-transform: uppercase; color: #50575e; margin-bottom: 4px; }
+  &__label { display: block; font-size: 12px; font-weight: 600; color: #50575e; margin-bottom: 4px; }
   ul, ol { margin: 0 0 0 1.4em; }
 }
 .bears-muted { color: #50575e; font-size: 12px; margin-top: 0; }
@@ -492,7 +491,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bears-progress__seg { transition: none; }
-  .bears-summary__new { animation: none; }
 }
 
 /* "Marked as not a problem" – bottom of the panel. */
@@ -854,7 +852,7 @@
     display: block; margin: 8px 0; padding: 8px 10px;
     border: 1px solid #dcdcde; border-radius: 4px; background: #f6f7f7;
   }
-  .bears-context__label { display: block; font-size: 11px; text-transform: uppercase; color: #50575e; margin-bottom: 4px; }
+  .bears-context__label { display: block; font-size: 12px; font-weight: 600; color: #50575e; margin-bottom: 4px; }
   .bears-context__body { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
   .bears-context__body mark { background: #fcf9e8; outline: 2px solid #dba617; border-radius: 2px; padding: 0 1px; color: inherit; }
   .bears-context__img { display: block; max-width: 100%; max-height: 160px; border-radius: 2px; }
@@ -882,4 +880,23 @@
   margin: 16px 0 0; padding: 12px; border-radius: 4px; background: #fcf9e8; border: 1px solid #f0e1a1; text-align: center;
   p { margin: 0 0 8px; color: #1e1e1e; font-size: 13px; }
   .components-button { width: 100%; justify-content: center; }
+}
+
+/* Long fact values (URLs, long link texts): label above, value below, left aligned. */
+.bears-facts > div.is-long { flex-direction: column; gap: 2px; }
+.bears-facts > div.is-long dd { max-width: none; text-align: left; overflow-wrap: anywhere; }
+
+/* Form labels in sentence case: whole sentences in capitals are hard to read
+   (WordPress components label some controls in 11px uppercase). */
+.bears-sidebar,
+.bears-publish-check {
+  .components-base-control__label,
+  .components-input-control__label,
+  .components-toggle-group-control .components-base-control__label,
+  legend {
+    text-transform: none;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
 }

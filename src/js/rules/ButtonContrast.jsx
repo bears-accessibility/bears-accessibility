@@ -11,7 +11,7 @@ import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import { SEVERITY } from "../core/settings";
-import { calculateContrast, colorDistance, getParentWithBackground, suggestAccessibleColor } from "../ColorHelper";
+import { calculateContrast, colorDistance, getEffectiveBackground, getParentWithBackground, getRGBAObject, suggestAccessibleColor } from "../ColorHelper";
 
 const REQUIRED = 3;
 
@@ -28,7 +28,7 @@ const colorSignature = (attrs = {}) =>
 const TEXT_REQUIRED = 4.5;
 const MAX_SWATCHES = 6;
 
-const visible = (color) => !!color && !/rgba\([^)]*,\s*0\)$/.test(color.replace(/\s/g, "")) && color !== "transparent";
+const visible = (color) => !!color && getRGBAObject(color).opacity > 0;
 const ratioText = (ratio) => `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`;
 
 /**
@@ -53,7 +53,7 @@ const measure = (block, iframeBody, palette = []) => {
   const style = window.getComputedStyle(link);
   const pageElement = getParentWithBackground(wrapper.parentElement || wrapper);
   if (!pageElement) return null;
-  const page = window.getComputedStyle(pageElement).backgroundColor;
+  const page = getEffectiveBackground(pageElement);
   let fill = style.backgroundColor;
   let kind = "background";
   if (!visible(fill)) {

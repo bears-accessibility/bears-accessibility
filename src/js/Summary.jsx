@@ -95,7 +95,7 @@ const useStickyTop = (ref) => {
   }, [ref]);
 };
 
-const Summary = ({ problems, done, dismissed = 0, newFromAi, summaryRef, fixedMsg, settingsUrl }) => {
+const Summary = ({ problems, done, dismissed = 0, summaryRef, fixedMsg, settingsUrl }) => {
   const stickyRef = useRef(null);
   useStickyTop(stickyRef);
   const count = (severity) => problems.filter((p) => p.severity === severity).length;
@@ -175,17 +175,6 @@ const Summary = ({ problems, done, dismissed = 0, newFromAi, summaryRef, fixedMs
             tone="todo"
             value={shownLeft}
             label={__("To do", "bears-accessibility")}
-            extra={
-              newFromAi > 0 && (
-                <span className="bears-summary__new">
-                  {sprintf(
-                    /* translators: %d: new issues found by the AI check */
-                    __("+%d AI", "bears-accessibility"),
-                    newFromAi,
-                  )}
-                </span>
-              )
-            }
           />
           <Stat tone="fixed" value={shownDone} label={__("Fixed", "bears-accessibility")} />
           <Stat tone="dismissed" value={dismissed} label={__("Dismissed", "bears-accessibility")} />

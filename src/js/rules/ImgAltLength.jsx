@@ -45,7 +45,7 @@ const FixComponent = ({ block, iframeBody }) => {
         </Notice>
       )}
       <TextareaControl
-        label={__("Change the length of the alternative text of the image.", "bears-accessibility")}
+        label={__("Text alternative", "bears-accessibility")}
         placeholder={__("Enter alt text", "bears-accessibility")}
         value={alt}
         onChange={setAlt}

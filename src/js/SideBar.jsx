@@ -275,20 +275,6 @@ const SideBar = ({ iframeBody }) => {
   const doneCount = fixedItems.length;
   const markedItems = useMarkedItems(allBlocks, auditState.dismissed);
 
-  // "+N AI": new AI findings, shown for a few seconds after an AI check.
-  const aiNow = found.filter((p) => p.source === "ai" || p.aiAdvice).length;
-  const aiPrev = useRef(aiNow);
-  const [newFromAi, setNewFromAi] = useState(0);
-  useEffect(() => {
-    const diff = aiNow - aiPrev.current;
-    aiPrev.current = aiNow;
-    if (diff > 0) {
-      setNewFromAi(diff);
-      const t = setTimeout(() => setNewFromAi(0), 6000);
-      return () => clearTimeout(t);
-    }
-    return undefined;
-  }, [aiNow]);
 
   const current = problems[currentIndex];
 
@@ -324,7 +310,7 @@ const SideBar = ({ iframeBody }) => {
     <div className="bears-sidebar" ref={sidebarRef}>
       {/* Summary: what is left and what is done (not a live region: after a fix
           the sidebar announces "Fixed. N unfixed issues left…" once). */}
-      <Summary problems={found} done={doneCount} newFromAi={newFromAi} summaryRef={statusRef} fixedMsg={fixedMsg} dismissed={markedItems.length}
+      <Summary problems={found} done={doneCount} summaryRef={statusRef} fixedMsg={fixedMsg} dismissed={markedItems.length}
         settingsUrl={settings.ai.canManage ? settings.ai.settingsUrl : null}
       />
 

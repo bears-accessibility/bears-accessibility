@@ -16,7 +16,7 @@ import ApplyButton from "../ApplyButton";
 import AiStatus from "../ai/AiStatus";
 import AiButton from "../ai/AiButton";
 import { useAiTask } from "../ai/useAiTask";
-import { dismissKey, getFreshResult, STORE } from "../audit/store";
+import { dismissKey, dismissLabel, getFreshResult, STORE } from "../audit/store";
 import { buildLinkTextIndex, classifyLink, extractLinks, fileTypeOf, newTabNote } from "../core/links";
 import { contentLanguage } from "../core/language";
 import { appendToLinkText, replaceLinkText } from "../core/edit";
@@ -40,32 +40,37 @@ const initialMode = (link, result) => {
 };
 import { isAiAvailable, SEVERITY } from "../core/settings";
 
+const IMPACT_OUT_OF_CONTEXT = __("Screen reader users often hear only the link text, without the sentence around it.", "bears-accessibility");
+
+/** [card title, severity, who is affected] per kind of link problem. */
 const MESSAGES = {
   empty: [
-    __("This link has no text, so it has no accessible name.", "bears-accessibility"),
+    __("This link has no text", "bears-accessibility"),
     SEVERITY.ERROR,
+    __("Screen readers announce it only as “link”, without saying where it goes.", "bears-accessibility"),
   ],
-  url: [__("The link text is a bare URL.", "bears-accessibility"), SEVERITY.WARNING],
-  generic: [
-    __("The link text is generic (e.g. “click here”, “read more”) and does not describe its destination.", "bears-accessibility"),
+  url: [
+    __("The link text is a web address", "bears-accessibility"),
     SEVERITY.WARNING,
+    __("Screen readers read the address out character by character.", "bears-accessibility"),
   ],
+  generic: [__("The link text does not say where it goes", "bears-accessibility"), SEVERITY.WARNING, IMPACT_OUT_OF_CONTEXT],
   duplicate: [
-    __("The same link text points to different destinations on this page.", "bears-accessibility"),
+    __("The same link text leads to different places", "bears-accessibility"),
     SEVERITY.WARNING,
+    __("In a list of links, visitors can't tell these links apart.", "bears-accessibility"),
   ],
   file: [
-    __("The link opens a file, but the link text does not say which file type.", "bears-accessibility"),
+    __("The link does not say it opens a file", "bears-accessibility"),
     SEVERITY.SUGGESTION,
+    __("Visitors don't expect a download or a file that opens in another program.", "bears-accessibility"),
   ],
   new_tab: [
-    __("The link opens in a new tab without telling the user.", "bears-accessibility"),
+    __("The link opens a new tab without warning", "bears-accessibility"),
     SEVERITY.SUGGESTION,
+    __("The Back button then does not work, which confuses many visitors.", "bears-accessibility"),
   ],
-  short: [
-    __("The link text may not describe its destination.", "bears-accessibility"),
-    SEVERITY.SUGGESTION,
-  ],
+  short: [__("The link text may not say where it goes", "bears-accessibility"), SEVERITY.SUGGESTION, IMPACT_OUT_OF_CONTEXT],
 };
 
 /** The paragraph after the fix, with the new link underlined. */
@@ -156,7 +161,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
         <>
           <Preview parts={previewReplace(link, `${link.text}${quickFix}`)} />
           <ApplyButton
-            label={sprintf(/* translators: %s: e.g. (PDF) */ __("Add “%s”", "bears-accessibility"), quickFix.trim())}
+            label={sprintf(/* translators: %s: e.g. (PDF) or (opens in a new tab) */ __("Add %s to the link", "bears-accessibility"), quickFix.trim())}
             onClick={() => apply(appendToLinkText(block, link, quickFix))}
           />
           <Button variant="secondary" onClick={() => setMode("write")}>
@@ -315,7 +320,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
       )}
 
       {hint !== "empty" && (
-        <Button variant="tertiary" onClick={() => dismiss(dismissKey("links", link.id, link.hash), link.text)}>
+        <Button variant="tertiary" onClick={() => dismiss(dismissKey("links", link.id, link.hash), dismissLabel((MESSAGES[hint] || MESSAGES.short)[0], link.text))}>
           {__("This is not a problem here", "bears-accessibility")}
         </Button>
       )}
@@ -343,7 +348,7 @@ const LinkText = (block, iframeBody, ctx) => {
     if (local?.hint === "short" && !aiResult) continue;
 
     const hint = local?.hint || "short";
-    const [what, severity] = MESSAGES[hint];
+    const [what, severity, impact] = MESSAGES[hint];
     problems.push({
       key: `LinkText:${link.id}`,
       // Found by the AI (the rule alone would not report it).
@@ -353,7 +358,8 @@ const LinkText = (block, iframeBody, ctx) => {
       // The AI can only RAISE a suggestion to a warning ("fail"); it never lowers
       // a deterministic error such as an empty link (that must keep blocking saving).
       severity: aiResult?.verdict === "fail" && severity === SEVERITY.SUGGESTION ? SEVERITY.WARNING : severity,
-      what: aiResult && hint === "short" ? __("The link text does not describe its destination.", "bears-accessibility") : what,
+      what: aiResult && hint === "short" ? __("The link text does not say where it goes", "bears-accessibility") : what,
+      impact,
       why: __(
         "Screen reader users often navigate by a list of links, out of context. The link text alone should tell where the link goes or what it does.",
         "bears-accessibility",

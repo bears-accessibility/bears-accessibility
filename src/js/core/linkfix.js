@@ -29,7 +29,9 @@ const WORD_RE = /[\p{L}\p{N}]+/gu;
 /** Text of the paragraph without the link: what a reader still sees after `relink`. */
 export const textWithoutLink = (link) => {
   let before = link.before || "";
-  const after = link.after || "";
+  let after = link.after || "";
+  // "Want to see the photos? [Click here]." → "Want to see the photos?" (no "?.")
+  if (/[.?!…]\s*$/.test(before) && /^[.,;:]/.test(after)) after = after.slice(1);
   // "… idő. [Bővebben]" → "… idő."   "… részleteiért [kattints ide]." → "… részleteiért."
   if (/ $/.test(before) && (after === "" || PUNCT_START.test(after) || / /.test(after[0] || ""))) {
     before = before.replace(/ +$/, "");
@@ -111,6 +113,10 @@ export const relinkWords = (block, link, anchor) => {
   const nextText = next?.nodeType === 3 ? next.nodeValue : "";
   if (prev?.nodeType === 3 && /[  ]$/.test(prev.nodeValue) && (!next || PUNCT_START.test(nextText) || /^[  ]/.test(nextText))) {
     prev.nodeValue = prev.nodeValue.replace(/[  ]+$/, "");
+  }
+  // "… photos? [Click here]." → "… photos?" – the sentence already ended.
+  if (prev?.nodeType === 3 && /[.?!…]\s*$/.test(prev.nodeValue) && next?.nodeType === 3 && /^[.,;:]/.test(next.nodeValue)) {
+    next.nodeValue = next.nodeValue.slice(1);
   }
   const atEnd = !a.nextSibling || (a.nextSibling.nodeType === 3 && !a.nextSibling.nodeValue.trim() && !a.nextSibling.nextSibling);
   a.remove();

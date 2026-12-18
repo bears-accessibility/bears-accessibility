@@ -1,6 +1,6 @@
 import { __ } from "@wordpress/i18n";
 import ContrastFix from "../ContrastFix";
-import { calculateContrast, getParentWithBackground } from "../ColorHelper";
+import { calculateContrast, getEffectiveBackground, getParentWithBackground, getRGBAObject } from "../ColorHelper";
 
 const FONT_WEIGHT_BOLD = 700;
 const FONT_SIZE_NORMAL = 18 * (4 / 3);
@@ -43,7 +43,7 @@ const NormalTextContrast = (block, iframeBody, editorSettings) => {
       )?.color;
     } else {
       backgroundColor =
-        window.getComputedStyle(backgroundElement).backgroundColor;
+        getEffectiveBackground(backgroundElement);
     }
 
     if (
@@ -68,6 +68,9 @@ const NormalTextContrast = (block, iframeBody, editorSettings) => {
     );
     fontWeight = parseInt(window.getComputedStyle(element).fontWeight);
     if (!elementColor || !backgroundColor) return;
+    // A semi-transparent background (e.g. a theme's #0a0a0a08 surface) shows
+    // what is under it: use the blended color the visitor actually sees.
+    if (getRGBAObject(backgroundColor).opacity < 1) backgroundColor = getEffectiveBackground(backgroundElement);
     const contrast = calculateContrast(elementColor, backgroundColor);
 
     if (

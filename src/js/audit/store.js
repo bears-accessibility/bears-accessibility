@@ -99,3 +99,10 @@ export const dismissKey = (audit, id, currentHash) => {
   const stable = s.includes("|") ? s.slice(s.indexOf("|") + 1) : "";
   return `${audit}:${currentHash}:${stable}`;
 };
+
+/**
+ * Label kept with an AI dismissal: the card title and the content it was
+ * about, so the Done list can show what was dismissed ("Title\u001ftext").
+ */
+export const TITLE_SEP = "\u001f";
+export const dismissLabel = (title, text) => `${(title || "").replace(/\.\s*$/, "")}${TITLE_SEP}${text || ""}`;

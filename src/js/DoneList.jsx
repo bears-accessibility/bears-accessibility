@@ -10,7 +10,7 @@ import { __, sprintf } from "@wordpress/i18n";
 import { Button } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import { speak } from "@wordpress/a11y";
-import { STORE } from "./audit/store";
+import { STORE, TITLE_SEP } from "./audit/store";
 import { RULE_META } from "./core/ruleMeta";
 import { reviewedRules, unmarkReviewed } from "./core/reviewed";
 import { toPlainText, truncate } from "./core/text";
@@ -54,10 +54,12 @@ export const useMarkedItems = (allBlocks, dismissed) => {
   for (const [key, label] of Object.entries(dismissed || {})) {
     const audit = key.split(":")[0];
     if (!AI_KINDS[audit]) continue;
+    // Newer labels carry the card title: "Title\u001fcontent".
+    const [title, text] = typeof label === "string" && label.includes(TITLE_SEP) ? label.split(TITLE_SEP) : ["", label];
     items.push({
       key: `ai:${key}`,
-      title: AI_KINDS[audit],
-      detail: typeof label === "string" ? truncate(label, 60) : "",
+      title: title || AI_KINDS[audit],
+      detail: typeof text === "string" ? truncate(text, 60) : "",
       restore: () => undismiss(key),
     });
   }

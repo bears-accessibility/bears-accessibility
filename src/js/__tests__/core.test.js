@@ -270,6 +270,13 @@ describe("link fixes (replace vs relink)", () => {
     expect(attrs.content).toBe('Az <a href="/idopont">időpontfoglalás részleteiért</a>.');
   });
 
+  it("does not leave a second punctuation mark after a finished sentence", () => {
+    const b = para('Want to see last year\'s photos? <a href="/gallery">Click here</a>.');
+    const l = linkOf(b);
+    expect(lf.previewRelink(l, "last year's photos")).toEqual({ before: "Want to see ", link: "last year's photos", after: "?" });
+    expect(lf.relinkWords(b, l, "last year's photos").content).toBe('Want to see <a href="/gallery">last year\'s photos</a>?');
+  });
+
   it("refuses an anchor that is not in the sentence or is the link itself", () => {
     expect(lf.relinkWords(b1, linkOf(b1), "árlista")).toBeNull();
     expect(lf.canRelink(linkOf(b1), "kattints ide")).toBe(false);

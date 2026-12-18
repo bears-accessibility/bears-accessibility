@@ -10,6 +10,23 @@ export const toHtml = (value) => {
   return String(value);
 };
 
+/**
+ * HTML of a raw-HTML block (Custom HTML, Classic). Newer WordPress versions
+ * keep `attributes.content` empty; the markup is then read from the
+ * block's saved content (or, as a last resort, the parsed markup).
+ */
+export const rawBlockHtml = (block) => {
+  const own = toHtml(block?.attributes?.content);
+  if (own) return own;
+  try {
+    const saved = window.wp?.blocks?.getBlockContent?.(block);
+    if (saved) return saved;
+  } catch (e) {
+    // fall through to the parsed markup
+  }
+  return block?.originalContent || "";
+};
+
 export const normalizeWs = (text) =>
   (text || "").replace(/[\s ]+/g, " ").trim();
 

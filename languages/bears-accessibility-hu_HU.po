@@ -316,9 +316,6 @@ msgstr "Akadálymentesség: %1$d maradt, ebből %2$d hiba. %3$d javítva, %4$d e
 msgid "To do"
 msgstr "Tennivaló"
 
-msgid "+%d AI"
-msgstr "+%d AI"
-
 msgid "Dismissed"
 msgstr "Elvetve"
 
@@ -624,6 +621,9 @@ msgstr "Ezt a címsort kérem"
 msgid "Write the new heading first."
 msgstr "Előbb írd be az új címsort."
 
+msgid "This heading is too vague"
+msgstr "Ez a címsor túl általános"
+
 msgid "An empty heading is announced as a heading with no name. Remove it, or type the heading text in the editor."
 msgstr "Az üres címsort a képernyőolvasó név nélküli címsorként olvassa fel. Töröld, vagy írd be a címsor szövegét a szerkesztőben."
 
@@ -633,11 +633,17 @@ msgstr "Üres címsor törlése"
 msgid "Make it a paragraph"
 msgstr "Legyen bekezdés"
 
+msgid "This text does not look like a heading"
+msgstr "Ez a szöveg nem tűnik címsornak"
+
 msgid "Heading level"
 msgstr "Címsorszint"
 
 msgid "Make it a heading"
 msgstr "Legyen címsor"
+
+msgid "This paragraph looks like a heading"
+msgstr "Ez a bekezdés címsornak tűnik"
 
 msgid "Screen reader users navigate by headings. A heading must describe the topic of the content that follows it, and visual titles must be marked up as headings."
 msgstr "A képernyőolvasót használók címsoronként haladnak. A címsornak az utána következő tartalom témáját kell leírnia, a vizuális címeket pedig címsorként kell jelölni."
@@ -705,14 +711,17 @@ msgstr "A 18 pontnál (félkövéren 14 pontnál) nagyobb szövegnél a kontrasz
 msgid "Text is difficult to read without sufficient contrast between the text and the background, especially for those with low vision."
 msgstr "Elegendő kontraszt nélkül a szöveg nehezen olvasható, különösen gyengénlátók számára."
 
+msgid "Text smaller than 18pt (or bold 14pt) should display a minimum contrast ratio of 4.5:1."
+msgstr "A 18 pontnál (félkövéren 14 pontnál) kisebb szövegnél a kontrasztarány legalább 4,5:1 legyen."
+
 msgid "Shorten with AI"
 msgstr "Rövidítés AI-val"
 
 msgid "Some information did not fit into the short alt text. Consider adding a longer description in the text near the image or in the caption."
 msgstr "Néhány információ nem fért bele a rövid alternatív szövegbe. Érdemes hosszabb leírást adni a kép melletti szövegben vagy a képaláírásban."
 
-msgid "Change the length of the alternative text of the image."
-msgstr "Rövidítsd a kép alternatív szövegét."
+msgid "Text alternative"
+msgstr "Alternatív szöveg"
 
 msgid "Enter alt text"
 msgstr "Írd be az alternatív szöveget"
@@ -764,9 +773,6 @@ msgstr "A javaslat fájlnévnek tűnik."
 
 msgid "Detailed description of the image"
 msgstr "A kép részletes leírása"
-
-msgid "Text alternative"
-msgstr "Alternatív szöveg"
 
 msgid "What does the image show, or what is it for?"
 msgstr "Mit mutat vagy mire való a kép?"
@@ -988,9 +994,6 @@ msgstr "A címsor ne legyen hosszabb 120 karakternél."
 msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should be concise within the proper structure."
 msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futják át az oldalt, a képernyőolvasót használók pedig a címsorokból értik meg a szerkezetet. A címsorok legyenek tömörek."
 
-msgid "Text smaller than 18pt (or bold 14pt) should display a minimum contrast ratio of 4.5:1."
-msgstr "A 18 pontnál (félkövéren 14 pontnál) kisebb szövegnél a kontrasztarány legalább 4,5:1 legyen."
-
 msgid "This Audio block is set to play by itself. It stays silent here in the editor, but on the published page it starts playing by itself. Visitors should start the sound themselves: turn off autoplay. The player controls stay, so anyone can still play it."
 msgstr "Ez a Hang blokk úgy van beállítva, hogy magától induljon. Itt a szerkesztőben nem szól, de a kész oldalon magától elindul. A hangot a látogató indítsa el maga: kapcsold ki az automatikus lejátszást. A lejátszógombok megmaradnak, így bárki elindíthatja."
 
@@ -1078,32 +1081,50 @@ msgstr "Ennek a videónak nincs felirata."
 msgid "Deaf and hard of hearing visitors need captions to follow what is said, and many people watch videos with the sound off."
 msgstr "A siket és nagyothalló látogatók csak felirattal tudják követni, ami elhangzik, és sokan hang nélkül néznek videót."
 
-msgid "This link has no text, so it has no accessible name."
-msgstr "Ennek a linknek nincs szövege, így neve sincs."
+msgid "Screen reader users often hear only the link text, without the sentence around it."
+msgstr "A képernyőolvasót használók gyakran csak a link szövegét hallják, a mondat többi része nélkül."
 
-msgid "The link text is a bare URL."
-msgstr "A link szövege egy puszta webcím."
+msgid "This link has no text"
+msgstr "Ennek a linknek nincs szövege"
 
-msgid "The link text is generic (e.g. “click here”, “read more”) and does not describe its destination."
-msgstr "A link szövege általános (pl. „kattintson ide”, „tovább”), és nem mondja meg, hová visz."
+msgid "Screen readers announce it only as “link”, without saying where it goes."
+msgstr "A képernyőolvasó csak annyit mond, hogy „link”, azt nem, hogy hová visz."
 
-msgid "The same link text points to different destinations on this page."
-msgstr "Ugyanaz a linkszöveg ezen az oldalon különböző helyekre mutat."
+msgid "The link text is a web address"
+msgstr "A link szövege egy webcím"
 
-msgid "The link opens a file, but the link text does not say which file type."
-msgstr "A link fájlt nyit meg, de a szövege nem mondja meg a fájl típusát."
+msgid "Screen readers read the address out character by character."
+msgstr "A képernyőolvasó a címet karakterenként olvassa fel."
 
-msgid "The link opens in a new tab without telling the user."
-msgstr "A link új lapon nyílik meg, de erről nem szól."
+msgid "The link text does not say where it goes"
+msgstr "A link szövege nem mondja meg, hová visz"
 
-msgid "The link text may not describe its destination."
-msgstr "Lehet, hogy a link szövege nem írja le, hová visz."
+msgid "The same link text leads to different places"
+msgstr "Ugyanaz a linkszöveg különböző helyekre visz"
+
+msgid "In a list of links, visitors can't tell these links apart."
+msgstr "A linkek listájában a látogatók nem tudják megkülönböztetni ezeket."
+
+msgid "The link does not say it opens a file"
+msgstr "A link nem jelzi, hogy fájlt nyit meg"
+
+msgid "Visitors don't expect a download or a file that opens in another program."
+msgstr "A látogató nem számít letöltésre vagy egy másik programban megnyíló fájlra."
+
+msgid "The link opens a new tab without warning"
+msgstr "A link figyelmeztetés nélkül új lapon nyílik meg"
+
+msgid "The Back button then does not work, which confuses many visitors."
+msgstr "Ilyenkor a Vissza gomb nem működik, ami sok látogatót összezavar."
+
+msgid "The link text may not say where it goes"
+msgstr "Lehet, hogy a link szövege nem mondja meg, hová visz"
 
 msgid "Set the link destination first for a more reliable AI suggestion."
 msgstr "Előbb add meg a link címét, így az AI-javaslat megbízhatóbb lesz."
 
-msgid "Add “%s”"
-msgstr "„%s” hozzáadása"
+msgid "Add %s to the link"
+msgstr "%s hozzáadása a linkhez"
 
 msgid "Write a new link text instead"
 msgstr "Inkább új linkszöveget írok"
@@ -1161,9 +1182,6 @@ msgstr "Előbb írd be az új linkszöveget."
 
 msgid "Use the words already in the sentence"
 msgstr "A mondat meglévő szavait használom"
-
-msgid "The link text does not describe its destination."
-msgstr "A link szövege nem mondja meg, hová visz."
 
 msgid "Screen reader users often navigate by a list of links, out of context. The link text alone should tell where the link goes or what it does."
 msgstr "A képernyőolvasót használók gyakran a linkek listájában, a szövegkörnyezet nélkül böngésznek. A link szövegének önmagában is meg kell mondania, hová visz, vagy mit csinál."
@@ -1324,6 +1342,9 @@ msgstr "Képek"
 msgid "Links"
 msgstr "Linkek"
 
+msgid "Buttons"
+msgstr "Gombok"
+
 msgid "Headings"
 msgstr "Címsorok"
 
@@ -1356,9 +1377,6 @@ msgstr "Az alternatív szöveg nagyon hosszú"
 
 msgid "Screen readers read it out in full, which slows users down."
 msgstr "A képernyőolvasó teljes egészében felolvassa, ez lassítja a felhasználót."
-
-msgid "Screen reader users often hear only the link text, without the sentence around it."
-msgstr "A képernyőolvasót használók gyakran csak a link szövegét hallják, a mondat többi része nélkül."
 
 msgid "This heading is very long"
 msgstr "Ez a címsor nagyon hosszú"

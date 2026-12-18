@@ -8,6 +8,7 @@ import { __ } from "@wordpress/i18n";
 export const CATEGORIES = {
   images: __("Images", "bears-accessibility"),
   links: __("Links", "bears-accessibility"),
+  buttons: __("Buttons", "bears-accessibility"),
   headings: __("Headings", "bears-accessibility"),
   language: __("Language", "bears-accessibility"),
   tables: __("Tables", "bears-accessibility"),
@@ -132,7 +133,7 @@ export const RULE_META = {
     impact: __("Uneven gaps between words make reading harder, especially with dyslexia.", "bears-accessibility"),
   },
   ButtonContrast: {
-    category: "links",
+    category: "buttons",
     wcag: "1.4.11",
     level: "AA",
     title: __("This button is hard to see", "bears-accessibility"),
@@ -184,7 +185,8 @@ export const describeProblem = (problem) => {
   const meta = RULE_META[problem.ruleId] || {};
   return {
     category: problem.category || meta.category || "text",
-    title: problem.title || meta.title || problem.what,
+    // Card titles are short and end without a full stop.
+    title: String(problem.title || meta.title || problem.what || "").replace(/\.\s*$/, ""),
     impact: problem.impact || meta.impact || null,
     details: problem.why,
     wcag: problem.wcag || meta.wcag || null,

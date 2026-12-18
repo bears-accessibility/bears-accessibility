@@ -4,7 +4,7 @@ Tags: accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,7 +109,10 @@ Yes. Open the post in the block editor and BEARS checks it right away.
 2. Link text repair with a preview of the sentence after the fix.
 3. Image text alternative written by AI for an image of text, with options to place the text on the page.
 4. Table header repair with four options and the AI-recommended one preselected.
-5. Settings → BEARS: model selection and test buttons.
+5. Button contrast: compliant colors shown as button previews, or choose another color.
+6. Fixed, dismissed and "Fix later" issues, each with a way back.
+7. Before publishing: BEARS lists the issues that are still open.
+8. Settings → BEARS: status, connected AI providers and model selection, with a test button for each model.
 
 == External services ==
 
@@ -130,6 +133,18 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.3.2 =
+* Fixed: contrast checks read semi-transparent theme colors (e.g. a faint gray surface such as #0a0a0a08) and modern CSS color notations (color(), oklch(), lab(), hsl()) correctly. Before, such backgrounds could be taken for black, which reported readable text as hard to read and suggested light colors.
+* Fixed: embedded content without a title in a Custom HTML block was not found in newer WordPress versions.
+* Fixed: after making the words of the sentence the link, no second punctuation mark is left behind (e.g. "photos?." is now "photos?").
+* Long web addresses on the issue cards break at slashes and dots, and the same value is no longer shown twice.
+* Clearer card titles and explanations for every kind of link problem; titles are short and end without a full stop.
+* Labels of the fix forms are written in sentence case instead of capitals.
+* Button contrast issues are listed under Buttons instead of Links.
+* The Done list shows the issue title for dismissed AI suggestions too.
+* The short "+N AI" badge next to the number of issues was removed; the AI row shows the result.
+* Smaller wording fixes, e.g. "Add (PDF) to the link".
 
 = 1.3.1 =
 * "This is not a problem here" is kept at once, without saving the post; it counts as dismissed, not as fixed. Marks from 1.3.0 are still read.

@@ -17,16 +17,16 @@ import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import HeadingPreview from "../HeadingPreview";
-import { dismissKey, getFreshResult, STORE } from "../audit/store";
+import { dismissKey, dismissLabel, getFreshResult, STORE } from "../audit/store";
 import { headingHash, looksLikeHeading } from "../audit/collectors";
 import { isAiAvailable, SEVERITY } from "../core/settings";
 import { toHtml, toPlainText } from "../core/text";
 import { isGenericHeading } from "../core/genericWords";
 
-const KeepButton = ({ auditKey, id, hash, label }) => {
+const KeepButton = ({ auditKey, id, hash, label, title }) => {
   const { dismiss } = useDispatch(STORE);
   return (
-    <Button variant="tertiary" onClick={() => dismiss(dismissKey(auditKey, id, hash), label)}>
+    <Button variant="tertiary" onClick={() => dismiss(dismissKey(auditKey, id, hash), dismissLabel(title, label))}>
       {__("This is not a problem here", "bears-accessibility")}
     </Button>
   );
@@ -59,7 +59,7 @@ const RewriteFix = ({ block, iframeBody, result, hash }) => {
           HighlightBlock(block, iframeBody, false);
         }}
       />
-      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} />
+      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This heading is too vague", "bears-accessibility")} />
     </div>
   );
 };
@@ -98,7 +98,7 @@ const ToParagraphFix = ({ block, iframeBody, result, hash, remove = false }) => 
             );
         }}
       />
-      {hash && <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} />}
+      {hash && <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This text does not look like a heading", "bears-accessibility")} />}
     </div>
   );
 };
@@ -129,7 +129,7 @@ const ToHeadingFix = ({ block, iframeBody, result, hash }) => {
           replaceBlock(block.clientId, createBlock("core/heading", { level: Number(level), content: html }));
         }}
       />
-      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} />
+      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This paragraph looks like a heading", "bears-accessibility")} />
     </div>
   );
 };

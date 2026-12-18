@@ -13,6 +13,24 @@ import { SEVERITY } from "./core/settings";
 import { getBlockType } from "@wordpress/blocks";
 import { toPlainText, truncate } from "./core/text";
 
+/** Same value twice (e.g. a bare URL as link text and as destination): keep the first. */
+const factKey = (value) => String(value).replace(/^[“"„']|[”"']$/g, "").trim().toLowerCase();
+const uniqueFacts = (facts) => {
+  const seen = new Set();
+  return facts.filter(([, value]) => {
+    const key = factKey(value);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+/** Long URLs break after "/", "." and similar, not in the middle of a word. */
+const breakable = (value) => {
+  if (typeof value !== "string" || !/[/.?&=_-]/.test(value) || value.length <= 24) return value;
+  return value.split(/(?<=[/.?&=_-])/).flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
+};
+
 const SEVERITY_LABELS = {
   [SEVERITY.ERROR]: __("Error", "bears-accessibility"),
   [SEVERITY.WARNING]: __("Warning", "bears-accessibility"),
@@ -180,10 +198,10 @@ const IssueCard = ({ problem, total, focusTitle = false, onTitleFocused, fixedMs
             {/* Optional short label/value list (e.g. site language vs content language). */}
             {problem.facts?.length > 0 && (
               <dl className="bears-facts">
-                {problem.facts.map(([label, value]) => (
-                  <div key={label}>
+                {uniqueFacts(problem.facts).map(([label, value]) => (
+                  <div key={label} className={String(value).length > 24 ? "is-long" : undefined}>
                     <dt>{label}</dt>
-                    <dd>{value}</dd>
+                    <dd>{breakable(value)}</dd>
                   </div>
                 ))}
               </dl>

@@ -18,7 +18,7 @@ import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import ReviewedButton from "../ReviewedButton";
 import { SEVERITY } from "../core/settings";
-import { getRichTextLocations, setAtPath, toHtml, toPlainText } from "../core/text";
+import { getRichTextLocations, rawBlockHtml, setAtPath, toHtml, toPlainText } from "../core/text";
 import {
   findUnderlines,
   hasJustifiedHtml,
@@ -308,7 +308,7 @@ const JustifiedFix = ({ block, iframeBody }) => {
 const justifiedLocations = (block) => {
   const locations =
     block.name === "core/freeform"
-      ? [{ path: ["content"], html: toHtml(block.attributes?.content) }]
+      ? [{ path: ["content"], html: rawBlockHtml(block) }]
       : getRichTextLocations(block);
   return locations.filter(({ html }) => hasJustifiedHtml(html));
 };

@@ -11,7 +11,7 @@ import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import { SEVERITY } from "../core/settings";
-import { getRichTextLocations, setAtPath, toHtml, toPlainText } from "../core/text";
+import { getRichTextLocations, rawBlockHtml, setAtPath, toHtml, toPlainText } from "../core/text";
 import { findDeadLinks, findUntitledIframes, setIframeTitle, setLinkHref, unwrapLink } from "../core/contentChecks";
 
 /** "example.com/page" → "https://example.com/page"; keeps /path, #anchor, mailto:, tel:. */
@@ -134,7 +134,7 @@ const EmbedTitleFix = ({ block, iframeBody, frame }) => {
       <ApplyButton
         onClick={() => {
           updateBlockAttributes(block.clientId, {
-            content: setIframeTitle(toHtml(block.attributes?.content), frame.index, title.trim()),
+            content: setIframeTitle(rawBlockHtml(block), frame.index, title.trim()),
           });
           HighlightBlock(block, iframeBody, false);
         }}
@@ -147,7 +147,7 @@ const EmbedTitleFix = ({ block, iframeBody, frame }) => {
 
 export const EmbedTitle = (block, iframeBody) => {
   if (block.name !== "core/html" && block.name !== "core/freeform") return null;
-  const html = toHtml(block.attributes?.content);
+  const html = rawBlockHtml(block);
   if (!/<iframe/i.test(html)) return null;
   return findUntitledIframes(html).map((frame) => ({
     severity: SEVERITY.ERROR,

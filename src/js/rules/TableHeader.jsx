@@ -11,6 +11,7 @@
  */
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
+import { quote } from "../core/text";
 import { RadioControl, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
@@ -30,7 +31,7 @@ import {
   recommendedOption,
 } from "../core/table";
 
-const preview = (texts) => `„${texts.filter(Boolean).join(", ")}…”`;
+const preview = (texts) => quote(`${texts.filter(Boolean).join(", ")}…`);
 
 const FixComponent = ({ block, iframeBody, verdict }) => {
   const { updateBlockAttributes } = useDispatch("core/block-editor");
