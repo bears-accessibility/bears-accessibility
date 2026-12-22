@@ -10,6 +10,7 @@ import { Button, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import OptionButton from "../OptionButton";
 import { SEVERITY } from "../core/settings";
 import { getRichTextLocations, rawBlockHtml, setAtPath, toHtml, toPlainText } from "../core/text";
 import { findDeadLinks, findUntitledIframes, setIframeTitle, setLinkHref, unwrapLink } from "../core/contentChecks";
@@ -45,10 +46,10 @@ const LinkDestinationFix = ({ block, iframeBody, link }) => {
       <TextControl
         label={
           link.button
-            ? __("Where should this button take visitors?", "bears-accessibility")
-            : __("Where should this link take visitors?", "bears-accessibility")
+            ? __("Enter the web address the button should take visitors to:", "bears-accessibility")
+            : __("Enter the web address the link should take visitors to:", "bears-accessibility")
         }
-        help={__("A web address, e.g. https://example.org/program", "bears-accessibility")}
+        help={__("For example: https://example.org/program", "bears-accessibility")}
         type="url"
         value={url}
         onChange={setUrl}
@@ -61,11 +62,9 @@ const LinkDestinationFix = ({ block, iframeBody, link }) => {
         hint={__("Enter the address the link should open.", "bears-accessibility")}
       />
       {!link.button && (
-        <p>
-          <Button variant="secondary" onClick={() => update((html) => unwrapLink(html, link.index))}>
-            {__("It should not be a link: keep only the text", "bears-accessibility")}
-          </Button>
-        </p>
+        <OptionButton onClick={() => update((html) => unwrapLink(html, link.index))}>
+          {__("It should not be a link: keep only the text", "bears-accessibility")}
+        </OptionButton>
       )}
     </div>
   );
@@ -120,12 +119,12 @@ const EmbedTitleFix = ({ block, iframeBody, frame }) => {
           host
             ? sprintf(
                 /* translators: %s: web site, e.g. youtube.com */
-                __("What is this content from %s?", "bears-accessibility"),
+                __("Briefly describe this embedded content (from %s):", "bears-accessibility"),
                 host,
               )
-            : __("What is this embedded content?", "bears-accessibility")
+            : __("Briefly describe this embedded content:", "bears-accessibility")
         }
-        help={__("A few words, e.g. “Map of our office” or “Video: how to apply”.", "bears-accessibility")}
+        help={__("For example: “Map of our office” or “Video: how to apply”.", "bears-accessibility")}
         value={title}
         onChange={setTitle}
         __nextHasNoMarginBottom

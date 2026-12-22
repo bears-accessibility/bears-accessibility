@@ -7,7 +7,7 @@
  */
 
 // Images – WCAG 1.1.1
-export { default as ImgAlt, ImgAltQuality } from "./ImgAlt"; // R1 + AI
+export { default as ImgAlt, ImgAltQuality, ImgTextSuspect } from "./ImgAlt"; // R1 + AI; images of text without AI (1.4.1)
 export { default as ImgAltLength } from "./ImgAltLength"; // + AI shorten
 
 // Links – WCAG 2.4.4 / 2.4.9

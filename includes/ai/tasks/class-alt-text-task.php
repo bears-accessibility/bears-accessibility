@@ -28,7 +28,7 @@ final class Alt_Text_Task extends Task {
 	}
 
 	public function version(): string {
-		return '9';
+		return '10'; // text_intro / text_outro around the list or table
 	}
 
 	public function is_vision(): bool {
@@ -51,14 +51,19 @@ Classify the image, strictly in this order, and stop at the first match:
    - otherwise: alt = a short summary of WHAT the text is (e.g. "Opening hours and on-call phone number") and long_description = the COMPLETE text,
      every line, number, name and phone number, in reading order (long_description_needed=true).
    - ALSO return the text in structure, so it can be put on the page as real text (WCAG 1.4.5):
-     text_title = the title shown in the image ("" if none);
+     text_title = the title shown in the image, together with its subtitle or tagline as ONE line
+                  (e.g. "Spring festival in the Riverside Garden"; "" if none);
      text_kind = "table" if the text is a grid or a list of label–value pairs (e.g. days and hours, products and prices),
-                 "list" for a list of items, "paragraphs" for running text;
+                 "list" for a list of items of the same kind (e.g. programme points, things to bring), "paragraphs" for running text;
+     text_intro = lines that come BEFORE the table or list and are not items of it, such as the date, time and place
+                  of an event (date and time may share one line), one entry each;
      text_rows (table only) = rows of cells; the FIRST row is the column headers – if the image shows none,
                  write short headers in the TARGET LANGUAGE (e.g. "Day", "Opening hours");
-     text_lines = list items, paragraphs, or for a table: any text after it (notes, phone numbers), one entry each.
+     text_lines = ONLY the items of the list, or the paragraphs of running text (for a table: []);
+     text_outro = lines AFTER the table or list that are not items of it: price or "free entry", address, contact, notes.
+     Never put a date, time, price, address or the subtitle into text_lines of a list: they go to text_intro, text_outro or text_title.
      Copy the text exactly; translate nothing except headers you had to add.
-   For roles other than "text" and "complex": text_title "", text_kind "none", text_rows [], text_lines [].
+   For roles other than "text" and "complex": text_title "", text_kind "none", text_intro [], text_rows [], text_lines [], text_outro [].
 4. "complex": chart, diagram, infographic, detailed map, or any image whose information cannot fit in a short alt. -> alt is a short summary of the main message (not the data); also write a long_description containing the essential data/relationships, ONE fact per line (separate lines with a newline), unless <context> shows the page already explains it (then long_description_needed=false).
    If the image shows DATA (a chart), ALSO return it as a table in text_title / text_kind="table" / text_rows (first row = column headers in the TARGET LANGUAGE, e.g. "Month", "Waiting time (minutes)"), so it can be inserted as a data table.
 5. "informative": the image conveys information on its own. -> short, objective, context-relevant description; do not repeat surrounding text; include essential text visible in the image.
@@ -92,7 +97,9 @@ TXT;
 					'type'  => 'array',
 					'items' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
 				),
+				'text_intro'              => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
 				'text_lines'              => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
+				'text_outro'              => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
 				'alt_if_informative'      => array( 'type' => 'string' ),
 				'confidence'              => array( 'type' => 'number' ),
 				'needs_review'            => array( 'type' => 'boolean' ),
@@ -181,7 +188,12 @@ TXT;
 	 */
 	private static function text_structure( array $output ): ?array {
 		$kind  = in_array( $output['text_kind'] ?? '', array( 'table', 'list', 'paragraphs' ), true ) ? $output['text_kind'] : '';
-		$lines = array_values( array_filter( array_map( static function ( $l ) { return self::text( $l, 500 ); }, array_slice( (array) ( $output['text_lines'] ?? array() ), 0, 40 ) ) ) );
+		$clean = static function ( $key, $max ) use ( $output ) {
+			return array_values( array_filter( array_map( static function ( $l ) { return self::text( $l, 500 ); }, array_slice( (array) ( $output[ $key ] ?? array() ), 0, $max ) ) ) );
+		};
+		$lines = $clean( 'text_lines', 40 );
+		$intro = $clean( 'text_intro', 10 );
+		$outro = $clean( 'text_outro', 10 );
 		$rows  = array();
 		if ( 'table' === $kind ) {
 			foreach ( array_slice( (array) ( $output['text_rows'] ?? array() ), 0, 40 ) as $row ) {
@@ -193,19 +205,25 @@ TXT;
 			// A header row plus at least one data row, all rows equally wide.
 			$width = $rows ? count( $rows[0] ) : 0;
 			if ( count( $rows ) < 2 || $width < 2 ) {
-				$kind = $lines ? 'paragraphs' : '';
+				$kind = ( $lines || $intro || $outro ) ? 'paragraphs' : '';
 			} else {
 				$rows = array_map( static function ( $r ) use ( $width ) { return array_pad( array_slice( $r, 0, $width ), $width, '' ); }, $rows );
 			}
 		}
-		if ( '' === $kind || ( 'table' !== $kind && ! $lines ) ) {
+		// A list needs at least two items; otherwise its lines are paragraphs.
+		if ( 'list' === $kind && count( $lines ) < 2 ) {
+			$kind = 'paragraphs';
+		}
+		if ( '' === $kind || ( 'table' !== $kind && ! $lines && ! $intro && ! $outro ) ) {
 			return null;
 		}
 		return array(
 			'title' => self::text( $output['text_title'] ?? '', 200 ),
 			'kind'  => $kind,
 			'rows'  => 'table' === $kind ? $rows : array(),
+			'intro' => $intro,
 			'lines' => $lines,
+			'outro' => $outro,
 		);
 	}
 

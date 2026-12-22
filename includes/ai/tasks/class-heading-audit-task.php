@@ -25,7 +25,7 @@ final class Heading_Audit_Task extends Task {
 	}
 
 	public function version(): string {
-		return '3';
+		return '4'; // alternatives for vague headings
 	}
 
 	public function system_instruction(): string {
@@ -44,7 +44,7 @@ For kind="paragraph" return:
 - "should_be_heading": the paragraph is visually a section title (short, introduces the following content) and should be marked up as a heading; give "suggested_level" relative to the surrounding headings.
 Do NOT report headings that are fine. Do not report levels/hierarchy problems (handled elsewhere). Be conservative with specific headings: a short heading that names the topic of its content is fine (e.g. "Parking" above a parking paragraph).
 
-For "vague"/"mismatch": suggestion = improved heading text in the TARGET LANGUAGE, concise (ideally under 60 characters), keeping the author's meaning and terminology; never invent facts not in the excerpt.
+For "vague"/"mismatch": suggestion = improved heading text in the TARGET LANGUAGE, concise (ideally under 60 characters), keeping the author's meaning and terminology; never invent facts not in the excerpt. alternatives = up to 2 other good headings for the same section, different in wording or focus (same rules); [] for other verdicts.
 For "not_heading": suggestion = "".
 For "should_be_heading": suggestion = the paragraph text (lightly trimmed if needed).
 The "reason" field (one short sentence for the editor) is written in the EXPLANATION LANGUAGE given in the prompt, while suggestions are always in the TARGET LANGUAGE.
@@ -64,6 +64,7 @@ TXT;
 							'id'              => array( 'type' => 'string' ),
 							'verdict'         => array( 'type' => 'string', 'enum' => array( 'vague', 'mismatch', 'not_heading', 'should_be_heading' ) ),
 							'suggestion'      => array( 'type' => 'string' ),
+							'alternatives'    => array( 'type' => 'array', 'items' => array( 'type' => 'string' ) ),
 							'suggested_level' => array( 'type' => 'integer' ),
 							'reason'          => array( 'type' => 'string' ),
 						),
@@ -133,6 +134,10 @@ TXT;
 			$items[ $id ] = array(
 				'verdict'         => $verdict,
 				'suggestion'      => 'not_heading' === $verdict ? '' : $suggestion,
+				'alternatives'    => in_array( $verdict, array( 'vague', 'mismatch' ), true ) ? array_values( array_unique( array_filter( array_map( static function ( $a ) use ( $suggestion, $known, $id ) {
+					$a = self::clean_suggestion( (string) $a, 120 );
+					return ( '' === $a || mb_strtolower( $a ) === mb_strtolower( $suggestion ) || mb_strtolower( $a ) === mb_strtolower( $known[ $id ]['text'] ) ) ? '' : $a;
+				}, array_slice( (array) ( $row['alternatives'] ?? array() ), 0, 2 ) ) ) ) ) : array(),
 				'suggested_level' => 'should_be_heading' === $verdict ? $level : null,
 				'reason'          => self::text( $row['reason'] ?? '', 300 ),
 			);

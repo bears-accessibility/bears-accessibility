@@ -4,7 +4,8 @@
  * affected text under it, the category on the right.
  */
 import { __, sprintf } from "@wordpress/i18n";
-import { Button } from "@wordpress/components";
+import { Button, Icon } from "@wordpress/components";
+import { listView } from "@wordpress/icons";
 import { CATEGORIES, describeProblem } from "./core/ruleMeta";
 import SeverityIcon from "./SeverityIcon";
 import { quote, truncate } from "./core/text";
@@ -15,6 +16,7 @@ const OtherTasks = ({ problems, currentIndex, onSelect }) => {
   return (
     <details className="bears-task-group bears-other-tasks">
       <summary>
+        <Icon icon={listView} size={16} />{" "}
         {sprintf(
           /* translators: %d: number of other issues */
           __("More to do (%d)", "bears-accessibility"),

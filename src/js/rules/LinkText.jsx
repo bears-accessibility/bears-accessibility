@@ -13,11 +13,12 @@ import { Button, Notice, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import OptionButton from "../OptionButton";
 import AiStatus from "../ai/AiStatus";
 import AiButton from "../ai/AiButton";
 import { useAiTask } from "../ai/useAiTask";
 import { dismissKey, dismissLabel, getFreshResult, STORE } from "../audit/store";
-import { buildLinkTextIndex, classifyLink, extractLinks, fileTypeOf, newTabNote } from "../core/links";
+import { buildLinkTextIndex, classifyLink, extractLinks, fileTypeOf, newTabNote, normalizeLinkText } from "../core/links";
 import { contentLanguage } from "../core/language";
 import { appendToLinkText, replaceLinkText } from "../core/edit";
 import {
@@ -39,6 +40,7 @@ const initialMode = (link, result) => {
   return "replace";
 };
 import { isAiAvailable, SEVERITY } from "../core/settings";
+import { NotProblem } from "../notProblemWhen";
 
 const IMPACT_OUT_OF_CONTEXT = __("Screen reader users often hear only the link text, without the sentence around it.", "bears-accessibility");
 
@@ -165,12 +167,16 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
         <>
           <Preview parts={previewReplace(link, `${link.text}${quickFix}`)} />
           <ApplyButton
-            label={sprintf(/* translators: %s: e.g. (PDF) or (opens in a new tab) */ __("Add %s to the link", "bears-accessibility"), quickFix.trim())}
+            label={
+              hint === "new_tab"
+                ? __("Add the new-tab warning", "bears-accessibility")
+                : sprintf(/* translators: %s: file type note, e.g. (PDF) */ __("Add “%s”", "bears-accessibility"), quickFix.trim())
+            }
             onClick={() => apply(appendToLinkText(block, link, quickFix))}
           />
-          <Button variant="secondary" onClick={() => setMode("write")}>
+          <OptionButton onClick={() => setMode("write")}>
             {__("Write a new link text instead", "bears-accessibility")}
-          </Button>
+          </OptionButton>
         </>
       )}
 
@@ -195,9 +201,9 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
                   label={__("Make these words the link", "bears-accessibility")}
                   onClick={() => apply(relinkWords(block, link, anchor))}
                 />
-                <Button variant="secondary" onClick={() => setMode("replace")}>
+                <OptionButton onClick={() => setMode("replace")}>
                   {__("Write a new link text instead", "bears-accessibility")}
-                </Button>
+                </OptionButton>
               </>
             );
           }
@@ -221,9 +227,9 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
               {rewriteAttrs && (
                 <ApplyButton label={__("Use this sentence", "bears-accessibility")} onClick={() => apply(rewriteAttrs)} />
               )}
-              <Button variant="secondary" onClick={() => setMode("replace")}>
+              <OptionButton onClick={() => setMode("replace")}>
                 {__("Write a new link text instead", "bears-accessibility")}
-              </Button>
+              </OptionButton>
             </>
           );
         })()
@@ -240,26 +246,26 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             label={__("Make these words the link", "bears-accessibility")}
             onClick={() => apply(relinkWords(block, link, result.anchor))}
           />
-          <Button variant="secondary" onClick={() => setMode("replace")}>
+          <OptionButton onClick={() => setMode("replace")}>
             {__("Write a new link text instead", "bears-accessibility")}
-          </Button>
+          </OptionButton>
         </>
       ) : quickFix && mode === "replace" ? null : (
         <>
           {isAiAvailable() && !quickFix && link.kind !== "button" && result?.rejected && (
             // A new link text keeps repeating the sentence: ask for a rewritten sentence.
-            <AiButton onClick={() => suggest("rewrite")} busy={ai.status === "loading"}>
+            <AiButton describe={__("AI rewrites the sentence so the link says where it goes.", "bears-accessibility")} ready={__("Review or edit the suggested sentence before applying it.", "bears-accessibility")} onClick={() => suggest("rewrite")} busy={ai.status === "loading"}>
               {__("Rewrite the sentence with AI", "bears-accessibility")}
             </AiButton>
           )}
           {isAiAvailable() && !quickFix && !(result?.rejected && link.kind !== "button") && (
-            <AiButton onClick={() => suggest()} busy={ai.status === "loading"}>
+            <AiButton describe={__("AI suggests link text from the sentence and the link address.", "bears-accessibility")} ready={__("Review or edit the suggested link text before applying it.", "bears-accessibility")} onClick={() => suggest()} busy={ai.status === "loading"}>
               {result
                 ? __("Suggest another link text", "bears-accessibility")
                 : __("Suggest link text with AI", "bears-accessibility")}
             </AiButton>
           )}
-          <AiStatus {...ai} onRetry={() => suggest()} />
+          <AiStatus loadingText={__("Writing link text…", "bears-accessibility")} {...ai} onRetry={() => suggest()} />
           {usedModel && (
             <p className="description">
               {sprintf(
@@ -291,10 +297,10 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             </Notice>
           )}
           <TextControl
-            label={__("What should the link say?", "bears-accessibility")}
+            label={__("Type the new link text:", "bears-accessibility")}
             value={text}
             onChange={setText}
-            help={__("Say where it goes or what it does, e.g. “Map of the garden”. It must still read well in the sentence.", "bears-accessibility")}
+            help={__("For example: “Map of the garden”. Say where the link goes or what it does; it must still read well in the sentence.", "bears-accessibility")}
           />
           {/* Words already in the sentence: Apply links them instead of saying it twice. */}
           {text.trim() && link.kind !== "button" && (
@@ -323,20 +329,78 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             }
           />
           {result?.fix === "relink" && canRelink(link, result.anchor) && (
-            <Button variant="secondary" onClick={() => setMode("relink")}>
+            <OptionButton onClick={() => setMode("relink")}>
               {__("Use the words already in the sentence", "bears-accessibility")}
-            </Button>
+            </OptionButton>
           )}
         </>
       )}
 
       {hint !== "empty" && (
-        <Button variant="tertiary" onClick={() => dismiss(dismissKey("links", link.id, link.hash), dismissLabel((MESSAGES[hint] || MESSAGES.short)[0], link.text))}>
-          {__("This is not a problem here", "bears-accessibility")}
-        </Button>
+        <NotProblem
+          kind={`link:${hint}`}
+          onClick={() => dismiss(dismissKey("links", link.id, link.hash), dismissLabel((MESSAGES[hint] || MESSAGES.short)[0], link.text))}
+        />
       )}
     </div>
   );
+};
+
+/** Where a duplicate-text link stands in its group, and where the others go. */
+/**
+ * A link address as short as it can be while still telling links apart:
+ * same site → the path ("/summer"), other sites → host and path, no "https://".
+ */
+export const shortHref = (href) => {
+  if (!href) return href;
+  try {
+    const url = new URL(href, window.location.href);
+    if (!/^https?:$/.test(url.protocol)) return href;
+    const rest = `${url.pathname}${url.search}${url.hash}`;
+    if (url.host === window.location.host) return rest || "/";
+    return `${url.host.replace(/^www\./, "")}${rest === "/" ? "" : rest}`;
+  } catch (e) {
+    return href;
+  }
+};
+
+/** The path alone when every address is on the same host, else shortHref. */
+const hostOf = (href) => {
+  try {
+    return new URL(href, window.location.href).host;
+  } catch (e) {
+    return "";
+  }
+};
+const shortHrefs = (hrefs) => {
+  const hosts = new Set(hrefs.map(hostOf));
+  if (hosts.size !== 1 || ![...hosts][0]) return hrefs.map(shortHref);
+  return hrefs.map((h) => {
+    const u = new URL(h, window.location.href);
+    return `${u.pathname}${u.search}${u.hash}` || "/";
+  });
+};
+
+const groupFacts = (hint, link, groups) => {
+  if (hint !== "duplicate") return [];
+  const group = groups.get(normalizeLinkText(link.text)) || [];
+  if (group.length < 2) return [];
+  const position = group.findIndex((l) => l.id === link.id) + 1;
+  const otherHrefs = [...new Set(group.filter((l) => l.id !== link.id).map((l) => l.href).filter(Boolean))];
+  const [own, ...others] = shortHrefs([link.href || "", ...otherHrefs]);
+  return [
+    [__("Destination", "bears-accessibility"), own || __("Not set", "bears-accessibility")],
+    [
+      __("Same link text", "bears-accessibility"),
+      sprintf(
+        /* translators: 1: position of this link, 2: number of links with the same text */
+        __("%1$d of %2$d links – each needs a different text", "bears-accessibility"),
+        position,
+        group.length,
+      ),
+    ],
+    ...(others.length ? [[__("Other destinations", "bears-accessibility"), others.join(", ")]] : []),
+  ];
 };
 
 const LinkText = (block, iframeBody, ctx) => {
@@ -346,6 +410,16 @@ const LinkText = (block, iframeBody, ctx) => {
   // Page-wide index (same text → different targets), computed once per scan.
   ctx._linkTextIndex =
     ctx._linkTextIndex || buildLinkTextIndex(ctx.doc.allBlocks.flatMap(extractLinks));
+  // Links grouped by text, in page order: "2 of 3" on cards of the same text.
+  if (!ctx._linkGroups) {
+    ctx._linkGroups = new Map();
+    for (const l of ctx.doc.allBlocks.flatMap(extractLinks)) {
+      const norm = normalizeLinkText(l.text);
+      if (!norm) continue;
+      if (!ctx._linkGroups.has(norm)) ctx._linkGroups.set(norm, []);
+      ctx._linkGroups.get(norm).push(l);
+    }
+  }
 
   const problems = [];
   for (const link of links) {
@@ -391,7 +465,9 @@ const LinkText = (block, iframeBody, ctx) => {
       mark: link.text,
       facts: [
         [__("Current link text", "bears-accessibility"), quote(link.text || "—")],
-        [__("Destination", "bears-accessibility"), link.href || __("Not set", "bears-accessibility")],
+        ...(hint === "duplicate" && groupFacts(hint, link, ctx._linkGroups).length
+          ? groupFacts(hint, link, ctx._linkGroups)
+          : [[__("Destination", "bears-accessibility"), shortHref(link.href) || __("Not set", "bears-accessibility")]]),
       ],
     });
   }

@@ -19,6 +19,8 @@ export const GENERIC_LINK_TEXTS = new Set([
   "continue reading", "see more", "go", "this page", "website",
   // de
   "hier", "mehr", "weiterlesen", "mehr erfahren", "klicken sie hier", "hier klicken",
+  "klick hier", "klicke hier", "mehr lesen", "mehr dazu", "mehr infos", "weiter", "zum artikel",
+  "dieser link", "herunterladen", "details ansehen", "mehr anzeigen",
 ]);
 
 const FILE_RE = /\.(pdf|docx?|xlsx?|pptx?|odt|ods|odp|zip|rtf)(?:[?#].*)?$/i;

@@ -15,13 +15,15 @@
  */
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
-import { Button, Notice, RadioControl, TextareaControl } from "@wordpress/components";
+import { Button, Notice, TextareaControl } from "@wordpress/components";
 import { useDispatch, useSelect } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import { escapeHTML } from "@wordpress/escape-html";
 import { MediaUpload, MediaUploadCheck, URLInput } from "@wordpress/block-editor";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import OptionButton from "../OptionButton";
+import More from "../More";
 import ReviewedButton from "../ReviewedButton";
 import AiButton from "../ai/AiButton";
 import AiStatus from "../ai/AiStatus";
@@ -33,7 +35,7 @@ import { toPlainText } from "../core/text";
 import { listLang } from "../core/wordlists";
 import { isAudioBlock, transcriptNear } from "../core/checks14";
 
-const LABEL = { en: "Transcript", hu: "Átirat" };
+const LABEL = { en: "Transcript", hu: "Átirat", de: "Transkript" };
 
 /** Longest recording the AI transcribes (seconds); the server checks it too. */
 const MAX_AI_SECONDS = 900;
@@ -89,35 +91,45 @@ const AiPart = ({ block, ctx, lang, onText }) => {
   // line that is easy to miss.
   let reason = null;
   if (!id) {
-    reason = __("The audio comes from another address, not from the Media Library. For an AI transcript, upload the file to the Media Library and swap it in the Audio block (Replace button). You can also write the transcript yourself below.", "bears-accessibility");
+    reason = {
+      short: __("No AI transcript: the audio is not in the Media Library.", "bears-accessibility"),
+      long: __("Upload the file to the Media Library and swap it in the Audio block (Replace button). Or write the transcript yourself.", "bears-accessibility"),
+    };
   } else if (settings.ai.audio === false || ai.code === "bears_ai_no_audio_model") {
-    reason = (
-      <>
-        {__("An AI transcript needs a model that can listen to audio (e.g. Gemini). None of the connected models can do this. You can write the transcript yourself below.", "bears-accessibility")}{" "}
-        {settings.ai.canManage && settings.ai.settingsUrl && (
-          <a href={settings.ai.settingsUrl} target="_blank" rel="noreferrer">
-            {__("Settings", "bears-accessibility")}
-          </a>
-        )}
-      </>
-    );
+    reason = {
+      short: __("No AI transcript: no connected model can listen to audio.", "bears-accessibility"),
+      long: (
+        <>
+          {__("An AI transcript needs a model that can listen to audio (e.g. Gemini). Or write the transcript yourself.", "bears-accessibility")}{" "}
+          {settings.ai.canManage && settings.ai.settingsUrl && (
+            <a href={settings.ai.settingsUrl} target="_blank" rel="noreferrer">
+              {__("Settings", "bears-accessibility")}
+            </a>
+          )}
+        </>
+      ),
+    };
   } else if (seconds > MAX_AI_SECONDS || ai.code === "bears_audio_too_long") {
-    reason = __("The recording is longer than about 15 minutes, too long for an AI transcript. You can write the transcript yourself below, or split the recording.", "bears-accessibility");
+    reason = {
+      short: __("No AI transcript: the recording is longer than about 15 minutes.", "bears-accessibility"),
+      long: __("Write the transcript yourself, or split the recording.", "bears-accessibility"),
+    };
   }
 
   if (reason) {
     return (
-      <Notice status="info" isDismissible={false} spokenMessage="">
-        <strong>{__("No AI transcript for this recording", "bears-accessibility")}</strong>
-        <br />
-        {reason}
-      </Notice>
+      <div className="bears-ai-unavailable">
+        <p className="bears-muted">{reason.short}</p>
+        <More summary={__("What can I do?", "bears-accessibility")}>
+          <p>{reason.long}</p>
+        </More>
+      </div>
     );
   }
 
   return (
     <>
-      <AiButton onClick={() => run(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result} again={__("New transcript with AI", "bears-accessibility")}>
+      <AiButton describe={__("AI listens to the recording and writes what is said.", "bears-accessibility")} ready={__("Listen and correct the transcript before adding it.", "bears-accessibility")} onClick={() => run(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result} again={__("New transcript with AI", "bears-accessibility")}>
         {__("Make a transcript with AI", "bears-accessibility")}
       </AiButton>
       <AiStatus
@@ -207,30 +219,16 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
 
   return (
     <div className="bears-transcript-fix">
-      <p>
-        {section
-          ? __("There is a Transcript section below the audio, but it is still empty. Write what is said in the recording:", "bears-accessibility")
-          : __("Visitors who can't hear the recording need what is said in it as text. It goes below the audio.", "bears-accessibility")}
-      </p>
-      {!section && (
-        <RadioControl
-          label={__("How do you add the transcript?", "bears-accessibility")}
-          selected={mode}
-          onChange={setMode}
-          options={[
-            { label: __("I write it here", "bears-accessibility"), value: "write" },
-            { label: __("It is in a file", "bears-accessibility"), value: "file" },
-            { label: __("It is on another page", "bears-accessibility"), value: "link" },
-          ]}
-        />
+      {section && (
+        <p>{__("There is a Transcript section below the audio, but it is still empty. Write what is said in the recording:", "bears-accessibility")}</p>
       )}
 
       {mode === "write" && (
         <>
           {isAiAvailable() && <AiPart block={block} ctx={ctx} lang={lang} onText={setText} />}
           <TextareaControl
-            label={__("What is said in the recording?", "bears-accessibility")}
-            help={__("Type or paste what is said. If several people speak, start their lines with their name, e.g. “Anna: …”. Each line becomes a paragraph.", "bears-accessibility")}
+            label={__("Type or paste what is said in the recording:", "bears-accessibility")}
+            help={__("For example: “Anna: Welcome to the garden.” Each line becomes a paragraph.", "bears-accessibility")}
             rows={8}
             value={text}
             onChange={setText}
@@ -268,7 +266,7 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
         <>
           <URLInput
             className="bears-url-input"
-            label={__("Where is the transcript?", "bears-accessibility")}
+            label={__("Enter the address of the page with the transcript:", "bears-accessibility")}
             value={url}
             onChange={(value, post) => {
               setUrl(value);
@@ -288,6 +286,16 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
       )}
 
       <ApplyButton label={applyLabel} onClick={apply} disabled={!ready} hint={hint} />
+      {/* The other ways to add it: quiet rows under the primary button. */}
+      {!section && mode !== "write" && (
+        <OptionButton onClick={() => setMode("write")}>{__("Write the transcript here instead", "bears-accessibility")}</OptionButton>
+      )}
+      {!section && mode !== "file" && (
+        <OptionButton onClick={() => setMode("file")}>{__("The transcript is in a file", "bears-accessibility")}</OptionButton>
+      )}
+      {!section && mode !== "link" && (
+        <OptionButton onClick={() => setMode("link")}>{__("The transcript is on another page", "bears-accessibility")}</OptionButton>
+      )}
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="AudioTranscript" />
     </div>
   );

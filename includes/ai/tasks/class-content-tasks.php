@@ -24,6 +24,61 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * A short plain-language summary to put above a text that may not be changed
+ * (an official decision, a rule): WCAG 3.1.5 accepts a supplemental version.
+ */
+final class Plain_Summary_Task extends Task {
+	use Target_Language;
+
+	public function id(): string {
+		return 'plain-summary';
+	}
+
+	public function system_instruction(): string {
+		return 'You write a short plain-language summary (WCAG 3.1.5) of a paragraph that stays unchanged on the page. One or two short sentences, at most 40 words, everyday words, the most important facts first (what changes, for whom, numbers, dates, deadlines). Keep every number and date you mention exactly; add nothing that is not in the paragraph. Same language (TARGET LANGUAGE). Start with the target language\'s usual phrase for "In short:". Keep the form of address the page uses (PAGE), or address no one. Plain text, no markdown. JSON only.';
+	}
+
+	public function schema(): ?array {
+		return array(
+			'type'       => 'object',
+			'properties' => array(
+				'text' => array( 'type' => 'string' ),
+			),
+			'required'   => array( 'text' ),
+		);
+	}
+
+	public function prepare( array $input ) {
+		$text = self::text( $input['text'] ?? '', 2500 );
+		if ( '' === $text ) {
+			return new WP_Error( 'bears_no_items', 'Empty text', array( 'status' => 400 ) );
+		}
+		$page = self::text( $input['page'] ?? '', 1500 );
+		return array(
+			'prompt' => self::target_line( $input, 'the language of the paragraph' ) . "\n\nPARAGRAPH:\n" . $text
+				. ( '' !== $page ? "\n\nPAGE (other text of the page, only to see how it addresses the reader):\n" . $page : '' ),
+			'files'  => array(),
+		);
+	}
+
+	public function validate( array $output, array $input ) {
+		$text = trim( self::text( $output['text'] ?? '', 600 ), " \t\n\r\0\x0B\"'„”“«»`*" );
+		if ( '' === $text ) {
+			return self::invalid( 'Empty' );
+		}
+		// Numbers in the summary must come from the paragraph.
+		$source = (string) preg_replace( '/(?<=\d)[\s.,\x{00A0}\x{202F}]+(?=\d)/u', '', (string) ( $input['text'] ?? '' ) );
+		preg_match_all( '/\d+/', (string) preg_replace( '/(?<=\d)[\s.,\x{00A0}\x{202F}]+(?=\d)/u', '', $text ), $m );
+		foreach ( array_unique( $m[0] ) as $number ) {
+			if ( false === strpos( $source, $number ) ) {
+				return self::invalid( 'A number was invented' );
+			}
+		}
+		return array( 'text' => $text );
+	}
+}
+
 /** Shared prompt start: the target language line. */
 trait Target_Language {
 	protected static function target_line( array $input, string $fallback ): string {
@@ -335,8 +390,12 @@ final class Simplify_Task extends Task {
 		return 'simplify';
 	}
 
+	public function version(): string {
+		return '2'; // keeps the form of address (du/Sie)
+	}
+
 	public function system_instruction(): string {
-		return 'You rewrite a paragraph in plain language (WCAG 3.1.5): short sentences (one thought each, ideally under 20 words), everyday words, active voice, most important information first. Keep every fact, number, name and date; add nothing new. Same language (TARGET LANGUAGE). Plain text, one paragraph, no lists, no markdown. JSON only.';
+		return 'You rewrite a paragraph in plain language (WCAG 3.1.5): short sentences (one thought each, ideally under 20 words), everyday words, active voice, most important information first. Keep every fact, number, name and date; add nothing new. Same language (TARGET LANGUAGE). Keep the form of address: if the paragraph addresses the reader, use the same form (informal or formal, e.g. du/Sie, tu/vous, te/ön); if it addresses no one, use the form the rest of the page (PAGE) uses, and if the page addresses no one either, do not address the reader. Plain text, one paragraph, no lists, no markdown. JSON only.';
 	}
 
 	public function schema(): ?array {
@@ -355,7 +414,8 @@ final class Simplify_Task extends Task {
 			return new WP_Error( 'bears_no_items', 'Empty text', array( 'status' => 400 ) );
 		}
 		return array(
-			'prompt' => self::target_line( $input, 'the language of the paragraph' ) . "\n\nPARAGRAPH:\n" . $text,
+			'prompt' => self::target_line( $input, 'the language of the paragraph' ) . "\n\nPARAGRAPH:\n" . $text
+				. ( '' !== ( $page = self::text( $input['page'] ?? '', 1500 ) ) ? "\n\nPAGE (other text of the page, only to see how it addresses the reader):\n" . $page : '' ),
 			'files'  => array(),
 		);
 	}
@@ -405,7 +465,7 @@ final class Transcript_Task extends Task {
 	}
 
 	public function version(): string {
-		return '2'; // speaker as a separate field
+		return '3'; // German speaker labels
 	}
 
 	public function is_audio(): bool {
@@ -413,7 +473,7 @@ final class Transcript_Task extends Task {
 	}
 
 	public function system_instruction(): string {
-		return 'You transcribe a recording for a web page, so that deaf visitors can read it (WCAG 1.2.1). Write down everything that is said, word for word, in the language that is spoken; write numbers as digits. Make one paragraph per speaker turn (and a new one when a long turn changes topic). For every paragraph give the speaker separately: their name if it is said in the recording, otherwise a numbered label in the TARGET LANGUAGE (English "Speaker 1", "Speaker 2"; Hungarian "1. beszélő", "2. beszélő"). Use the same label for the same voice throughout. Do not put the speaker into the text. Note important sounds other than speech briefly in square brackets in the TARGET LANGUAGE (e.g. music, laughter), and parts you cannot understand as [unclear] in the TARGET LANGUAGE. Do not summarise, correct or add anything. JSON only.';
+		return 'You transcribe a recording for a web page, so that deaf visitors can read it (WCAG 1.2.1). Write down everything that is said, word for word, in the language that is spoken; write numbers as digits. Make one paragraph per speaker turn (and a new one when a long turn changes topic). For every paragraph give the speaker separately: their name if it is said in the recording, otherwise a numbered label in the TARGET LANGUAGE (English "Speaker 1", "Speaker 2"; Hungarian "1. beszélő", "2. beszélő"; German "Sprecher 1", "Sprecher 2"). Use the same label for the same voice throughout. Do not put the speaker into the text. Note important sounds other than speech briefly in square brackets in the TARGET LANGUAGE (e.g. music, laughter), and parts you cannot understand as [unclear] in the TARGET LANGUAGE. Do not summarise, correct or add anything. JSON only.';
 	}
 
 	public function schema(): ?array {

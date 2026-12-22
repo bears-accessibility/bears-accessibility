@@ -4,7 +4,8 @@
  * (long explanation + WCAG reference) and the rule's own fix form.
  */
 import { __, _n, sprintf } from "@wordpress/i18n";
-import { useEffect, useRef } from "@wordpress/element";
+import { useEffect, useMemo, useRef, useState } from "@wordpress/element";
+import { ActionBar, ActionBarContext, CardContext } from "./ActionBar";
 import { Button, ExternalLink } from "@wordpress/components";
 import { scheduled, chevronLeft, chevronRight } from "@wordpress/icons";
 import SeverityIcon from "./SeverityIcon";
@@ -160,6 +161,22 @@ export const IssueNav = ({ problem, index, total, onPrev, onNext, focusPager = n
 };
 
 const IssueCard = ({ problem, total, focusTitle = false, onTitleFocused, fixedMsg = "" }) => {
+  // AI state of this card's fix form: busy → the fields show a placeholder
+  // shimmer and are read-only; filled → the new values are briefly marked.
+  const [aiState, setAiStateRaw] = useState("idle");
+  const [barEl, setBarEl] = useState(null);
+  const filledTimer = useRef(0);
+  const cardContext = useMemo(
+    () => ({
+      setAiState: (state) => {
+        window.clearTimeout(filledTimer.current);
+        setAiStateRaw(state);
+        if (state === "filled") filledTimer.current = window.setTimeout(() => setAiStateRaw("idle"), 2500);
+      },
+    }),
+    [],
+  );
+  useEffect(() => () => window.clearTimeout(filledTimer.current), []);
   const d = describeProblem(problem);
   const titleRef = useRef(null);
 
@@ -248,10 +265,21 @@ const IssueCard = ({ problem, total, focusTitle = false, onTitleFocused, fixedMs
 
         {/* Same structure on every card: a separated "Recommended fix" block. */}
         {problem.fixComponent && (
-          <div className="bears-issue__fix bears-fix-section">
-            <p className="bears-fix-section__label">{__("Recommended fix", "bears-accessibility")}</p>
-            {problem.fixComponent}
-          </div>
+          <ActionBarContext.Provider value={barEl}>
+          <CardContext.Provider value={cardContext}>
+            <div
+              className={`bears-issue__fix bears-fix-section${aiState === "busy" ? " is-ai-busy" : ""}${aiState === "filled" ? " is-ai-filled" : ""}`}
+              aria-busy={aiState === "busy" || undefined}
+            >
+              <p className="bears-fix-section__label">{__("Recommended fix", "bears-accessibility")}</p>
+              {problem.fixComponent}
+            </div>
+          </CardContext.Provider>
+          {/* The card's last part: "not a problem", the AI line and the buttons.
+              It sticks to the bottom of the panel while the card is read and
+              settles at the card's end, so it always belongs to the card. */}
+          <ActionBar barRef={setBarEl} />
+          </ActionBarContext.Provider>
         )}
       </div>
     </div>

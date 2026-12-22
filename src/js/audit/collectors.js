@@ -7,7 +7,7 @@
  */
 import { buildLinkTextIndex, classifyLink, extractLinks } from "../core/links";
 import { contentLanguage, findForeignSegments } from "../core/language";
-import { getRichTextLocations, hash, normalizeWs, parseHtml, toHtml, toPlainText } from "../core/text";
+import { getRichTextLocations, hash, normalizeWs, parseHtml, toHtml, toPlainText, unwrapLang } from "../core/text";
 import { needsHeader } from "../core/table";
 import { markedContext } from "../core/linkfix";
 
@@ -55,7 +55,7 @@ export const looksLikeHeading = (block, doc) => {
   if (block.name !== "core/paragraph") return false;
   const text = doc.textOf(block);
   if (!text || text.length > 90 || /[.,;:!?]$/.test(text)) return false;
-  const html = toHtml(block.attributes?.content).trim();
+  const html = unwrapLang(toHtml(block.attributes?.content)).trim();
   const boldOnly = /^<(strong|b)>[\s\S]*<\/\1>$/i.test(html);
   const big =
     ["large", "x-large", "xx-large", "huge"].includes(block.attributes?.fontSize) ||

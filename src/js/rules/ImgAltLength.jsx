@@ -1,9 +1,10 @@
 import { useState } from "@wordpress/element";
-import { __, sprintf } from "@wordpress/i18n";
+import { __ } from "@wordpress/i18n";
 import { Notice, TextareaControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import { AltLengthHint } from "../AltLengthHint";
 import AiStatus from "../ai/AiStatus";
 import AiButton from "../ai/AiButton";
 import { useAiTask } from "../ai/useAiTask";
@@ -33,11 +34,11 @@ const FixComponent = ({ block, iframeBody }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton onClick={() => shorten(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI shortens the description and keeps the key details.", "bears-accessibility")} ready={__("Review or edit the shorter description before applying it.", "bears-accessibility")} onClick={() => shorten(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
             {__("Shorten with AI", "bears-accessibility")}
           </AiButton>
       )}
-      <AiStatus {...ai} onRetry={() => shorten(true)} />
+      <AiStatus loadingText={__("Shortening the description…", "bears-accessibility")} {...ai} onRetry={() => shorten(true)} />
       {ai.result?.long_description_needed && (
         <Notice spokenMessage="" status="info" isDismissible={false}>
           {__(
@@ -47,19 +48,11 @@ const FixComponent = ({ block, iframeBody }) => {
         </Notice>
       )}
       <TextareaControl
-        label={__("What does the image show?", "bears-accessibility")}
+        label={__("Shorten the description of the image:", "bears-accessibility")}
         value={alt}
         onChange={setAlt}
+        help={<AltLengthHint text={alt} max={MAX} />}
       />
-      <p className={alt.length > MAX ? "bears-error" : ""}>
-        {sprintf(
-          /* translators: 1: current length, 2: recommended maximum */
-          __("%1$d characters (recommended maximum: %2$d)", "bears-accessibility"),
-          alt.length,
-          MAX,
-        )}
-      </p>
-      {alt.length === 0 && <p>{__("It cannot be 0 either!", "bears-accessibility")}</p>}
       <ApplyButton
         onClick={() => {
           updateBlockAttributes(block.clientId, { [altKey]: alt });

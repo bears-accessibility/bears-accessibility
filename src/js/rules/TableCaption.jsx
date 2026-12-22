@@ -5,6 +5,7 @@ import { useDispatch } from "@wordpress/data";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import OptionButton from "../OptionButton";
 import AiStatus from "../ai/AiStatus";
 import AiButton from "../ai/AiButton";
 import { useAiTask } from "../ai/useAiTask";
@@ -51,25 +52,25 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton onClick={() => generate(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI suggests a caption from the table content.", "bears-accessibility")} ready={__("Review or edit the suggested caption before applying it.", "bears-accessibility")} onClick={() => generate(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
             {__("Suggest caption with AI", "bears-accessibility")}
           </AiButton>
       )}
-      <AiStatus {...ai} onRetry={() => generate(true)} />
+      <AiStatus loadingText={__("Reading the table and writing a caption…", "bears-accessibility")} {...ai} onRetry={() => generate(true)} />
       <TextControl
-        label={__("What is this table about?", "bears-accessibility")}
-        help={__("A few words that name the content, e.g. “Workshop prices”.", "bears-accessibility")}
+        label={__("Type a caption that says what the table is about:", "bears-accessibility")}
+        help={__("For example: “Workshop prices”.", "bears-accessibility")}
         value={caption}
         onChange={setCaption}
       />
       {heading && caption.trim() !== heading && (
-        <Button variant="secondary" onClick={() => setCaption(heading)}>
+        <OptionButton onClick={() => setCaption(heading)}>
           {sprintf(
             /* translators: %s: text of the heading right above the table */
             __("Copy the heading right above the table: %s", "bears-accessibility"),
             quote(heading),
           )}
-        </Button>
+        </OptionButton>
       )}
       <ApplyButton
         onClick={() => {

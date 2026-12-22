@@ -1,6 +1,6 @@
 import { useState } from "@wordpress/element";
-import { __ } from "@wordpress/i18n";
-import { Button, FontSizePicker, Notice } from "@wordpress/components";
+import { __, sprintf } from "@wordpress/i18n";
+import { FontSizePicker, Notice, SelectControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
@@ -30,6 +30,7 @@ const convertFontSizeToPx = (fontSize, element) => {
 /** Default suggestion: 16 px, the usual browser body text size. */
 const READABLE_SIZE = "16px";
 const READABLE_PX = 16;
+const CUSTOM = "__custom";
 
 /** Pixel size of a preset; fluid presets use the minimum of clamp(). */
 const presetPx = (preset, element) => {
@@ -70,37 +71,37 @@ const FixComponent = ({ block, iframeBody, presetFontSizes, element }) => {
   return (
     <div className="bears-font-fix">
       {readable.length > 0 && (
-        <fieldset>
-          <legend>{__("Choose a readable size", "bears-accessibility")}</legend>
-          <div className="bears-font-fix__presets bears-choice">
-            {readable.map((p) => (
-              <Button
-                key={p.slug}
-                variant="secondary"
-                aria-pressed={choice.slug === p.slug}
-                size="compact"
-                onClick={() => {
-                  setChoice({ slug: p.slug });
-                  setCustom(false);
-                }}
-              >
-                {/* The size in px helps to choose: theme names (Small, Medium…) say little. */}
-                {`${p.name || p.slug} · ${Math.round(p.px)} px`}
-              </Button>
-            ))}
-            <Button
-              variant="secondary"
-              aria-pressed={custom}
-              size="compact"
-              onClick={() => {
-                setCustom(true);
-                setChoice({ size: READABLE_SIZE });
-              }}
-            >
-              {__("Custom", "bears-accessibility")}
-            </Button>
-          </div>
-        </fieldset>
+        <SelectControl
+          label={__("Choose a readable size:", "bears-accessibility")}
+          value={custom ? CUSTOM : choice.slug}
+          options={[
+            ...readable.map((p) => ({
+              value: p.slug,
+              // The size in px helps to choose: theme names (Small, Medium…) say little.
+              label:
+                preferred && p.slug === preferred.slug
+                  ? sprintf(
+                      /* translators: 1: size name, 2: size in px */
+                      __("%1$s · %2$d px (recommended)", "bears-accessibility"),
+                      p.name || p.slug,
+                      Math.round(p.px),
+                    )
+                  : `${p.name || p.slug} · ${Math.round(p.px)} px`,
+            })),
+            { value: CUSTOM, label: __("Custom…", "bears-accessibility") },
+          ]}
+          onChange={(v) => {
+            if (v === CUSTOM) {
+              setCustom(true);
+              setChoice({ size: READABLE_SIZE });
+            } else {
+              setCustom(false);
+              setChoice({ slug: v });
+            }
+          }}
+          __next40pxDefaultSize
+          __nextHasNoMarginBottom
+        />
       )}
 
       {custom && (

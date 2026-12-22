@@ -4,17 +4,22 @@ import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
 import HeadingPreview from "../HeadingPreview";
+import { toPlainText } from "../core/text";
+import { HeadingLevelsMore } from "../core/headingLevels";
 
 const FixComponent = ({ block, iframeBody, correctHeading, previous }) => {
   const { updateBlockAttributes } = useDispatch("core/block-editor");
   const text = block.attributes.content;
+  const from = block.attributes.level;
+  const name = toPlainText(text);
   return (
     <div className="bears-link-fix">
       <HeadingPreview
-        from={{ level: block.attributes.level, text }}
+        from={{ level: from, text }}
         to={{ level: correctHeading, text }}
-        previous={previous}
+        previous={previous || { level: 1, text: __("the page title", "bears-accessibility") }}
       />
+      <HeadingLevelsMore />
       <ApplyButton
         label={sprintf(/* translators: %d: heading level */ __("Change to H%d", "bears-accessibility"), correctHeading)}
         onClick={() => {

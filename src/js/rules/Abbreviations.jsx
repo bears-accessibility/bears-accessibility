@@ -82,23 +82,23 @@ const FixComponent = ({ block, iframeBody, abbr, ctx }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI looks for the full form in the page and in common usage.", "bears-accessibility")} ready={__("Check the suggested full form before applying it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
           {__("Find the full form with AI", "bears-accessibility")}
         </AiButton>
       )}
-      <AiStatus {...ai} onRetry={() => suggest(true)} />
+      <AiStatus loadingText={__("Looking for the full form…", "bears-accessibility")} {...ai} onRetry={() => suggest(true)} />
       {ai.result?.uncertain && (
         <p className="bears-ai-reason">{__("The AI is not sure about this one: check it before applying.", "bears-accessibility")}</p>
       )}
       <TextControl
         label={sprintf(
           /* translators: %s: the abbreviation, e.g. "KSH" */
-          __("What does %s stand for?", "bears-accessibility"),
+          __("Type what %s stands for:", "bears-accessibility"),
           quote(abbr),
         )}
         help={sprintf(
           /* translators: 1: example full form, 2: the abbreviation */
-          __("It will be written at its first use, e.g. “%1$s (%2$s)”. If it is a name (e.g. a brand), not an abbreviation, choose “This is not a problem here”.", "bears-accessibility"),
+          __("At its first use it will read: “%1$s (%2$s)”.", "bears-accessibility"),
           full.trim() || __("Full form", "bears-accessibility"),
           abbr,
         )}

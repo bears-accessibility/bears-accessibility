@@ -96,7 +96,7 @@ const FixComponent = ({ block, iframeBody, verdict }) => {
     <div className="bears-table-fix">
       {verdict?.reason && <p className="bears-ai-reason">{verdict.reason}</p>}
       <RadioControl
-        label={__("What kind of table is this?", "bears-accessibility")}
+        label={__("Choose what kind of table this is:", "bears-accessibility")}
         selected={option}
         options={options}
         onChange={setOption}

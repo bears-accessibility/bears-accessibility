@@ -1,19 +1,17 @@
 /**
- * Top of the panel (1.3): how much is left and how much is done.
+ * Top of the panel: how much is left and how much is done.
  *
- * One bar: green = fixed in this session, then what is left by severity
- * (red errors, yellow warnings, blue suggestions). Segment widths animate, so
- * when new issues arrive (typing, an AI check) the bar re-balances smoothly
- * instead of jumping; a short "+N" tag says where the new ones came from.
+ * One line of totals (To do, Fixed, Dismissed) with the settings button, a
+ * tracker with one tick per issue (fixed green, dismissed gray, open by
+ * severity) and a short legend. When nothing is open, "No open issues" takes
+ * the legend's place.
  */
 import { useEffect, useRef, useState } from "@wordpress/element";
 import { Button } from "@wordpress/components";
-import { cog } from "@wordpress/icons";
+import { cog, scheduled } from "@wordpress/icons";
 import { __, _n, sprintf } from "@wordpress/i18n";
 import { SEVERITY } from "./core/settings";
 import SeverityIcon from "./SeverityIcon";
-
-const GAP = 2; // px between bar segments
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -46,34 +44,12 @@ const useAnimatedNumber = (value) => {
   return shown;
 };
 
-/** Big number with a label under it (To do / Fixed / Dismissed). */
-const Stat = ({ tone, value, label, extra = null }) => (
-  <span className={`bears-stat bears-stat--${tone}`} aria-hidden="true">
-    <span className="bears-stat__value">
-      {value}
-      {extra}
-    </span>
-    <span className="bears-stat__label">{label}</span>
-  </span>
-);
-
 /**
  * Word for a counted severity, taken from the existing "%d error" strings
  * (the number is shown separately). Plain "Error" would collide with the
  * severity label of the same text, which has no plural forms.
  */
 const countLabel = (text, n) => sprintf(text, n).replace(/^\s*\d+\s*/, "");
-
-/** Severity column: shape + number, label under it. */
-const Sev = ({ tone, value, label }) => (
-  <span className={`bears-sev bears-sev--${tone}`}>
-    <span className="bears-sev__value">
-      <SeverityIcon severity={tone} size={10} />
-      {value}
-    </span>
-    <span className="bears-sev__label">{label}</span>
-  </span>
-);
 
 /**
  * The count row and the bar stay at the top of the panel while scrolling.
@@ -95,7 +71,98 @@ const useStickyTop = (ref) => {
   }, [ref]);
 };
 
-const Summary = ({ problems, done, dismissed = 0, summaryRef, fixedMsg, settingsUrl }) => {
+const CLICKABLE_UP_TO = 50; // above this, ticks get too thin to aim at
+const MAX_TICKS = 100; // above this, one tick stands for a few issues
+
+/**
+ * Tracker: one small tick per issue, as on a status page. A tick keeps its
+ * place and only changes color: open (red, yellow, blue), postponed (outline
+ * in the same color), fixed (green), dismissed (gray). Up to 50 issues a tick
+ * opens its card; a postponed, fixed or dismissed one opens its list below (mouse; keyboard
+ * users have the arrows and the lists below, so the ticks are not tab stops).
+ * Above 100 issues, a tick stands for a small group.
+ */
+const Tracker = ({ items, currentKey, onPick, onList }) => {
+  const total = items.length;
+  if (!total) return null;
+  const group = total > MAX_TICKS ? Math.ceil(total / MAX_TICKS) : 1;
+
+  let ticks = items;
+  if (group > 1) {
+    // Squeeze runs of the same look into fewer ticks, keeping the order.
+    ticks = [];
+    let run = null;
+    items.forEach((t) => {
+      const look = `${t.state}|${t.severity}`;
+      if (run && run.look === look) run.n++;
+      else {
+        run = { look, n: 1, t };
+        ticks.push(run);
+      }
+    });
+    ticks = ticks.flatMap((r, ri) =>
+      Array.from({ length: Math.ceil(r.n / group) }, (_, i) => ({ ...r.t, key: `g${ri}-${i}`, problem: null })),
+    );
+  }
+
+  const label = (t) => {
+    if (!t.title) return undefined;
+    if (t.state === "fixed") return sprintf(/* translators: %s: issue title */ __("Fixed: %s", "bears-accessibility"), t.title);
+    if (t.state === "dismissed") return sprintf(/* translators: %s: issue title */ __("Dismissed: %s", "bears-accessibility"), t.title);
+    if (t.state === "later") return sprintf(/* translators: %s: issue title */ __("Postponed: %s", "bears-accessibility"), t.title);
+    return t.title;
+  };
+
+  // The ticks always fill the row: few issues give wide segments (one issue
+  // is one full bar), many give thin ticks; above 50 they wrap to a second row.
+  const cols = Math.min(Math.max(ticks.length, 1), CLICKABLE_UP_TO);
+  const clickable = group === 1 && total <= CLICKABLE_UP_TO;
+  return (
+    <div
+      className={`bears-tracker${ticks.length > 40 ? " is-dense" : ""}${ticks.length <= 3 ? " is-few" : ""}`}
+      style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+      aria-hidden="true"
+    >
+      {ticks.map((t) => {
+        const tone = t.state === "fixed" || t.state === "dismissed" ? t.state : t.severity || "dismissed";
+        const cls = `bears-tracker__tick is-${tone}${t.state === "later" ? " is-later" : ""}${
+          t.key === currentKey ? " is-current" : ""
+        }`;
+        // Open: go to its card. Postponed, fixed, dismissed: open that list.
+        let action = null;
+        if (clickable && t.state === "open" && t.problem && onPick) action = () => onPick(t.problem);
+        else if (clickable && t.state !== "open" && onList) action = () => onList(t.state);
+        return action ? (
+          <button key={t.key} type="button" tabIndex={-1} className={cls} title={label(t)} onClick={action} />
+        ) : (
+          <span key={t.key} className={cls} title={label(t)} />
+        );
+      })}
+    </div>
+  );
+};
+
+/** Opens a list at the bottom of the panel and moves the focus to it. */
+const openList = (from, selector) => {
+  const details = from?.closest(".bears-sidebar")?.querySelector(selector);
+  if (!details) return;
+  details.open = true;
+  details.scrollIntoView?.({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+  details.querySelector("summary")?.focus();
+};
+
+const Summary = ({
+  problems,
+  done,
+  dismissed = 0,
+  summaryRef,
+  fixedMsg,
+  settingsUrl,
+  postponedCount = 0,
+  trackerItems = [],
+  currentKey = null,
+  onPick,
+}) => {
   const stickyRef = useRef(null);
   useStickyTop(stickyRef);
   const count = (severity) => problems.filter((p) => p.severity === severity).length;
@@ -106,54 +173,6 @@ const Summary = ({ problems, done, dismissed = 0, summaryRef, fixedMsg, settings
   const shownLeft = useAnimatedNumber(left);
   const shownDone = useAnimatedNumber(done);
 
-  // What is left first (red, yellow, blue), then what is done (green, gray).
-  const segments = [
-    ["error", errors],
-    ["warning", warnings],
-    ["suggestion", suggestions],
-    ["done", done],
-    ["dismissed", dismissed],
-  ];
-
-  // Widths in whole DEVICE pixels (Windows display scaling 125 % / 150 % makes
-  // CSS pixels fractional): otherwise edges blur and gaps look uneven.
-  // Largest-remainder rounding keeps the total exact.
-  const barRef = useRef(null);
-  const [barWidth, setBarWidth] = useState(0);
-  const dpr = window.devicePixelRatio || 1;
-  useEffect(() => {
-    const el = barRef.current;
-    if (!el) return undefined;
-    const measure = () => setBarWidth(el.getBoundingClientRect().width);
-    measure();
-    const ro = window.ResizeObserver ? new window.ResizeObserver(measure) : null;
-    ro?.observe(el);
-    window.addEventListener("resize", measure); // also fires when the zoom changes
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-  const gapDev = Math.max(1, Math.round(GAP * dpr));
-  const visible = segments.map(([, v]) => v > 0);
-  const pixelGaps = visible.map((v, i) => v && visible.slice(0, i).some(Boolean));
-  const total = segments.reduce((n, [, v]) => n + v, 0);
-  const room = Math.max(0, Math.floor(barWidth * dpr) - pixelGaps.filter(Boolean).length * gapDev);
-  const exact = segments.map(([, v]) => (total ? (v / total) * room : 0));
-  const devWidths = exact.map(Math.floor);
-  let rest = room - devWidths.reduce((a, b) => a + b, 0);
-  exact
-    .map((x, i) => [x - Math.floor(x), i])
-    .sort((a, b) => b[0] - a[0])
-    .forEach(([, i]) => {
-      if (rest > 0 && total) {
-        devWidths[i] += 1;
-        rest -= 1;
-      }
-    });
-  const pixelWidths = devWidths.map((w) => w / dpr);
-  const gapCss = gapDev / dpr;
-
   const spoken = sprintf(
     /* translators: 1: issues left, 2: errors among them, 3: issues fixed, 4: issues marked as not a problem */
     __("Accessibility: %1$d left, %2$d of them errors. %3$d fixed, %4$d dismissed.", "bears-accessibility"),
@@ -163,51 +182,98 @@ const Summary = ({ problems, done, dismissed = 0, summaryRef, fixedMsg, settings
     dismissed,
   );
 
+  // Only postponed issues left: point to them. Nothing left: say so, and
+  // point to the dismissed ones (they may deserve a second look).
+  const onlyLater = left > 0 && postponedCount === left;
+  const clear = left === 0;
+
   return (
-    <>
-    {/* One card, kept at the top while scrolling: count, bar and severity chips. */}
-    <div className="bears-summary" ref={stickyRef}>
+    <div className="bears-summary bears-summary--tracker" ref={stickyRef}>
       <div tabIndex={-1} ref={summaryRef} className="bears-summary__focus">
         {!left && fixedMsg && <span className="screen-reader-text">{fixedMsg} </span>}
         <span className="screen-reader-text">{spoken}</span>
-        <div className="bears-summary__head">
-          <Stat
-            tone="todo"
-            value={shownLeft}
-            label={__("To do", "bears-accessibility")}
-          />
-          <Stat tone="fixed" value={shownDone} label={__("Fixed", "bears-accessibility")} />
-          <Stat tone="dismissed" value={dismissed} label={__("Dismissed", "bears-accessibility")} />
+        <div className="bears-summary__top" aria-hidden="true">
+          <span className="bears-total bears-total--todo">
+            <span className="bears-total__value">{shownLeft}</span> {__("To do", "bears-accessibility")}
+          </span>
+          <span className="bears-total bears-total--fixed">
+            <span className="bears-total__value">{shownDone}</span> {__("Fixed", "bears-accessibility")}
+          </span>
+          <span className="bears-total bears-total--dismissed">
+            <span className="bears-total__value">{dismissed}</span> {__("Dismissed", "bears-accessibility")}
+          </span>
+        </div>
         {settingsUrl && (
-            <Button
-              className="bears-summary__settings"
-              href={settingsUrl}
-              icon={cog}
-              size="small"
-              label={__("BEARS settings", "bears-accessibility")}
-            />
-          )}
-        </div>
-        <div className="bears-progress" aria-hidden="true" ref={barRef}>
-          {segments.map(([tone], i) => (
-            <span
-              key={tone}
-              className={`bears-progress__seg bears-progress__seg--${tone}`}
-              style={{ width: `${pixelWidths[i]}px`, marginLeft: pixelGaps[i] ? `${gapCss}px` : 0 }}
-            />
-          ))}
-        </div>
-
-        {/* Three equal columns: the layout never shifts as numbers change. */}
-        <div className="bears-summary__sevs" aria-hidden="true">
-          <Sev tone="error" value={errors} label={countLabel(_n("%d error", "%d errors", errors, "bears-accessibility"), errors)} />
-          <Sev tone="warning" value={warnings} label={countLabel(_n("%d warning", "%d warnings", warnings, "bears-accessibility"), warnings)} />
-          <Sev tone="suggestion" value={suggestions} label={countLabel(_n("%d suggestion", "%d suggestions", suggestions, "bears-accessibility"), suggestions)} />
-        </div>
+          <Button
+            className="bears-summary__settings"
+            href={settingsUrl}
+            icon={cog}
+            size="small"
+            label={__("BEARS settings", "bears-accessibility")}
+          />
+        )}
+        <Tracker
+          items={trackerItems}
+          currentKey={currentKey}
+          onPick={onPick}
+          onList={(state) =>
+            openList(
+              stickyRef.current,
+              { later: ".bears-task-group--later", fixed: ".bears-task-group--done", dismissed: ".bears-task-group--dismissed" }[state],
+            )
+          }
+        />
+        {clear ? (
+          <p className="bears-summary__clear">
+            <SeverityIcon severity="done" size={18} />
+            {__("No open issues", "bears-accessibility")}
+          </p>
+        ) : (
+          <ul className="bears-legend" aria-hidden="true">
+            <li className="bears-legend__item bears-legend__item--error">
+              <span className="bears-legend__dot" />
+              <strong>{errors}</strong> {countLabel(_n("%d error", "%d errors", errors, "bears-accessibility"), errors)}
+            </li>
+            <li className="bears-legend__item bears-legend__item--warning">
+              <span className="bears-legend__dot" />
+              <strong>{warnings}</strong> {countLabel(_n("%d warning", "%d warnings", warnings, "bears-accessibility"), warnings)}
+            </li>
+            <li className="bears-legend__item bears-legend__item--suggestion">
+              <span className="bears-legend__dot" />
+              <strong>{suggestions}</strong> {countLabel(_n("%d suggestion", "%d suggestions", suggestions, "bears-accessibility"), suggestions)}
+            </li>
+          </ul>
+        )}
       </div>
-    </div>
 
-    </>
+      {onlyLater && (
+        <Button
+          variant="link"
+          className="bears-summary__review"
+          icon={scheduled}
+          onClick={(e) => openList(e.currentTarget, ".bears-task-group--later")}
+        >
+          {sprintf(
+            /* translators: %d: number of issues set aside with "Fix later" */
+            _n("Review %d postponed issue", "Review %d postponed issues", postponedCount, "bears-accessibility"),
+            postponedCount,
+          )}
+        </Button>
+      )}
+      {clear && dismissed > 0 && (
+        <Button
+          variant="link"
+          className="bears-summary__review"
+          onClick={(e) => openList(e.currentTarget, ".bears-task-group--dismissed")}
+        >
+          {sprintf(
+            /* translators: %d: number of issues marked as not a problem */
+            _n("Review %d dismissed issue", "Review %d dismissed issues", dismissed, "bears-accessibility"),
+            dismissed,
+          )}
+        </Button>
+      )}
+    </div>
   );
 };
 

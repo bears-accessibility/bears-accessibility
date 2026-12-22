@@ -2,6 +2,7 @@
  * "Before / After the fix" preview, the same on every card that changes text.
  * Rows: [{ before: node, after: node }].
  */
+import Clamp from "./Clamp";
 import { __ } from "@wordpress/i18n";
 
 const BeforeAfter = ({ rows }) => (
@@ -9,7 +10,7 @@ const BeforeAfter = ({ rows }) => (
     <div>
       <span className="bears-preview__label">{__("Before", "bears-accessibility")}</span>
       {rows.map((r, i) => (
-        <div key={i}>{r.before}</div>
+        <Clamp key={i}>{r.before}</Clamp>
       ))}
     </div>
     <div>

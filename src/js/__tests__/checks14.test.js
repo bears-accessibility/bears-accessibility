@@ -85,8 +85,8 @@ describe("SensoryInstructions (1.3.3)", () => {
     expect(findSensoryPhrase("A zöld kertben sétáltunk.", "hu")).toBeNull();
   });
   test("other languages are not checked", () => {
-    expect(findSensoryPhrase("Klicken Sie auf die grüne Schaltfläche.", "de")).toBeNull();
-    expect(findSensoryPhrase("Click the green button.", "fr")).toBeNull();
+    expect(findSensoryPhrase("Cliquez sur le bouton vert.", "fr")).toBeNull();
+    expect(findSensoryPhrase("Click the green button.", "es")).toBeNull();
   });
 });
 

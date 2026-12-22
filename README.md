@@ -11,7 +11,7 @@ A WordPress plugin that helps editors make their content accessible while they w
 
 BEARS supports accessibility work; it does not replace an expert review or testing with assistive technology.
 
-Version: **1.4.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
+Version: **1.5.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
 
 ## What it checks
 
@@ -34,7 +34,7 @@ The full list, by WCAG 2.2 success criterion, is in [docs/rule-catalog.md](docs/
 
 ## Languages
 
-The interface and the explanations follow the editor's **admin language**; everything inserted into the page (alt text, link text, headings, captions, "opens in a new tab" notes) is written in the **content language**. Hungarian translation is bundled. The word lists of the 1.4 checks (generic titles, sensory instructions, transcripts) and the reading level check cover English and Hungarian.
+The interface and the explanations follow the editor's **admin language**; everything inserted into the page (alt text, link text, headings, captions, "opens in a new tab" notes) is written in the **content language**. Hungarian and German translations are bundled. The word lists of the content checks (generic titles, sensory instructions, transcripts, link texts) and the reading level check cover English, Hungarian and German.
 
 ## AI and privacy
 

@@ -1,5 +1,6 @@
 import { __, sprintf } from "@wordpress/i18n";
-import { Button, Notice, Spinner } from "@wordpress/components";
+import { Button, Spinner } from "@wordpress/components";
+import { InBar } from "../ActionBar";
 import { useEffect, useRef } from "@wordpress/element";
 import { speak } from "@wordpress/a11y";
 
@@ -31,7 +32,8 @@ const AiStatus = ({ status, error, retry, fatal, onRetry, loadingText }) => {
 
   if (status === "loading") {
     return (
-      <p className="bears-ai-status" ref={anchor}>
+      <InBar name="status">
+      <p className="bears-ai-status bears-ai-line is-busy" ref={anchor}>
         <Spinner />{" "}
         {retry > 0
           ? sprintf(
@@ -41,20 +43,22 @@ const AiStatus = ({ status, error, retry, fatal, onRetry, loadingText }) => {
             )
           : loadingText || __("Generating suggestion…", "bears-accessibility")}
       </p>
+      </InBar>
     );
   }
   if (status === "error") {
     return (
-      <div ref={anchor}>
-      <Notice spokenMessage="" status="error" isDismissible={false}>
-        <p>{error}</p>
-        {onRetry && !fatal && (
-          <Button variant="link" onClick={onRetry}>
-            {__("Try again", "bears-accessibility")}
-          </Button>
-        )}
-      </Notice>
-      </div>
+      <InBar name="status">
+        <p className="bears-ai-line is-error" ref={anchor}>
+          <span className="bears-ai-line__icon" aria-hidden="true">!</span>
+          {error}{" "}
+          {onRetry && !fatal && (
+            <Button variant="link" onClick={onRetry}>
+              {__("Try again", "bears-accessibility")}
+            </Button>
+          )}
+        </p>
+      </InBar>
     );
   }
   // An empty anchor keeps the place, so the card can be found when the result arrives.

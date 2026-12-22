@@ -7,8 +7,9 @@
  */
 import { __, _n, sprintf } from "@wordpress/i18n";
 import { speak } from "@wordpress/a11y";
-import { Button, Spinner } from "@wordpress/components";
+import { Button, Dropdown, Spinner } from "@wordpress/components";
 import { useEffect, useMemo, useRef } from "@wordpress/element";
+import { info } from "@wordpress/icons";
 import { useDispatch, useSelect } from "@wordpress/data";
 import { getFreshResult, STORE } from "./store";
 import { buildSnapshot, isChecked, saveSnapshot } from "./persist";
@@ -20,6 +21,56 @@ import { aiIcon } from "../ai/AiButton";
 import SeverityIcon from "../SeverityIcon";
 import { settings } from "../core/settings";
 
+
+/**
+ * "ⓘ" after "AI check": what the check does, what it sends and how it differs
+ * from the AI buttons on the cards. The editor's own Dropdown: it opens on
+ * click (keyboard and touch too) and closes on a click outside or Escape.
+ */
+export const AiCheckInfo = ({ notes = [] }) => (
+  <Dropdown
+    className="bears-ai-info"
+    contentClassName="bears-ai-info__popover"
+    // Focus moves into the text (it has no links), so a click anywhere else
+    // closes it at once.
+    popoverProps={{ placement: "bottom-start", focusOnMount: true }}
+    renderToggle={({ isOpen, onToggle }) => (
+      <Button
+        icon={info}
+        size="small"
+        className="bears-ai-info__button"
+        label={__("What does the AI check do?", "bears-accessibility")}
+        aria-expanded={isOpen}
+        onClick={onToggle}
+      />
+    )}
+    renderContent={() => (
+      <div className="bears-ai-info__body">
+        <p>
+          {__(
+            "The AI check reads the whole page once and looks for what the built-in rules can't judge: headings that don't describe their section, unclear link texts, image descriptions that don't fit, table structure and passages in another language.",
+            "bears-accessibility",
+          )}
+        </p>
+        <p>
+          {__(
+            "It sends the page's text to the AI service set up in Settings. What it finds appears as cards marked “AI”. After you edit the page, it checks only the changed parts.",
+            "bears-accessibility",
+          )}
+        </p>
+        {notes.filter(Boolean).map((n) => (
+          <p key={n} className="bears-ai-info__note">{n}</p>
+        ))}
+        <p>
+          {__(
+            "The AI button on a card is different: it only fills in that one fix.",
+            "bears-accessibility",
+          )}
+        </p>
+      </div>
+    )}
+  />
+);
 
 /** Items and content hashes of every audit for the current document. */
 const collectAll = (doc) =>
@@ -193,7 +244,7 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
     button = { label: __("Checking…", "bears-accessibility"), onClick: undefined, busy: true };
   } else if (failed.length) {
     state = "failed";
-    title = __("The AI check failed", "bears-accessibility");
+    // Same title in every state; the state is in the text after it.
     sub = failed[0].error;
     button = { label: __("Retry", "bears-accessibility"), onClick: () => startCheck() };
   } else if (checkedAny && pending) {
@@ -203,17 +254,20 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
       _n("%d change since the last check", "%d changes since the last check", pending, "bears-accessibility"),
       pending,
     );
-    button = { label: __("Check changes", "bears-accessibility"), onClick: () => startCheck() };
+    button = { label: __("Update", "bears-accessibility"), onClick: () => startCheck() };
   } else if (checkedAny) {
     // aiCount = every card with an AI badge, so the number matches the badges.
     state = "done";
-    title = __("AI check complete", "bears-accessibility");
+    // "AI check · 3 suggestions found" – the result, not just "complete".
     sub = aiCount
-      ? sprintf(_n("%d suggestion found", "%d suggestions found", aiCount, "bears-accessibility"), aiCount)
+      ? sprintf(
+          _n("%d suggestion found", "%d suggestions found", aiCount, "bears-accessibility"),
+          aiCount,
+        )
       : __("No issues found", "bears-accessibility");
     // Results kept from an earlier editing session: say when that check ran.
     if (!runs.length) when = checkedAt(settings.auditCache?.savedAt);
-    button = { label: __("Check again", "bears-accessibility"), onClick: () => startCheck(true) };
+    button = { label: __("Recheck", "bears-accessibility"), onClick: () => startCheck(true) };
   }
 
   // Nothing left to fix and the AI has not looked yet: invite to go further.
@@ -246,17 +300,24 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
   }
 
   const icon =
-    state === "busy" ? <Spinner /> : state === "done" ? <SeverityIcon severity="done" size={22} /> : aiIcon;
+    state === "busy" ? <Spinner /> : state === "done" ? <SeverityIcon severity="done" size={18} /> : aiIcon;
 
   return (
-    <div className={`bears-step bears-step--meaning bears-ai-state--${state}`}>
+    <div className={`bears-step bears-step--meaning bears-aicheck bears-ai-state--${state}`}>
       <span className="bears-step__icon" aria-hidden="true">{icon}</span>
       <div className="bears-step__body">
-        <strong>{title}</strong>
-        <span>{sub}</span>
-        {when && <span>{when}</span>}
-        {/* Own line, only when content and interface languages differ. */}
-        {langNote && state !== "busy" && state !== "failed" && <span>{langNote}</span>}
+        {/* One line, as tall as the paging row: "AI check ⓘ · Not checked yet",
+            the button after it. Only an error message may take a second line.
+            The date and the language note are in the ⓘ text. */}
+        <span className="bears-ai-line">
+          <span className="bears-ai-line__title">
+            <strong>{title}</strong>
+            <AiCheckInfo notes={[langNote, when]} />
+          </span>
+          <span className="bears-ai-line__sep" aria-hidden="true">·</span>
+          <span className="screen-reader-text">: </span>
+          <span className="bears-ai-line__state">{sub}</span>
+        </span>
         {state === "busy" && (
           <span className="bears-ai-progress" aria-hidden="true">
             <span style={{ width: `${Math.max(8, Math.round((finished / total) * 100))}%` }} />
@@ -286,41 +347,41 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
 export const MeaningUnavailable = ({ aiCount = 0 }) => {
   const auditState = useSelect((select) => select(STORE).getState(), []);
   const stored = Object.values(auditState.restored || {}).some((r) => Object.keys(r.checked || {}).length);
-  const offText =
-    settings.ai.reason === "no_provider"
-      ? __("No AI provider is connected.", "bears-accessibility")
-      : __("AI is turned off.", "bears-accessibility");
+  const canSetUp = settings.ai.canManage && settings.ai.settingsUrl;
+  // One line like the other states: "AI check · Not connected  [Set up]".
+  const sub = stored
+    ? aiCount
+      ? sprintf(
+          /* translators: %d: number of AI suggestions from the last check */
+          _n("%d suggestion from the last check", "%d suggestions from the last check", aiCount, "bears-accessibility"),
+          aiCount,
+        )
+      : __("No issues at the last check", "bears-accessibility")
+    : settings.ai.reason === "no_provider"
+      ? canSetUp
+        ? __("Not connected", "bears-accessibility")
+        : __("Not set up", "bears-accessibility")
+      : __("Turned off", "bears-accessibility");
   return (
-  <div className={`bears-step bears-step--meaning ${stored ? `bears-step--${aiCount ? "found" : "ok"}` : "bears-step--off"}`}>
-    <span className="bears-step__icon" aria-hidden="true">{aiIcon}</span>
-    <div className="bears-step__body">
-      <strong>
-        {stored
-          ? aiCount
-            ? sprintf(
-                _n(
-                  "AI check: %d suggestion (last check)",
-                  "AI check: %d suggestions (last check)",
-                  aiCount,
-                  "bears-accessibility",
-                ),
-                aiCount,
-              )
-            : __("AI check: no issues at the last check", "bears-accessibility")
-          : __("AI check: not available", "bears-accessibility")}
-      </strong>
-      <span>
-        {offText}
-        {stored && ` ${__("These are the results of the last AI check; no new checks are made.", "bears-accessibility")}`}
-        {settings.ai.canManage && settings.ai.settingsUrl && (
-          <>
-            {" "}
-            <a href={settings.ai.settingsUrl}>{__("Settings", "bears-accessibility")}</a>
-          </>
-        )}
-      </span>
+    <div className={`bears-step bears-step--meaning bears-aicheck ${stored ? `bears-step--${aiCount ? "found" : "ok"}` : "bears-step--off"}`}>
+      <span className="bears-step__icon" aria-hidden="true">{aiIcon}</span>
+      <div className="bears-step__body">
+        <span className="bears-ai-line">
+          <span className="bears-ai-line__title">
+            <strong>{__("AI check", "bears-accessibility")}</strong>
+            <AiCheckInfo />
+          </span>
+          <span className="bears-ai-line__sep" aria-hidden="true">·</span>
+          <span className="screen-reader-text">: </span>
+          <span className="bears-ai-line__state">{sub}</span>
+        </span>
+      </div>
+      {canSetUp && (
+        <Button variant="secondary" size="compact" className="bears-ai-start" href={settings.ai.settingsUrl}>
+          {__("Set up", "bears-accessibility")}
+        </Button>
+      )}
     </div>
-  </div>
   );
 };
 

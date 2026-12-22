@@ -16,6 +16,7 @@ import { select, useDispatch } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import OptionButton from "../OptionButton";
 import ReviewedButton from "../ReviewedButton";
 import { SEVERITY } from "../core/settings";
 import { getRichTextLocations, rawBlockHtml, setAtPath, toHtml, toPlainText } from "../core/text";
@@ -27,17 +28,13 @@ import {
   listInParagraph,
   listMarker,
   listRun,
-  removeUnderlines,
+  replaceUnderlines,
   unjustifiedAttributes,
   unjustifyHtml,
 } from "../core/contentChecks";
 import { isReviewed } from "../core/reviewed";
 
-const { Button } = components;
-// Stable name in newer WordPress, experimental name in older versions.
-const ToggleGroupControl = components.ToggleGroupControl || components.__experimentalToggleGroupControl;
-const ToggleGroupControlOptionIcon =
-  components.ToggleGroupControlOptionIcon || components.__experimentalToggleGroupControlOptionIcon;
+const { Button, RadioControl } = components;
 
 /** Following siblings of a block (same parent), starting with the block itself. */
 const siblingsFrom = (clientId) => {
@@ -137,25 +134,48 @@ PossibleList.usesContext = true;
 
 const UnderlineFix = ({ block, iframeBody, texts }) => {
   const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const [style, setStyle] = useState("bold");
   const apply = () => {
     let attrs = {};
     for (const { path, html } of getRichTextLocations(block)) {
       if (!findUnderlines(html).length) continue;
-      attrs = { ...attrs, ...setAtPath({ ...block.attributes, ...attrs }, path, removeUnderlines(html)) };
+      attrs = { ...attrs, ...setAtPath({ ...block.attributes, ...attrs }, path, replaceUnderlines(html, style)) };
     }
     if (block.attributes?.style?.typography?.textDecoration === "underline") {
       const typography = { ...block.attributes.style.typography };
       delete typography.textDecoration;
       attrs.style = { ...block.attributes.style, typography };
+      // A whole-block underline becomes bold / italic for the whole text.
+      if (style !== "none") {
+        const tag = style === "bold" ? "strong" : "em";
+        const html = toHtml(block.attributes?.content);
+        if (html && !new RegExp(`^<${tag}>[\\s\\S]*</${tag}>$`, "i").test(html)) attrs.content = `<${tag}>${html}</${tag}>`;
+      }
     }
     updateBlockAttributes(block.clientId, attrs);
     HighlightBlock(block, iframeBody, false);
   };
+  const sample = texts[0] || "";
+  const show = (text) => (style === "bold" ? <strong>{text}</strong> : style === "italic" ? <em>{text}</em> : text);
   return (
     <div>
-      <p>{__("Use bold or italics instead if you want to emphasize text.", "bears-accessibility")}</p>
-      {texts.length > 0 && <BeforeAfter rows={texts.slice(0, 3).map((t) => ({ before: <u>{t}</u>, after: t }))} />}
-      <ApplyButton label={__("Remove the underline", "bears-accessibility")} onClick={apply} />
+      <RadioControl
+        label={__("Underlined text looks like a link. If you want to emphasize it, choose another style:", "bears-accessibility")}
+        selected={style}
+        onChange={setStyle}
+        options={[
+          { value: "bold", label: <span>{__("Bold:", "bears-accessibility")} <strong>{sample}</strong></span> },
+          { value: "italic", label: <span>{__("Italic:", "bears-accessibility")} <em>{sample}</em></span> },
+          { value: "none", label: <span>{__("No emphasis:", "bears-accessibility")} {sample}</span> },
+        ]}
+      />
+      {texts.length > 1 && <BeforeAfter rows={texts.slice(0, 3).map((t) => ({ before: <u>{t}</u>, after: show(t) }))} />}
+      <ApplyButton
+        label={
+          { bold: __("Change to bold", "bears-accessibility"), italic: __("Change to italic", "bears-accessibility"), none: __("Remove the underline", "bears-accessibility") }[style]
+        }
+        onClick={apply}
+      />
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="UnderlinedText" />
     </div>
   );
@@ -191,7 +211,7 @@ const EmptyParagraphFix = ({ block, iframeBody, clientIds }) => {
     <div>
       <p>
         {__(
-          "Remove the empty paragraphs. If you need more space here, use a Spacer block: it adds space without an empty line for screen readers.",
+          "Remove them; for more space, use a Spacer block (screen readers skip it).",
           "bears-accessibility",
         )}
       </p>
@@ -202,17 +222,14 @@ const EmptyParagraphFix = ({ block, iframeBody, clientIds }) => {
           removeBlocks(clientIds, false);
         }}
       />
-      <p>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            HighlightBlock(block, iframeBody, false);
-            replaceBlocks(clientIds, createBlock("core/spacer", { height: `${Math.min(clientIds.length, 4) * 24}px` }));
-          }}
-        >
-          {__("Replace with a Spacer block", "bears-accessibility")}
-        </Button>
-      </p>
+      <OptionButton
+        onClick={() => {
+          HighlightBlock(block, iframeBody, false);
+          replaceBlocks(clientIds, createBlock("core/spacer", { height: `${Math.min(clientIds.length, 4) * 24}px` }));
+        }}
+      >
+        {__("Keep the space: use a Spacer block instead", "bears-accessibility")}
+      </OptionButton>
     </div>
   );
 };
@@ -261,36 +278,27 @@ const JustifiedFix = ({ block, iframeBody }) => {
   ];
   return (
     <div>
-      <p>{__("Choose how the text should be aligned.", "bears-accessibility")}</p>
-      {ToggleGroupControl && ToggleGroupControlOptionIcon ? (
-        <ToggleGroupControl
-          label={__("Alignment", "bears-accessibility")}
-          hideLabelFromVision
-          value={target}
-          onChange={(v) => v && setTarget(v)}
-          isBlock
-          __nextHasNoMarginBottom
-          __next40pxDefaultSize
-        >
-          {options.map((o) => (
-            <ToggleGroupControlOptionIcon key={o.value} value={o.value} icon={o.icon} label={o.label} />
-          ))}
-        </ToggleGroupControl>
-      ) : (
-        <fieldset className="bears-choice">
-          <legend className="screen-reader-text">{__("Alignment", "bears-accessibility")}</legend>
-          {options.map((o) => (
-            <Button key={o.value} variant="secondary" aria-pressed={target === o.value} onClick={() => setTarget(o.value)}>
-              {o.label}
-            </Button>
-          ))}
-        </fieldset>
-      )}
+      <fieldset className="bears-choice bears-choice--icons">
+        <legend>{__("Choose how the text should be aligned:", "bears-accessibility")}</legend>
+        {options.map((o) => (
+          <Button
+            key={o.value}
+            variant="secondary"
+            icon={o.icon}
+            aria-pressed={target === o.value}
+            onClick={() => setTarget(o.value)}
+          >
+            {o.label}
+          </Button>
+        ))}
+      </fieldset>
       <p className="bears-muted bears-help">
         {__("Left alignment is recommended for longer text.", "bears-accessibility")}
       </p>
       <ApplyButton
-        label={__("Remove justification", "bears-accessibility")}
+        label={
+          { left: __("Align left", "bears-accessibility"), center: __("Center the text", "bears-accessibility"), right: __("Align right", "bears-accessibility") }[target]
+        }
         onClick={() => {
           let attrs = unjustifiedAttributes(block.attributes, target);
           for (const { path, html } of justifiedLocations(block)) {

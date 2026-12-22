@@ -66,11 +66,11 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
         {__("Add headings that name the topic of each part.", "bears-accessibility")}
       </p>
       {isAiAvailable() && (
-        <AiButton onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI reads each part and suggests a heading for it.", "bears-accessibility")} ready={__("Review or edit the suggested headings before adding them.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
           {__("Suggest headings with AI", "bears-accessibility")}
         </AiButton>
       )}
-      <AiStatus {...ai} onRetry={() => suggest(true)} />
+      <AiStatus loadingText={__("Reading the parts and writing headings…", "bears-accessibility")} {...ai} onRetry={() => suggest(true)} />
 
       {aiPicks.length > 0 ? (
         <fieldset>
@@ -103,7 +103,7 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
       ) : (
         <>
           <SelectControl
-            label={__("Where should a heading go?", "bears-accessibility")}
+            label={__("Choose where the heading goes:", "bears-accessibility")}
             value={target}
             options={choices.map((b) => ({
               value: b.clientId,
@@ -116,8 +116,8 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
             onChange={setTarget}
           />
           <TextControl
-            label={__("What should the heading say?", "bears-accessibility")}
-            help={__("Name the topic of the part that follows, e.g. “Getting here”.", "bears-accessibility")}
+            label={__("Type the heading:", "bears-accessibility")}
+            help={__("For example: “Getting here”. Name the topic of the part that follows.", "bears-accessibility")}
             value={text}
             onChange={setText}
           />

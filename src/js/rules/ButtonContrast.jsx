@@ -116,13 +116,20 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
   const closestColor = suggestAccessibleColor(colors.fill, colors.page, REQUIRED + 0.3) || suggestAccessibleColor(colors.fill, colors.page, REQUIRED);
   const closest = closestColor
     ? {
-        name: __("Closest to the current color", "bears-accessibility"),
+        name: __("Similar", "bears-accessibility"),
+        spoken: sprintf(
+          /* translators: %s: color code such as #8B8B8B */
+          __("Closest to the current color, %s", "bears-accessibility"),
+          closestColor.toUpperCase(),
+        ),
         color: closestColor,
         ratio: calculateContrast(closestColor, colors.page),
         text: isBorder ? { color: colors.text, keep: true } : readableText(closestColor, colors.text, palette),
       }
     : null;
-  const all = [...options, ...(closest ? [closest] : [])];
+  // One row of four, as on the text contrast cards: "Now", the closest color
+  // and the theme colors nearest to it. Any other color: the picker below.
+  const all = [...(closest ? [closest] : []), ...options].slice(0, 3);
 
   const [choice, setChoice] = useState(all[0] || null);
 
@@ -170,6 +177,35 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
     HighlightBlock(block, iframeBody, false);
   };
 
+  const currentRatio = calculateContrast(colors.fill, colors.page);
+  // A swatch: the button in miniature ("Aa" in its text color on its fill),
+  // the name and the contrast. "Text color adjusted" is in the label only.
+  // Called as a function (not a component), so the buttons keep their focus.
+  const buttonSwatch = ({ o, pressed, onClick, failing, key }) => (
+    <Button
+      key={key}
+      className={`bears-swatch bears-swatch--button${failing ? " is-failing" : ""}`}
+      aria-pressed={onClick ? !!pressed : undefined}
+      aria-disabled={onClick ? undefined : true}
+      label={
+        sprintf(
+          /* translators: 1: color name, 2: contrast ratio such as 7.1:1 */
+          __("%1$s (contrast %2$s)", "bears-accessibility"),
+          o.spoken || o.name,
+          ratioText(o.ratio),
+        ) + (o.text && !o.text.keep ? `, ${__("text color adjusted", "bears-accessibility")}` : "")
+      }
+      onClick={onClick}
+    >
+      <MiniButton fill={o.color} text={o.text?.color || colors.text} label="Aa" outline={isBorder} />
+      <span className="bears-swatch__name" aria-hidden="true">
+        {o.name}
+        <br />
+        {failing ? `✗ ${ratioText(o.ratio)}` : ratioText(o.ratio)}
+      </span>
+    </Button>
+  );
+
   return (
     <div className="bears-contrast-fix">
       <p>
@@ -180,27 +216,15 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
       {all.length > 0 ? (
         <fieldset className="bears-contrast-fix__options">
           <legend className="screen-reader-text">{__("Button color", "bears-accessibility")}</legend>
-          {all.map((o) => (
-            <Button
-              key={o.slug || "closest"}
-              className="bears-color-option"
-              aria-pressed={choice === o}
-              onClick={() => setChoice(o)}
-            >
-              <MiniButton fill={o.color} text={o.text.color} label={label} outline={isBorder} />
-              <span className="bears-color-option__text">
-                <span>{o.name}</span>
-                <span className="bears-muted">
-                  {sprintf(
-                    /* translators: %s: contrast ratio such as 4.2:1 */
-                    __("Contrast %s", "bears-accessibility"),
-                    ratioText(o.ratio),
-                  )}
-                  {!o.text.keep && ` · ${__("text color adjusted", "bears-accessibility")}`}
-                </span>
-              </span>
-            </Button>
-          ))}
+          <div className="bears-contrast-fix__swatches">
+            {buttonSwatch({
+              key: "now",
+              o: { name: __("Now", "bears-accessibility"), color: colors.fill, ratio: currentRatio, text: { color: colors.text, keep: true } },
+              failing: true,
+            })}
+            {all.map((o) => buttonSwatch({ key: o.slug || "closest", o, pressed: choice === o, onClick: () => setChoice(o) }))}
+            {choice?.custom && buttonSwatch({ key: "custom", o: choice, pressed: true, failing: tooLow, onClick: () => {} })}
+          </div>
         </fieldset>
       ) : (
         <p>{__("No suitable theme color was found. Choose a color below.", "bears-accessibility")}</p>

@@ -7,11 +7,12 @@
  */
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
-import { Button } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
+import { Button, Notice } from "@wordpress/components";
+import { select, useDispatch } from "@wordpress/data";
 import { MediaUpload, MediaUploadCheck } from "@wordpress/block-editor";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import More from "../More";
 import ReviewedButton from "../ReviewedButton";
 import { SEVERITY } from "../core/settings";
 import { hasCaptionTrack, playbackProblem } from "../core/contentChecks";
@@ -28,11 +29,11 @@ const AutoplayFix = ({ block, iframeBody }) => {
       <p>
         {block.name === "core/audio"
           ? __(
-              "This Audio block is set to play by itself. It stays silent here in the editor, but on the published page it starts playing by itself. Visitors should start the sound themselves: turn off autoplay. The player controls stay, so anyone can still play it.",
+              "It starts by itself on the published page (not here in the editor). The player stays, so visitors can still start it.",
               "bears-accessibility",
             )
           : __(
-              "This Video block is set to play by itself, with sound. It stays silent here in the editor, but on the published page it starts playing by itself. Visitors should start the sound themselves: turn off autoplay. The player controls stay, so anyone can still play it.",
+              "It starts by itself, with sound, on the published page (not here in the editor). The player stays, so visitors can still start it.",
               "bears-accessibility",
             )}
       </p>
@@ -70,7 +71,7 @@ const MotionVideoFix = ({ block, iframeBody }) => {
     <div>
       <p>
         {__(
-          "This Video block starts playing by itself, but its playback controls are switched off, so visitors cannot pause it. It stays still here in the editor, but it moves on the published page. Switch the player controls back on.",
+          "Visitors cannot pause it on the published page: its player controls are off.",
           "bears-accessibility",
         )}
       </p>
@@ -105,28 +106,90 @@ const gifDurationText = (timing) => {
   );
 };
 
+/** The first frame of a GIF as a PNG file (null if the browser cannot read the image). */
+const firstFrame = (url) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext("2d").drawImage(img, 0, 0);
+        const base = (url.split("/").pop() || "image").replace(/\.gif.*$/i, "");
+        canvas.toBlob((blob) => resolve(blob ? new File([blob], `${base}-still.png`, { type: "image/png" }) : null), "image/png");
+      } catch (e) {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+
 const GifFix = ({ block, iframeBody, timing }) => {
-  const { selectBlock } = useDispatch("core/block-editor");
+  const { selectBlock, updateBlockAttributes } = useDispatch("core/block-editor");
   const known = timing && typeof timing === "object";
+  const [state, setState] = useState("idle"); // idle | busy | failed
+
+  const toStill = async () => {
+    setState("busy");
+    const file = await firstFrame(block.attributes.url);
+    const upload = select("core/block-editor").getSettings().mediaUpload;
+    if (!file || !upload) {
+      setState("failed");
+      return;
+    }
+    upload({
+      filesList: [file],
+      allowedTypes: ["image"],
+      onFileChange: ([media]) => {
+        if (!media?.id) return; // the first call is a local preview
+        updateBlockAttributes(block.clientId, { url: media.url, id: media.id });
+        HighlightBlock(block, iframeBody, false);
+      },
+      onError: () => setState("failed"),
+    });
+  };
+
+  const manual = (
+    <>
+      <ol className="bears-steps">
+        <li>{__("Click the button below to select the image.", "bears-accessibility")}</li>
+        <li>{__("In the toolbar above the image, choose Replace and pick a new image or video.", "bears-accessibility")}</li>
+      </ol>
+      <Button variant="secondary" onClick={() => selectBlock(block.clientId)}>
+        {__("Select the image", "bears-accessibility")}
+      </Button>
+    </>
+  );
+
   return (
     <div>
-      <p>
-        {__(
-          "Replace it with a still image, or with a video that has player controls.",
-          "bears-accessibility",
-        )}
-      </p>
-      <p>
-        <Button variant="secondary" onClick={() => selectBlock(block.clientId)}>
-          {__("Select the image to replace it", "bears-accessibility")}
-        </Button>
-      </p>
-      <p className="bears-muted">
-        {__("Then use Replace in the block toolbar.", "bears-accessibility")}
-      </p>
-      {/* Only when BEARS could not read the file: then the editor checks it. */}
-      {!known && (
-        <ReviewedButton block={block} iframeBody={iframeBody} ruleId="MovingMedia" />
+      {known ? (
+        <>
+          <p>{__("BEARS puts its first frame in its place as a still image.", "bears-accessibility")}</p>
+          {state === "failed" && (
+            <Notice spokenMessage="" status="warning" isDismissible={false}>
+              {__("BEARS could not make a still image of this file. Replace it by hand as described below.", "bears-accessibility")}
+            </Notice>
+          )}
+          <ApplyButton
+            label={__("Replace with a still image", "bears-accessibility")}
+            onClick={toStill}
+            disabled={state === "busy"}
+          />
+          <More summary={__("Use another image or a video instead", "bears-accessibility")} open={state === "failed"}>
+            {manual}
+          </More>
+        </>
+      ) : (
+        <>
+          <p>{__("Replace it with a still image, or with a video that has player controls:", "bears-accessibility")}</p>
+          {manual}
+          {/* Only when BEARS could not read the file: then the editor checks it. */}
+          <ReviewedButton block={block} iframeBody={iframeBody} ruleId="MovingMedia" />
+        </>
       )}
     </div>
   );
@@ -198,12 +261,10 @@ const CaptionsFix = ({ block, iframeBody, ctx }) => {
 
   return (
     <div>
-      <p>
-        {__(
-          "Add a captions file (.vtt) with the spoken text and important sounds. You can upload it to the Media Library here. YouTube Studio and most video editors can export one.",
-          "bears-accessibility",
-        )}
-      </p>
+      <p>{__("Add a captions file (.vtt) with the spoken text and important sounds.", "bears-accessibility")}</p>
+      <More summary={__("Where do I get one?", "bears-accessibility")}>
+        <p>{__("YouTube Studio and most video editors can export one. You can upload it to the Media Library here.", "bears-accessibility")}</p>
+      </More>
       <MediaUploadCheck>
         <MediaUpload
           allowedTypes={["text/vtt"]}

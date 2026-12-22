@@ -2,8 +2,8 @@
  * Primary action of every fix form.
  *
  * Never rendered disabled: a disabled button does not say what is missing
- * (and is skipped by keyboard users). Instead, when the form is not ready,
- * clicking it shows `hint`. After a successful fix a short snackbar confirms it.
+ * (and is skipped by keyboard users). Instead, when the form is not ready, it
+ * looks inactive (aria-disabled, still focusable) and clicking it shows `hint`. After a successful fix a short snackbar confirms it.
  */
 import { useState } from "@wordpress/element";
 import { Button } from "@wordpress/components";
@@ -11,21 +11,29 @@ import { useDispatch } from "@wordpress/data";
 import { __ } from "@wordpress/i18n";
 import { check } from "@wordpress/icons";
 import { requestRecheck } from "./core/recheck";
+import { InBar } from "./ActionBar";
 
 const ApplyButton = ({ onClick, disabled = false, hint, label }) => {
   const [showHint, setShowHint] = useState(false);
   const { createSuccessNotice } = useDispatch("core/notices");
 
+  // The primary action lives in the card's fixed action bar.
   return (
     <>
+      {/* What is missing: in the status line above the buttons. */}
       {showHint && disabled && (
-        <p className="bears-apply-hint" role="alert">
-          {hint || __("Complete the fix above first.", "bears-accessibility")}
-        </p>
+        <InBar name="status">
+          <p className="bears-apply-hint bears-ai-line is-error" role="alert">
+            <span className="bears-ai-line__icon" aria-hidden="true">!</span>
+            {hint || __("Complete the fix above first.", "bears-accessibility")}
+          </p>
+        </InBar>
       )}
+      <InBar name="main">
       <Button
         variant="primary"
-        className="btn-apply"
+        className={disabled ? "btn-apply is-not-ready" : "btn-apply"}
+        aria-disabled={disabled || undefined}
         icon={check}
         __next40pxDefaultSize
         onClick={() => {
@@ -49,6 +57,7 @@ const ApplyButton = ({ onClick, disabled = false, hint, label }) => {
       >
         {label || __("Apply", "bears-accessibility")}
       </Button>
+      </InBar>
     </>
   );
 };

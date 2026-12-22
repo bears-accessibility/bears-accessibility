@@ -114,6 +114,8 @@ WordPress 7.0 has no UI for provider/model priority (core ticket #65358): withou
 
 Settings are stored in the `bears_accessibility_ai` option and can still be overridden in code with the `bears_accessibility_ai_settings` filter.
 
+Tested with the Google and OpenAI provider plugins (model listing, image and audio input, `using_model_preference()`).
+
 ## Stored AI results (persistence)
 
 Block clientIds change on every editor load, so AI results are keyed by a **content hash** of the item (link + paragraph, heading text, table rows, passage, image key = url + caption + link + nearest heading).
@@ -133,7 +135,7 @@ Block clientIds change on every editor load, so AI results are keyed by a **cont
 - `rewriteSentence` keeps inline formatting elements that cover the sentence or the link.
 - `Service::run()`: `escalate` moves the first model attempt to the end (after repeated bad rewrites).
 - `MeaningUnavailable`: shows the last stored AI results read-only when AI is off.
-- `core/legacyDecorative.js`: moves the old `bears_accessibility_isDecorativeImage` flag to core `isDecorative`; `decorativeAttributes` writes only the core flag where core has one.
+- `core/legacyDecorative.js`: moves the old `bears_accessibility_isDecorativeImage` flag to core `isDecorative`; `decorativeAttributes` writes only the core flag where core has one. On WordPress 7.0 the core "Mark as decorative" attribute is `isDecorative` (saved as `alt="" role="none"`); BEARS looks it up at runtime (`coreDecorativeAttr`), and when it exists only the core flag counts.
 - Screen reader flow: the issue card's navigation stays mounted while paging (only the content is keyed), so focus stays on the arrow and the position is announced (`core/countPhrase.js` adds the Hungarian article and suffix); after a fix the next title is focused with "Fixed. N unfixed issues left, the next one:" as hidden text; card notices do not announce themselves; AI progress is announced by `AiStatus`.
 
 ## Fix form conventions (1.3)
@@ -147,6 +149,36 @@ Every issue card's fix form follows the same order and the same three button lev
 
 All actions are full width and centered, with an 8 px gap; long labels wrap.
 
+## Translations
+
+The interface is translated into Hungarian (`hu_HU`) and German (`de_DE`, informal "du", following the WordPress glossary). Formal German sites (`de_DE_formal`) get the same files until a formal translation exists.
+
+- Translations live in `tools/i18n/hu_HU.py` and `tools/i18n/de_DE.py` (source string → translation; plurals as tuples).
+- `python3 tools/i18n/make-translations.py` extracts the strings from `src/` and `includes/` and writes `languages/bears-accessibility-<locale>.po/.mo` and the script translations (`-<md5 of build/index.js>.json`). It fails with a list if a string has no translation in any language.
+- Bundled files take precedence over an older wordpress.org language pack (`load_textdomain`, `load_script_translation_file`).
+- Content-language word lists (`core/wordlists.js`, `core/links.js`, `core/genericWords.js`) and the reading level check cover English, Hungarian and German.
+
+## Additions in 1.5.0
+
+- **German:** interface translation, word lists for generic titles, transcripts, link texts and sensory instructions (inflected adjectives, contracted articles such as "im"; a capital word is not a name in German, so only quotes or "mit der Aufschrift" count as naming the thing; `withName()` writes „Name“-Button), and the Amstad reading-ease formula (`180 − ASL − 58.5 × ASW`). Unit tests with a corpus of 25 sentences that must be reported and 25 that must not (`__tests__/german.test.js`).
+- **Fix forms:** every input label says what to do ("Type …", "Enter …", "Briefly describe …"); help below a field starts with "For example:". Button labels are verbs. Every "This is not a problem here" button has one sentence above it that says when it applies (`notProblemWhen.jsx`). Choices show text next to their icons.
+- **Alt text length** is a sentence (`AltLengthHint.jsx`): empty, fine, or how much too long; screen readers hear it only when the text crosses the limit.
+- **Decorative image:** the checkbox explains when to use it; checked, the button reads "Mark as decorative". Linked images do not offer it.
+- **Heading levels:** the skipped-level and possible-heading cards explain levels like a table of contents, name the previous heading (`ctx.doc.previousHeading()`) and describe each level ("H3 – part of …"). The vague-heading card shows how the section starts.
+- **Underlined text:** choose bold, italic or no emphasis (`replaceUnderlines()`); the underline is always removed and text that is already bold is not wrapped twice.
+- **Animated GIF:** "Replace with a still image" draws the first frame on a canvas, uploads it with the editor's `mediaUpload` and swaps the image (alt text kept). Only for files the browser can read.
+- **Content language of a single post:** "Mark the content as …" wraps every text of the post in `<span lang>` (`markAllLanguage()`); a post marked as a whole is not reported again (`allMarkedAs()`). The page's own language setting does not change.
+- **Images of text without AI** (`ImgTextSuspect`, WCAG 1.4.5, suggestion): asked when the file name, alt text or caption contains a word such as poster, flyer, timetable or programme (en, hu, de). Yes → the text typed by the editor goes below the image (three or more lines become a list); No → "This is not a problem here".
+- **Hard-to-read text without AI:** the card shows the longest sentence with the places where it could be split (`longestSentence()`: commas before conjunctions in en, hu, de; every comma in a sentence over 30 words with fewer than two such places).
+- **Duplicate link texts:** each card shows "2 of 3 links" and the other destinations.
+
+- **Card length:** the primary button of a fix form is `position: sticky` at the bottom of the card area, so it stays visible while its form is on screen. A not-ready button looks inactive (`aria-disabled`, still focusable) and says what is missing when clicked. Long quoted text is cut to three lines (`Clamp.jsx`, "Show all of it"); longer help sits in a disclosure (`More.jsx`). The split hint shows short excerpts around each split point instead of the whole sentence. The AI check status puts its button on its own row. The panel refits its height when anything around it changes, so the editor's container never scrolls as well.
+- **One card structure:** the card is scrolling content plus a fixed action bar (`ActionBar.jsx`). Content, top to bottom: head (title, facts, impact, "Why it matters"), "Recommended fix", a question when there is one (two or three answers side by side), the preview (one box, change shown top to bottom with ↓), the fields (a dropdown for four or more choices), "Other ways:" (`OptionButton` rows), and last `NotProblem` (one-sentence condition and a gray button). The bar: the AI button's status line (what it does, is doing, did, or why it failed) and `[AI] [primary action]`. `ApplyButton`, `AiButton` and `AiStatus` render into the bar through portals, so rules keep their form code. While the AI works, the card's text fields show a placeholder shimmer (none with reduced motion) and are read-only; new values are briefly marked. The AI button only appears where AI is usable; the AI check line above the cards says when it is not set up. Longer text goes into `More` disclosures.
+- **Plain summary:** for text that may not be reworded, the `plain-summary` AI task (or the editor) writes one or two plain sentences that go above the paragraph (WCAG 3.1.5 supplemental content); the paragraph is then marked as reviewed.
+- **Vague headings:** the heading audit returns up to two `alternatives`, shown as chips that fill the field.
+- **Language picker:** `LanguagePicker.jsx` lists languages by name in the interface language (`Intl.DisplayNames`), the suggested one first; "Other language…" opens a code field.
+- **AI:** the alt-text task returns `text_intro` and `text_outro` around a list or table (date, time, address, price), and the title together with its subtitle. The plain-language task gets a sample of the page (`page`) and keeps its form of address (du/Sie, tu/vous, te/ön).
+- **Link addresses** in card facts are shortened (`shortHref()`): the path only when the links share a host.
 ## Additions in 1.4
 
 - **Seven checks with optional AI** (`rules/TableHeaderCell.jsx`, `PageTitle.jsx`, `SectionHeadings.jsx`, `Abbreviations.jsx`, `SensoryInstructions.jsx`, `AudioTranscript.jsx`, `ReadingLevel.jsx`). Detection is rule-based and lives in pure, unit-tested helpers: `core/checks14.js`, `core/wordlists.js` (en, hu), `core/readability.js`, `core/textedit.js` (replace text inside one text node, keeping links).
@@ -173,12 +205,3 @@ All actions are full width and centered, with an 8 px gap; long labels wrap.
 ## Uninstall
 
 `uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`), the `_bears_ai_audit`, `_bears_postponed` and `_bears_reviewed` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.
-
-## Open items
-
-- [x] **Core "Mark as decorative"**: verified on WordPress 7.0 – the attribute is `isDecorative` (saved as `alt="" role="none"`). BEARS still looks it up at runtime (`coreDecorativeAttr`); when it exists, only the core flag counts.
-- [ ] Parameter format of `using_model_preference()` (string vs. `[provider, model]`) on the installed WordPress version.
-- [x] Hungarian translations: `tools/i18n/hu_HU.py` → `python3 tools/i18n/make-translations.py` builds `languages/*.po/.mo/.json`. Bundled files take precedence over an older wordpress.org language pack. The script fails if a new string has no translation.
-- [ ] Verify the model listing (`Model_Catalog`) and the vision test against the real Google / OpenAI / Anthropic provider plugins.
-- [ ] Optional: also register the tasks as Abilities API abilities (MCP / other plugins).
-- [x] 1.2: offer both decorative and informative when the image role is uncertain; color swatches for contrast fixes; remove unused image code.

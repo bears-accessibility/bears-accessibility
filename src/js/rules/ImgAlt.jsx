@@ -18,7 +18,11 @@ import { getImageResult, STORE } from "../audit/store";
 import { createBlock } from "@wordpress/blocks";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
+import { AltLengthHint } from "../AltLengthHint";
 import ApplyButton from "../ApplyButton";
+import More from "../More";
+import ReviewedButton from "../ReviewedButton";
+import { isReviewed, markReviewed } from "../core/reviewed";
 import AiStatus from "../ai/AiStatus";
 import AiButton from "../ai/AiButton";
 import { useAiTask } from "../ai/useAiTask";
@@ -78,6 +82,7 @@ const TextPreview = ({ structure }) => {
   return (
   <div className="bears-link-preview bears-text-preview">
     <span className="bears-link-preview__label">{__("After the fix:", "bears-accessibility")}</span>
+    {structure.kind === "table" && (structure.intro || []).map((l, i) => <p key={`t${i}`}>{m(l)}</p>)}
     {structure.kind === "table" ? (
       <table>
         {structure.title && <caption>{structure.title}</caption>}
@@ -93,11 +98,13 @@ const TextPreview = ({ structure }) => {
     ) : (
       structure.title && <strong>{structure.title}</strong>
     )}
+    {structure.kind !== "table" && (structure.intro || []).map((l, i) => <p key={`i${i}`}>{m(l)}</p>)}
     {structure.kind === "list" ? (
       <ul>{structure.lines.map((l, i) => <li key={i}>{m(l)}</li>)}</ul>
     ) : (
       structure.lines.map((l, i) => <p key={i}>{m(l)}</p>)
     )}
+    {(structure.outro || []).map((l, i) => <p key={`o${i}`}>{m(l)}</p>)}
   </div>
   );
 };
@@ -118,6 +125,7 @@ const WARNING_LABELS = {
 
 export const AltFixComponent = ({ block, iframeBody, ctx }) => {
   const altKey = altKeyOf(block);
+  const linked = !!block.attributes?.href;
   // The last AI suggestion for this image survives card changes and reloads (stored per post).
   const key = imageKey(block, ctx.doc);
   const stored = useSelect((sel) => getImageResult(sel(STORE).getState(), key), [key]);
@@ -221,57 +229,56 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
       {!textOnPage && (
       <>
       <TextareaControl
-        label={__("What does the image show, or what is it for?", "bears-accessibility")}
+        label={
+          linked
+            ? __("Briefly describe where the link goes or what it does:", "bears-accessibility")
+            : __("Briefly describe what the image shows or what it is for:", "bears-accessibility")
+        }
         value={alt}
         onChange={setAlt}
         disabled={isDecor}
-        help={
-          <span className="bears-alt-help">
-            <span className={alt.length > 125 ? "bears-error" : ""}>
-              {alt.length > 125
-                ? sprintf(
-                    /* translators: 1: current length, 2: recommended maximum */
-                    __("Too long: %1$d characters (recommended maximum: %2$d). Screen readers read the whole text.", "bears-accessibility"),
-                    alt.length,
-                    125,
-                  )
-                : sprintf(
-                    /* translators: 1: current length, 2: recommended maximum */
-                    __("%1$d characters (recommended maximum: %2$d)", "bears-accessibility"),
-                    alt.length,
-                    125,
-                  )}
-            </span>
-          </span>
-        }
+        help={<AltLengthHint text={alt} />}
         __nextHasNoMarginBottom
       />
-      <CheckboxControl
-        label={__("Decorative image", "bears-accessibility")}
-        help={__("Decoration only – screen readers skip it.", "bears-accessibility")}
-        checked={isDecor}
-        onChange={(decorative) => {
-          setIsDecor(decorative);
-          // Overruling an AI "decorative" verdict: offer the description it wrote
-          // for the informative case, so one click is enough.
-          const res = ai.result || stored;
-          if (!decorative && !alt.trim() && res) setAlt(res.alt || res.alt_if_informative || "");
-        }}
-        __nextHasNoMarginBottom
-      />
+      {/* A link is never decoration: its image must name the destination. */}
+      {!linked && (
+        <CheckboxControl
+          label={__("Decorative image (gives no information)", "bears-accessibility")}
+          help={isDecor ? __("Screen readers will skip it.", "bears-accessibility") : undefined}
+          checked={isDecor}
+          onChange={(decorative) => {
+            setIsDecor(decorative);
+            // Overruling an AI "decorative" verdict: offer the description it wrote
+            // for the informative case, so one click is enough.
+            const res = ai.result || stored;
+            if (!decorative && !alt.trim() && res) setAlt(res.alt || res.alt_if_informative || "");
+          }}
+          __nextHasNoMarginBottom
+        />
+      )}
+      {!linked && (
+        <More summary={__("When is an image decorative?", "bears-accessibility")}>
+          <p>
+            {__(
+              "When it gives no information and is only decoration: for example a background pattern, a divider, or a mood picture whose content the text next to it already tells. Then no description is needed and screen readers skip the image.",
+              "bears-accessibility",
+            )}
+          </p>
+        </More>
+      )}
       </>
       )}
 
       {/* Kept when the AI said "decorative", so focus is not lost and another
           suggestion can still be asked for. */}
       {isAiAvailable() && imageRefOf(block).url && (!isDecor || r) && (
-        <AiButton onClick={() => generate(!!r)} busy={ai.status === "loading"}>
+        <AiButton describe={linked ? __("AI suggests where the link goes, from its address and the page.", "bears-accessibility") : __("AI looks at the image and suggests a short description.", "bears-accessibility")} ready={__("Review or edit the suggested description before applying it.", "bears-accessibility")} onClick={() => generate(!!r)} busy={ai.status === "loading"}>
           {r
-            ? __("Write another with AI", "bears-accessibility")
+            ? __("New suggestion with AI", "bears-accessibility")
             : __("Write it with AI", "bears-accessibility")}
         </AiButton>
       )}
-      <AiStatus {...ai} onRetry={() => generate(true)} />
+      <AiStatus loadingText={__("Looking at the image and writing a description…", "bears-accessibility")} {...ai} onRetry={() => generate(true)} />
 
       {/* Beyond core: show WHY – role, reason, review warnings. */}
       {r && (
@@ -310,7 +317,7 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
                   mismatch.content,
                 )}
               </p>
-              <AiButton onClick={() => generate(true, mismatch.content)} busy={ai.status === "loading"}>
+              <AiButton inline onClick={() => generate(true, mismatch.content)} busy={ai.status === "loading"}>
                 {sprintf(
                   /* translators: %s: language code, e.g. hu */
                   __("Generate in the content language (%s)", "bears-accessibility"),
@@ -425,11 +432,17 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
             ? textMode === "replace"
               ? __("Replace the image with the text", "bears-accessibility")
               : __("Put the text on the page", "bears-accessibility")
-            : undefined
+            : isDecor
+              ? __("Mark as decorative", "bears-accessibility")
+              : undefined
         }
         onClick={apply}
         disabled={!alt.trim() && !isDecor}
-        hint={__("Write a text alternative, let the AI write one, or mark the image as decorative.", "bears-accessibility")}
+        hint={
+          linked
+            ? __("Write a text alternative or let the AI write one.", "bears-accessibility")
+            : __("Write a text alternative, let the AI write one, or mark the image as decorative.", "bears-accessibility")
+        }
       />
     </div>
   );
@@ -509,5 +522,109 @@ export const ImgAltQuality = (block, iframeBody, ctx) => {
   };
 };
 ImgAltQuality.usesContext = true;
+
+/* ---------------- Image of text, without AI (1.4.5) ---------------- */
+
+/** Words in a file name, caption or alt text that point to an image full of text. */
+const TEXT_IMAGE_WORDS = new Set(
+  [
+    // en
+    "poster flyer leaflet brochure menu timetable schedule programme program infographic screenshot invitation agenda notice handout",
+    // hu
+    "plakát plakat szórólap szorolap prospektus menü menu étlap etlap órarend orarend program műsor infografika képernyőkép kepernyokep meghívó meghivo napirend hirdetmény hirdetmeny",
+    // de
+    "plakat flyer flugblatt broschüre broschuere speisekarte stundenplan fahrplan programm infografik bildschirmfoto screenshot einladung tagesordnung aushang",
+  ]
+    .join(" ")
+    .split(" "),
+);
+
+const textImageHint = (block) => {
+  const { url } = imageRefOf(block);
+  const file = decodeURIComponent((url || "").split("/").pop() || "").replace(/\.[a-z0-9]+(\?.*)?$/i, "");
+  const text = [file, block.attributes?.[altKeyOf(block)] || "", toPlainText(block.attributes?.caption)].join(" ").toLowerCase();
+  return text.split(/[^\p{L}\p{N}]+/u).find((w) => TEXT_IMAGE_WORDS.has(w)) || null;
+};
+
+const TextImageFix = ({ block, iframeBody }) => {
+  const [answer, setAnswer] = useState("");
+  const [text, setText] = useState("");
+  const { insertBlocks } = useDispatch("core/block-editor");
+  const insert = () => {
+    const be = select("core/block-editor");
+    const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const blocks =
+      lines.length > 2
+        ? [createBlock("core/list", {}, lines.map((l) => createBlock("core/list-item", { content: escapeHTML(l) })))]
+        : lines.map((l) => createBlock("core/paragraph", { content: escapeHTML(l) }));
+    insertBlocks(blocks, be.getBlockIndex(block.clientId) + 1, be.getBlockRootClientId(block.clientId) || undefined, false);
+    markReviewed(block, "ImgTextSuspect");
+    HighlightBlock(block, iframeBody, false);
+  };
+  return (
+    <div>
+      <RadioControl
+        label={__("Is there readable text on this image (dates, times, prices, a programme)?", "bears-accessibility")}
+        selected={answer}
+        onChange={setAnswer}
+        options={[
+          { value: "yes", label: __("Yes, it has text", "bears-accessibility") },
+          { value: "no", label: __("No, it is a photo or a drawing", "bears-accessibility") },
+        ]}
+      />
+      {answer === "yes" && (
+        <>
+          <TextareaControl
+            label={__("Type the text that is on the image:", "bears-accessibility")}
+            help={__("For example: “Saturday, 17 April, 10:00 Garden tour”. It goes below the image as real text; with three or more lines it becomes a list.", "bears-accessibility")}
+            rows={6}
+            value={text}
+            onChange={setText}
+          />
+          <ApplyButton
+            label={__("Put the text below the image", "bears-accessibility")}
+            onClick={insert}
+            disabled={!text.trim()}
+            hint={__("Type the text first.", "bears-accessibility")}
+          />
+        </>
+      )}
+      {/* Before the answer the bar still shows its main button, as on every card. */}
+      {!answer && (
+        <ApplyButton
+          label={__("Put the text below the image", "bears-accessibility")}
+          disabled
+          hint={__("Answer the question above first.", "bears-accessibility")}
+          onClick={() => {}}
+        />
+      )}
+      {answer === "no" && <ReviewedButton block={block} iframeBody={iframeBody} ruleId="ImgTextSuspect" />}
+    </div>
+  );
+};
+
+/**
+ * Without AI BEARS cannot see text in an image. A name like "poster" or
+ * "timetable" is enough to ask. With AI, the alt-text task finds it instead.
+ */
+export const ImgTextSuspect = (block, iframeBody) => {
+  if (isAiAvailable()) return null;
+  if (!IMAGE_BLOCKS.includes(block.name) || !imageRefOf(block).url) return null;
+  if (isMarkedDecorative(block) || isReviewed(block, "ImgTextSuspect")) return null;
+  const word = textImageHint(block);
+  if (!word) return null;
+  return {
+    severity: SEVERITY.SUGGESTION,
+    thumbnail: imageRefOf(block).url,
+    what: __("This image may contain text.", "bears-accessibility"),
+    why: __(
+      "Text inside an image cannot be read by screen readers, cannot be enlarged without blurring and is not found by search. Information such as dates and times should also be on the page as real text.",
+      "bears-accessibility",
+    ),
+    facts: [[__("Hint", "bears-accessibility"), sprintf(/* translators: %s: a word like "poster" */ __("the name contains “%s”", "bears-accessibility"), word)]],
+    fixComponent: <TextImageFix block={block} iframeBody={iframeBody} />,
+    block,
+  };
+};
 
 export default ImgAlt;

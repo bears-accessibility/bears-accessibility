@@ -20,28 +20,43 @@ import HeadingPreview from "../HeadingPreview";
 import { dismissKey, dismissLabel, getFreshResult, STORE } from "../audit/store";
 import { headingHash, looksLikeHeading } from "../audit/collectors";
 import { isAiAvailable, SEVERITY } from "../core/settings";
-import { toHtml, toPlainText } from "../core/text";
+import { toHtml, toPlainText, unwrapLang } from "../core/text";
 import { isGenericHeading } from "../core/genericWords";
+import { NotProblem } from "../notProblemWhen";
+import { HeadingLevelsMore } from "../core/headingLevels";
 
-const KeepButton = ({ auditKey, id, hash, label, title }) => {
+const KeepButton = ({ auditKey, id, hash, label, title, when }) => {
   const { dismiss } = useDispatch(STORE);
   return (
-    <Button variant="tertiary" onClick={() => dismiss(dismissKey(auditKey, id, hash), dismissLabel(title, label))}>
-      {__("This is not a problem here", "bears-accessibility")}
-    </Button>
+    <NotProblem kind={when} onClick={() => dismiss(dismissKey(auditKey, id, hash), dismissLabel(title, label))} />
   );
 };
 
-const RewriteFix = ({ block, iframeBody, result, hash }) => {
+const RewriteFix = ({ block, iframeBody, result, hash, excerpt }) => {
   const [text, setText] = useState(result.suggestion || "");
   const { updateBlockAttributes } = useDispatch("core/block-editor");
   return (
     <div className="bears-link-fix">
       {result.reason && <p className="bears-ai-reason">{result.reason}</p>}
+      {/* AI: pick one of a few headings, then edit it if needed. */}
+      {[result.suggestion, ...(result.alternatives || [])].filter(Boolean).length > 1 && (
+        <div className="bears-chips" role="group" aria-label={__("Suggested headings", "bears-accessibility")}>
+          {[result.suggestion, ...(result.alternatives || [])].filter(Boolean).map((s) => (
+            <Button key={s} variant="secondary" size="compact" className="bears-chip-option" aria-pressed={text === s} onClick={() => setText(s)}>
+              {s}
+            </Button>
+          ))}
+        </div>
+      )}
       <TextControl
         __nextHasNoMarginBottom
-        label={__("What should the heading say?", "bears-accessibility")}
-        help={__("Name the topic of the section, e.g. “Opening hours”.", "bears-accessibility")}
+        label={__("Type a new heading that names the topic of the section:", "bears-accessibility")}
+        placeholder={__("For example: Volunteering", "bears-accessibility")}
+        help={
+          excerpt
+            ? sprintf(/* translators: %s: start of the section */ __("The section starts: “%s”", "bears-accessibility"), excerpt)
+            : undefined
+        }
         value={text}
         onChange={setText}
       />
@@ -52,7 +67,7 @@ const RewriteFix = ({ block, iframeBody, result, hash }) => {
         />
       )}
       <ApplyButton
-        label={__("Use this heading", "bears-accessibility")}
+        label={__("Replace the heading", "bears-accessibility")}
         disabled={!text.trim()}
         hint={__("Write the new heading first.", "bears-accessibility")}
         onClick={() => {
@@ -60,7 +75,7 @@ const RewriteFix = ({ block, iframeBody, result, hash }) => {
           HighlightBlock(block, iframeBody, false);
         }}
       />
-      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This heading is too vague", "bears-accessibility")} />
+      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This heading is too vague", "bears-accessibility")} when="heading:vague" />
     </div>
   );
 };
@@ -99,38 +114,64 @@ const ToParagraphFix = ({ block, iframeBody, result, hash, remove = false }) => 
             );
         }}
       />
-      {hash && <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This text does not look like a heading", "bears-accessibility")} />}
+      {hash && <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This text does not look like a heading", "bears-accessibility")} when="heading:not_heading" />}
     </div>
   );
 };
 
-const ToHeadingFix = ({ block, iframeBody, result, hash }) => {
-  const [level, setLevel] = useState(String(result?.suggested_level || 2));
+/** Level choices with words, not just H2–H6: what the new section belongs to. */
+const levelOptions = (previous) => {
+  const top = Math.min(6, (previous?.level || 1) + 1);
+  const out = [];
+  for (let l = 2; l <= Math.max(2, top); l++) {
+    let label;
+    if (l === 2) label = __("H2 – new main section", "bears-accessibility");
+    else if (previous && l === previous.level + 1)
+      label = sprintf(/* translators: 1: level, 2: previous heading */ __("H%1$d – part of “%2$s”", "bears-accessibility"), l, previous.text);
+    else if (previous && l === previous.level)
+      label = sprintf(/* translators: 1: level, 2: previous heading */ __("H%1$d – same level as “%2$s”", "bears-accessibility"), l, previous.text);
+    else label = `H${l}`;
+    out.push({ label, value: String(l) });
+  }
+  return out;
+};
+
+const ToHeadingFix = ({ block, iframeBody, result, hash, previous }) => {
+  const options = levelOptions(previous);
+  const fallback = previous && previous.level >= 2 ? previous.level : 2;
+  const suggested = Math.min(Number(result?.suggested_level || fallback), Number(options[options.length - 1].value));
+  const [level, setLevel] = useState(String(suggested));
   const { replaceBlock } = useDispatch("core/block-editor");
   return (
     <div className="bears-link-fix">
       {result?.reason && <p className="bears-ai-reason">{result.reason}</p>}
       <SelectControl
         __nextHasNoMarginBottom
-        label={__("Heading level", "bears-accessibility")}
+        label={__("Choose the heading level:", "bears-accessibility")}
         value={level}
-        options={[2, 3, 4, 5, 6].map((l) => ({ label: `H${l}`, value: String(l) }))}
+        options={options}
         onChange={setLevel}
       />
       <HeadingPreview
         from={{ level: 0, text: block.attributes.content }}
         to={{ level: Number(level), text: block.attributes.content }}
+        previous={previous}
       />
+      <HeadingLevelsMore />
       <ApplyButton
-        label={__("Make it a heading", "bears-accessibility")}
+        label={__("Turn it into a heading", "bears-accessibility")}
         onClick={() => {
           HighlightBlock(block, iframeBody, false);
           // Strip the bold wrapper: the heading style replaces it.
-          const html = toHtml(block.attributes.content).replace(/^<(strong|b)>([\s\S]*)<\/\1>$/i, "$2");
+          const full = toHtml(block.attributes.content);
+          const inner = unwrapLang(full);
+          const plain = inner.trim().replace(/^<(strong|b)>([\s\S]*)<\/\1>$/i, "$2");
+          // Keep a language span around the text ("Mark the content as …").
+          const html = inner === full ? plain : full.replace(inner, plain);
           replaceBlock(block.clientId, createBlock("core/heading", { level: Number(level), content: html }));
         }}
       />
-      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This paragraph looks like a heading", "bears-accessibility")} />
+      <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This paragraph looks like a heading", "bears-accessibility")} when="heading:should_be_heading" />
     </div>
   );
 };
@@ -171,7 +212,7 @@ const HeadingContent = (block, iframeBody, ctx) => {
         ),
         why: WHY,
         fixComponent: (
-          <RewriteFix block={block} iframeBody={iframeBody} result={{ suggestion: "" }} hash={hash} />
+          <RewriteFix block={block} iframeBody={iframeBody} result={{ suggestion: "" }} hash={hash} excerpt={ctx.doc.sectionExcerpt(block, 70)} />
         ),
         block,
       };
@@ -202,7 +243,7 @@ const HeadingContent = (block, iframeBody, ctx) => {
             ctx.doc.textOf(block),
           ),
     why: WHY,
-    fixComponent: <RewriteFix block={block} iframeBody={iframeBody} result={result} hash={hash} />,
+    fixComponent: <RewriteFix block={block} iframeBody={iframeBody} result={result} hash={hash} excerpt={ctx.doc.sectionExcerpt(block, 70)} />,
     block,
   };
 };
@@ -224,7 +265,7 @@ export const PossibleHeading = (block, iframeBody, ctx) => {
     severity: SEVERITY.SUGGESTION,
     what: __("This paragraph looks like a heading but is not marked up as one.", "bears-accessibility"),
     why: WHY,
-    fixComponent: <ToHeadingFix block={block} iframeBody={iframeBody} result={result} hash={hash} />,
+    fixComponent: <ToHeadingFix block={block} iframeBody={iframeBody} result={result} hash={hash} previous={ctx.doc.previousHeading(block)} />,
     block,
   };
 };

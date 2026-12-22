@@ -70,6 +70,15 @@ export const buildDocumentContext = (allBlocks, { postTitle = "" } = {}) => {
     return "";
   };
 
+  /** The heading before a block, as { level, text }, or null. */
+  const previousHeading = (block) => {
+    for (let j = order.get(block.clientId) - 1; j >= 0; j--) {
+      const b = allBlocks[j];
+      if (b.name === "core/heading") return { level: b.attributes?.level || 2, text: textOf(b) };
+    }
+    return null;
+  };
+
   /** Content below a heading until the next heading. */
   const sectionExcerpt = (heading, maxChars = 500) => {
     let out = "";
@@ -98,6 +107,7 @@ export const buildDocumentContext = (allBlocks, { postTitle = "" } = {}) => {
     textOf,
     surroundingText,
     nearestHeading,
+    previousHeading,
     sectionExcerpt,
     htmlOf: (block, attr = "content") => toHtml(block.attributes?.[attr]),
   };

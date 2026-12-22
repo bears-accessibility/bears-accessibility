@@ -3,7 +3,7 @@
  * can be unit-tested). Each check has a detector and, where possible, the
  * transformation that repairs it. HTML in, HTML out.
  */
-import { normalizeWs, parseHtml } from "./text";
+import { normalizeWs, parseHtml, unwrapLang } from "./text";
 
 /* ------------------------------------------------------------------ */
 /* Possible list (WCAG 1.3.1)                                          */
@@ -34,7 +34,7 @@ export const stripMarker = (html) => {
 };
 
 const splitLines = (html) =>
-  (html || "")
+  unwrapLang(html || "")
     .split(/<br\s*\/?>/i)
     .map((part) => ({ html: part.trim(), text: normalizeWs(parseHtml(part).textContent) }))
     .filter((line) => line.text);
@@ -114,6 +114,43 @@ export const removeUnderlines = (html) => {
       el.setAttribute("style", `${rest};`);
     } else {
       el.removeAttribute("style");
+    }
+  }
+  return body.innerHTML;
+};
+
+/**
+ * Removes every underline and, if asked, puts bold (<strong>) or italic (<em>)
+ * in its place. Text that is already bold / italic is not wrapped twice.
+ * style: "bold" | "italic" | "none"
+ */
+export const replaceUnderlines = (html, style = "none") => {
+  if (style === "none") return removeUnderlines(html);
+  const tag = style === "bold" ? "strong" : "em";
+  const already = style === "bold" ? "strong, b" : "em, i";
+  const body = parseHtml(html);
+  for (const el of underlineElements(body)) {
+    const covered = el.closest(already) || el.querySelector(already);
+    const rest = (el.getAttribute("style") || "")
+      .split(";")
+      .map((d) => d.trim())
+      .filter((d) => d && !/^text-decoration/i.test(d))
+      .join("; ");
+    const plain = el.tagName === "U" || (el.tagName === "SPAN" && !rest && el.attributes.length <= 1);
+    let target = el;
+    if (plain) {
+      target = body.ownerDocument.createElement(covered ? "span" : tag);
+      target.append(...el.childNodes);
+      if (covered) el.replaceWith(...target.childNodes);
+      else el.replaceWith(target);
+      continue;
+    }
+    if (rest) el.setAttribute("style", `${rest};`);
+    else el.removeAttribute("style");
+    if (!covered) {
+      const wrap = body.ownerDocument.createElement(tag);
+      wrap.append(...target.childNodes);
+      target.append(wrap);
     }
   }
   return body.innerHTML;

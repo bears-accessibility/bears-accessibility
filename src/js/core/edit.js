@@ -4,7 +4,7 @@
  * (content changed meanwhile, text spans several elements, etc.).
  */
 import { escapeHTML } from "@wordpress/escape-html";
-import { parseHtml, setAtPath, toHtml } from "./text";
+import { getRichTextLocations, parseHtml, setAtPath, toHtml, toPlainText } from "./text";
 
 const getAtPath = (attributes, path) =>
   path.reduce((v, key) => (v === undefined || v === null ? v : v[key]), attributes);
@@ -84,4 +84,50 @@ export const wrapLanguage = (block, path, text, lang) => {
   range.insertNode(span);
 
   return setAtPath(block.attributes, path, body.innerHTML);
+};
+
+/** The whole text of a rich-text value is inside one element with this language. */
+const wholeIn = (html, lang) => {
+  const body = parseHtml(html);
+  const kids = [...body.childNodes].filter((n) => n.nodeType !== 3 || n.nodeValue.trim());
+  return (
+    kids.length === 1 &&
+    kids[0].nodeType === 1 &&
+    (kids[0].getAttribute("lang") || "").toLowerCase().split("-")[0] === lang.toLowerCase().split("-")[0]
+  );
+};
+
+/**
+ * Marks all text of the given blocks as one language (WCAG 3.1.1 / 3.1.2):
+ * every rich-text value is wrapped in <span lang>. Used when a single post is
+ * in another language than the site; screen readers then pronounce it right.
+ * Returns [{ clientId, attributes }] for the blocks that change.
+ */
+export const markAllLanguage = (blocks, lang) => {
+  const out = [];
+  for (const block of blocks) {
+    let attrs = null;
+    for (const { path, html } of getRichTextLocations(block)) {
+      if (!toPlainText(html).trim() || wholeIn(html, lang)) continue;
+      attrs = {
+        ...(attrs || {}),
+        ...setAtPath({ ...block.attributes, ...(attrs || {}) }, path, `<span lang="${lang}" class="bears-lang">${html}</span>`),
+      };
+    }
+    if (attrs) out.push({ clientId: block.clientId, attributes: attrs });
+  }
+  return out;
+};
+
+/** Is every text of these blocks already marked with this language? */
+export const allMarkedAs = (blocks, lang) => {
+  let any = false;
+  for (const block of blocks) {
+    for (const { html } of getRichTextLocations(block)) {
+      if (!toPlainText(html).trim()) continue;
+      any = true;
+      if (!wholeIn(html, lang)) return false;
+    }
+  }
+  return any;
 };

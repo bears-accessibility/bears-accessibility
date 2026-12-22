@@ -27,6 +27,12 @@ const Line = ({ level, text }) => (
 const HeadingPreview = ({ from, to, previous }) => (
   <div className="bears-link-preview bears-heading-preview">
     <span className="bears-link-preview__label">{__("After the fix:", "bears-accessibility")}</span>
+    {/* The previous heading first: it is the reason for the new level. */}
+    {previous && (
+      <div className="bears-heading-preview__context">
+        {__("Previous heading:", "bears-accessibility")} <Line {...previous} />
+      </div>
+    )}
     <div className="bears-heading-preview__change">
       <Line {...from} />
       <span className="bears-heading-preview__arrow" aria-label={__("becomes", "bears-accessibility")}>
@@ -34,11 +40,6 @@ const HeadingPreview = ({ from, to, previous }) => (
       </span>
       {to ? <Line {...to} /> : <span className="bears-heading-preview__removed">{__("(removed)", "bears-accessibility")}</span>}
     </div>
-    {previous && (
-      <div className="bears-heading-preview__context">
-        {__("Previous heading:", "bears-accessibility")} <Line {...previous} />
-      </div>
-    )}
   </div>
 );
 

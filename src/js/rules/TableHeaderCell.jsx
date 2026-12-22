@@ -38,8 +38,8 @@ const samplesFor = (attrs, cell) => {
 
 const cellLabel = (cell) =>
   cell.kind === "column"
-    ? sprintf(/* translators: %d: column number */ __("Header of column %d", "bears-accessibility"), cell.col + 1)
-    : sprintf(/* translators: %d: row number */ __("Header of row %d", "bears-accessibility"), cell.row + 1);
+    ? sprintf(/* translators: %d: column number */ __("Type a header for column %d:", "bears-accessibility"), cell.col + 1)
+    : sprintf(/* translators: %d: row number */ __("Type a header for row %d:", "bears-accessibility"), cell.row + 1);
 
 /** 2, 3, 4, 6 → ["2–4", "6"] */
 const ranges = (numbers) => {
@@ -120,11 +120,11 @@ const FixComponent = ({ block, iframeBody, cells, ctx }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI suggests headers based on the values in each column.", "bears-accessibility")} ready={__("Review or edit the suggested headers before applying them.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
           {__("Suggest headers with AI", "bears-accessibility")}
         </AiButton>
       )}
-      <AiStatus {...ai} onRetry={() => suggest(true)} />
+      <AiStatus loadingText={__("Reading the column values and writing headers…", "bears-accessibility")} {...ai} onRetry={() => suggest(true)} />
       {cells.map((cell, i) => {
         const samples = samplesFor(attrs, cell);
         return (

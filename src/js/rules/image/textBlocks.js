@@ -16,11 +16,12 @@ const para = (text, strong = false) => ({
 
 export const textBlockSpecs = (structure) => {
   if (!structure) return [];
-  const { title = "", kind, rows = [], lines = [] } = structure;
+  const { title = "", kind, rows = [], lines = [], intro = [], outro = [] } = structure;
   const out = [];
 
   if (kind === "table" && rows.length >= 2) {
     const [header, ...body] = rows;
+    intro.forEach((l) => out.push(para(l)));
     out.push({
       name: "core/table",
       attributes: {
@@ -32,10 +33,12 @@ export const textBlockSpecs = (structure) => {
       innerBlocks: [],
     });
     lines.forEach((l) => out.push(para(l)));
+    outro.forEach((l) => out.push(para(l)));
     return out;
   }
 
   if (title) out.push(para(title, true));
+  intro.forEach((l) => out.push(para(l)));
   if (kind === "list") {
     out.push({
       name: "core/list",
@@ -45,13 +48,14 @@ export const textBlockSpecs = (structure) => {
   } else {
     lines.forEach((l) => out.push(para(l)));
   }
+  outro.forEach((l) => out.push(para(l)));
   return out;
 };
 
 /** Plain text of the structure, to check what "alt only" would have to hold. */
 export const structureText = (structure) =>
   structure
-    ? [structure.title, ...(structure.rows || []).map((r) => r.join(" ")), ...(structure.lines || [])]
+    ? [structure.title, ...(structure.intro || []), ...(structure.rows || []).map((r) => r.join(" ")), ...(structure.lines || []), ...(structure.outro || [])]
         .filter(Boolean)
         .join(" ")
     : "";
@@ -59,5 +63,5 @@ export const structureText = (structure) =>
 /** The structure as display lines: title, one line per table row, list/paragraph lines. */
 export const structureLines = (structure) =>
   structure
-    ? [structure.title, ...(structure.rows || []).map((r) => r.join(" · ")), ...(structure.lines || [])].filter(Boolean)
+    ? [structure.title, ...(structure.intro || []), ...(structure.rows || []).map((r) => r.join(" · ")), ...(structure.lines || []), ...(structure.outro || [])].filter(Boolean)
     : [];

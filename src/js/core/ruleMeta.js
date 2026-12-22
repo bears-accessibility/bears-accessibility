@@ -29,6 +29,13 @@ export const RULE_META = {
     impact: IMPACT_IMAGE,
   },
   ImgAltQuality: { category: "images", wcag: "1.1.1", level: "A", impact: IMPACT_IMAGE },
+  ImgTextSuspect: {
+    category: "images",
+    wcag: "1.4.5",
+    level: "AA",
+    title: __("This image may contain text", "bears-accessibility"),
+    impact: __("Screen reader users can't read text that is only in an image.", "bears-accessibility"),
+  },
   ImgAltLength: {
     category: "images",
     wcag: "1.1.1",

@@ -1,4 +1,6 @@
 import { __ } from "@wordpress/i18n";
+import { toPlainText } from "../core/text";
+import { HeadingLevelsMore } from "../core/headingLevels";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
@@ -9,11 +11,12 @@ const FixComponent = ({ block, iframeBody }) => {
   const { updateBlockAttributes } = useDispatch("core/block-editor");
   return (
     <div className="bears-link-fix">
-      <p>{__("The post title is already the H1 of the page.", "bears-accessibility")}</p>
       <HeadingPreview
         from={{ level: 1, text: block.attributes.content }}
         to={{ level: 2, text: block.attributes.content }}
+        previous={{ level: 1, text: __("the page title", "bears-accessibility") }}
       />
+      <HeadingLevelsMore />
       <ApplyButton
         label={__("Change to H2", "bears-accessibility")}
         onClick={() => {

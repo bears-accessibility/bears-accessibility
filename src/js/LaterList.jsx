@@ -17,6 +17,7 @@ const LaterList = ({ items, onSelect, open = false }) => {
   return (
     <details className="bears-task-group bears-task-group--later" open={open || undefined}>
       <summary>
+        <Icon icon={scheduled} size={16} />{" "}
         {sprintf(
           /* translators: %d: number of postponed issues */
           __("Fix later (%d)", "bears-accessibility"),

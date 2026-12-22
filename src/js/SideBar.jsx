@@ -66,12 +66,26 @@ const useFitHeight = (ref) => {
       el.style.height = `${Math.max(240, h)}px`;
     };
     fit();
-    const ro = window.ResizeObserver ? new window.ResizeObserver(fit) : null;
+    // Refit when the editor's container changes, when anything around the
+    // panel changes height (a notice above or below it), and when the panel's
+    // fixed top grows (the AI check status after a check): otherwise the
+    // editor's container starts to scroll too and two scrollbars appear.
+    let frame = 0;
+    const refit = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(fit);
+    };
+    const ro = window.ResizeObserver ? new window.ResizeObserver(refit) : null;
     ro?.observe(parent);
-    window.addEventListener("resize", fit);
+    for (let node = el; node && node !== parent; node = node.parentElement) {
+      [...(node.parentElement?.children || [])].forEach((sib) => sib !== node && ro?.observe(sib));
+    }
+    [...el.children].forEach((child) => !child.classList.contains("bears-sidebar__scroll") && ro?.observe(child));
+    window.addEventListener("resize", refit);
     return () => {
+      window.cancelAnimationFrame(frame);
       ro?.disconnect();
-      window.removeEventListener("resize", fit);
+      window.removeEventListener("resize", refit);
       el.style.height = "";
     };
   }, [ref]);
@@ -166,6 +180,7 @@ const SideBar = ({ iframeBody }) => {
   // Focus management for keyboard and screen reader users.
   const sidebarRef = useRef(null);
   const scrollRef = useRef(null);
+
   useFitHeight(sidebarRef);
   const statusRef = useRef(null);
   const laterRef = useRef(null); // heading of the "only postponed issues left" view
@@ -255,9 +270,10 @@ const SideBar = ({ iframeBody }) => {
   // "Fixed": issues seen in this session that are gone now (fixed with BEARS
   // or by hand). Issues marked "not a problem" are NOT counted as fixed.
   const seenRef = useRef(new Map());
+  const orderRef = useRef([]); // tracker order, see below
   found.forEach((p) => {
     const d = describeProblem(p);
-    seenRef.current.set(p.key, { key: p.key, title: d.title, category: d.category, mark: p.mark || "" });
+    seenRef.current.set(p.key, { key: p.key, title: d.title, category: d.category, mark: p.mark || "", severity: p.severity });
   });
   const markedRef = useRef(new Map()); // key → has it disappeared yet?
   const currentKeyRef = useRef(null);
@@ -283,6 +299,34 @@ const SideBar = ({ iframeBody }) => {
   const doneCount = fixedItems.length;
   const markedItems = useMarkedItems(allBlocks, auditState.dismissed);
   markedItemsRef.current = markedItems.length;
+
+  // The tracker at the top follows the paging order (severity, then place
+  // in the document). An issue that is fixed or dismissed keeps its last
+  // place and only changes color: green or gray. Issues dismissed in an
+  // earlier session have no place yet; they are added, gray, at the end.
+  const foundByKey = new Map(found.map((p) => [p.key, p]));
+  const order = found.map((p) => p.key);
+  orderRef.current.forEach((k, idx, prev) => {
+    if (foundByKey.has(k) || !seenRef.current.has(k)) return;
+    let j = idx - 1;
+    while (j >= 0 && !order.includes(prev[j])) j--;
+    order.splice(j < 0 ? 0 : order.indexOf(prev[j]) + 1, 0, k);
+  });
+  orderRef.current = order;
+  const trackerItems = order.map((k) => {
+    const it = seenRef.current.get(k);
+    const p = foundByKey.get(k);
+    let state = "fixed";
+    if (p) state = isPostponed(p) ? "later" : "open";
+    else if (markedRef.current.has(k)) state = "dismissed";
+    return { key: k, severity: it?.severity || p?.severity, title: it?.title, state, problem: p };
+  });
+  const sessionDismissed = trackerItems.filter((t) => t.state === "dismissed").length;
+  for (let i = sessionDismissed; i < markedItems.length; i++) {
+    trackerItems.push({ key: `old-dismissed-${i}`, state: "dismissed", title: "" });
+  }
+
+
 
 
   const current = problems[currentIndex];
@@ -320,6 +364,13 @@ const SideBar = ({ iframeBody }) => {
       {/* Summary: what is left and what is done (not a live region: after a fix
           the sidebar announces "Fixed. N unfixed issues left…" once). */}
       <Summary problems={found} done={doneCount} summaryRef={statusRef} fixedMsg={fixedMsg} dismissed={markedItems.length}
+        postponedCount={postponedItems.length}
+        trackerItems={trackerItems}
+        currentKey={current?.key}
+        onPick={(p) => {
+          const i = problems.findIndex((q) => q.key === p.key);
+          if (i >= 0) goTo(i, null);
+        }}
         settingsUrl={settings.ai.canManage ? settings.ai.settingsUrl : null}
       />
 
@@ -342,7 +393,8 @@ const SideBar = ({ iframeBody }) => {
         />
       )}
 
-      {/* Only this part scrolls; the summary, the AI check and the arrows stay in place. */}
+      {/* Only this part scrolls; the summary, the AI check and the arrows stay
+          in place, and so does the card's action bar below it. */}
       <div className="bears-sidebar__scroll" ref={scrollRef}>
 
       {current && (

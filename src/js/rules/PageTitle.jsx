@@ -19,6 +19,7 @@ import { isAiAvailable, SEVERITY } from "../core/settings";
 import { hash } from "../core/text";
 import { isGenericTitle } from "../core/checks14";
 import { dismissKey, dismissLabel, STORE } from "../audit/store";
+import { NotProblem } from "../notProblemWhen";
 
 const FixComponent = ({ ctx, generic, dismissHash, title }) => {
   const [text, setText] = useState("");
@@ -41,14 +42,14 @@ const FixComponent = ({ ctx, generic, dismissHash, title }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI suggests a title from the page content.", "bears-accessibility")} ready={__("Review or edit the suggested title before using it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
           {__("Suggest a title with AI", "bears-accessibility")}
         </AiButton>
       )}
-      <AiStatus {...ai} onRetry={() => suggest(true)} />
+      <AiStatus loadingText={__("Reading the page and writing a title…", "bears-accessibility")} {...ai} onRetry={() => suggest(true)} />
       <TextControl
-        label={__("What is this page about?", "bears-accessibility")}
-        help={__("A short, unique title, e.g. “Spring Open Day 2027”. It appears in the browser tab and in search results.", "bears-accessibility")}
+        label={__("Type a title that says what the page is about:", "bears-accessibility")}
+        help={__("For example: “Spring Open Day 2027”. It appears in the browser tab and in search results.", "bears-accessibility")}
         value={text}
         onChange={setText}
       />
@@ -59,14 +60,10 @@ const FixComponent = ({ ctx, generic, dismissHash, title }) => {
         hint={__("Write the title first.", "bears-accessibility")}
       />
       {generic && (
-        <p>
-          <Button
-            variant="tertiary"
-            onClick={() => dismiss(dismissKey("page-title", "page", dismissHash), dismissLabel(__("The title says little about the page", "bears-accessibility"), title))}
-          >
-            {__("This is not a problem here", "bears-accessibility")}
-          </Button>
-        </p>
+        <NotProblem
+          kind="PageTitle"
+          onClick={() => dismiss(dismissKey("page-title", "page", dismissHash), dismissLabel(__("The title says little about the page", "bears-accessibility"), title))}
+        />
       )}
     </div>
   );

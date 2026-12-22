@@ -77,56 +77,61 @@ const Quote = ({ text }) =>
     </span>
   ) : null;
 
-const DoneList = ({ fixed, marked }) => {
-  const total = fixed.length + marked.length;
-  if (!total) return null;
-  return (
-    <details className="bears-task-group bears-task-group--done">
-      <summary>
-        {sprintf(
-          /* translators: %d: number of fixed or dismissed issues */
-          __("Done (%d)", "bears-accessibility"),
-          total,
-        )}
-      </summary>
-      <ul>
-        {fixed.map((it) => (
-          <li key={it.key} className="bears-task bears-task--fixed">
-            <SeverityIcon severity="done" size={14} />
-            <span className="bears-task__main">
-              <span className="bears-task__title">{it.title}</span>
-              <Quote text={it.mark} />
-              <span className="bears-task__status">{__("Fixed", "bears-accessibility")}</span>
-            </span>
-          </li>
-        ))}
-        {marked.map((item) => (
-          <li key={item.key} className="bears-task bears-task--marked">
-            <SeverityIcon severity="dismissed" size={14} />
-            <span className="bears-task__main">
-              <span className="bears-task__title">{item.title}</span>
-              <Quote text={item.detail} />
-              <span className="bears-task__status">{__("Marked as not a problem", "bears-accessibility")}</span>
-              <Button
-                variant="link"
-                className="bears-task__action"
-                onClick={() => {
-                  item.restore();
-                  item.show?.();
-                  speak(__("Shown again.", "bears-accessibility"), "polite");
-                }}
-              >
-                {__("Restore", "bears-accessibility")}
-              </Button>
-            </span>
-          </li>
-        ))}
-      </ul>
-      {fixed.length > 0 && (
+/** Two groups, each only when it has items: Fixed, and Dismissed (not a problem). */
+const DoneList = ({ fixed, marked }) => (
+  <>
+    {fixed.length > 0 && (
+      <details className="bears-task-group bears-task-group--done">
+        <summary>
+          <SeverityIcon severity="done" size={14} />{" "}
+          {sprintf(/* translators: %d: number of fixed issues */ __("Fixed (%d)", "bears-accessibility"), fixed.length)}
+        </summary>
+        <ul>
+          {fixed.map((it) => (
+            <li key={it.key} className="bears-task bears-task--fixed">
+              <SeverityIcon severity="done" size={14} />
+              <span className="bears-task__main">
+                <span className="bears-task__title">{it.title}</span>
+                <Quote text={it.mark} />
+              </span>
+            </li>
+          ))}
+        </ul>
         <p className="bears-muted">{__("To undo a fix, use Undo in the editor.", "bears-accessibility")}</p>
-      )}
-    </details>
-  );
-};
+      </details>
+    )}
+    {marked.length > 0 && (
+      <details className="bears-task-group bears-task-group--dismissed">
+        <summary>
+          <SeverityIcon severity="dismissed" size={14} />{" "}
+          {sprintf(/* translators: %d: number of issues marked as not a problem */ __("Dismissed (%d)", "bears-accessibility"), marked.length)}
+        </summary>
+        <ul>
+          {marked.map((item) => (
+            <li key={item.key} className="bears-task bears-task--marked">
+              <SeverityIcon severity="dismissed" size={14} />
+              <span className="bears-task__main">
+                <span className="bears-task__title">{item.title}</span>
+                <Quote text={item.detail} />
+                <span className="bears-task__status">{__("Marked as not a problem", "bears-accessibility")}</span>
+                <Button
+                  variant="link"
+                  className="bears-task__action"
+                  onClick={() => {
+                    item.restore();
+                    item.show?.();
+                    speak(__("Shown again.", "bears-accessibility"), "polite");
+                  }}
+                >
+                  {__("Restore", "bears-accessibility")}
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
+  </>
+);
 
 export default DoneList;

@@ -14,6 +14,7 @@ import { Button, TextareaControl, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import OptionButton from "../OptionButton";
 import ReviewedButton from "../ReviewedButton";
 import BeforeAfter from "../BeforeAfter";
 import AiButton from "../ai/AiButton";
@@ -25,7 +26,7 @@ import { isAiAvailable, SEVERITY } from "../core/settings";
 import { getRichTextLocations, quote, setAtPath, toPlainText } from "../core/text";
 import { replaceTextOnce } from "../core/textedit";
 import { splitSentences } from "../core/readability";
-import { findSensoryPhrases, namesTheThing, sensoryKind, sensoryThing, withName } from "../core/wordlists";
+import { findSensoryPhrases, namesTheThing, sensoryThing, withName } from "../core/wordlists";
 
 /** The sentence that holds the phrase. */
 const sentenceWith = (text, phrase) => splitSentences(text).find((s) => s.includes(phrase)) || phrase;
@@ -71,31 +72,17 @@ const FixComponent = ({ block, iframeBody, sentence, phrase, lang, ctx }) => {
     return false;
   };
 
-  const kind = sensoryKind(phrase);
-  const intro =
-    kind === "color"
-      ? /* translators: %s: the phrase found, e.g. "the green button" */
-        __("The sentence points at something only by its color (%s). Visitors who can't see colors won't find it.", "bears-accessibility")
-      : kind === "position"
-        ? /* translators: %s: the phrase found, e.g. "on the right" */
-          __("The sentence points at something only by where it is on the page (%s). Visitors who can't see the page won't find it.", "bears-accessibility")
-        : /* translators: %s: the phrase found */
-          __("The sentence points at something only by how it looks or sounds (%s). Not every visitor can see or hear it.", "bears-accessibility");
   // Before a name is typed the preview shows where it goes: „…".
   const preview = mode === "name" ? withName(sentence, phrase, name.trim() || "…", lang) : result;
 
   return (
     <div>
-      <p>
-        {sprintf(intro, quote(phrase))}{" "}
-        {__("Name it too, with the text that is on it: the label of a button, the name of a field or the title of a box.", "bears-accessibility")}
-      </p>
       {isAiAvailable() && (
-        <AiButton onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI suggests what the button or box is called.", "bears-accessibility")} ready={__("Check the suggested name before applying it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
           {mode === "name" ? __("Suggest the name with AI", "bears-accessibility") : __("Rewrite with AI", "bears-accessibility")}
         </AiButton>
       )}
-      <AiStatus {...ai} onRetry={() => suggest(true)} />
+      <AiStatus loadingText={__("Looking for the name…", "bears-accessibility")} {...ai} onRetry={() => suggest(true)} />
       {aiFoundNothing && (
         <p className="bears-ai-reason">
           {__("The AI could not tell the name from the text. Write it yourself.", "bears-accessibility")}
@@ -104,16 +91,16 @@ const FixComponent = ({ block, iframeBody, sentence, phrase, lang, ctx }) => {
 
       {mode === "name" ? (
         <TextControl
-          label={__("What does it say?", "bears-accessibility")}
-          help={__("If nothing is written on it, give it a title or label first, or rewrite the sentence.", "bears-accessibility")}
+          label={__("Type the text that is written on it:", "bears-accessibility")}
+          help={__("For example: “Sign up” on a button. If nothing is written on it, rewrite the sentence instead.", "bears-accessibility")}
           value={name}
           onChange={setName}
         />
       ) : (
         <>
           <TextareaControl
-            label={__("How should the sentence read?", "bears-accessibility")}
-            help={__("Name the thing too, not only its color or position.", "bears-accessibility")}
+            label={__("Rewrite the sentence:", "bears-accessibility")}
+            help={__("Name the thing too, not only its color or position. For example: “Click the green Sign up button.”", "bears-accessibility")}
             value={text}
             onChange={setText}
           />
@@ -141,13 +128,11 @@ const FixComponent = ({ block, iframeBody, sentence, phrase, lang, ctx }) => {
         hint={mode === "name" ? __("Write the name first.", "bears-accessibility") : __("Change the sentence first.", "bears-accessibility")}
       />
       {canName && (
-        <p>
-          <Button variant="tertiary" onClick={() => setMode(mode === "name" ? "rewrite" : "name")}>
+        <OptionButton onClick={() => setMode(mode === "name" ? "rewrite" : "name")}>
             {mode === "name"
-              ? __("I'd rather rewrite the whole sentence", "bears-accessibility")
+              ? __("Rewrite the whole sentence instead", "bears-accessibility")
               : __("Just add the name instead", "bears-accessibility")}
-          </Button>
-        </p>
+          </OptionButton>
       )}
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="SensoryInstructions" />
     </div>

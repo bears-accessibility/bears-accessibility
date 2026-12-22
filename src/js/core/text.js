@@ -117,3 +117,13 @@ export const setAtPath = (attributes, path, value) => {
   cursor[rest[rest.length - 1]] = value;
   return { [head]: root };
 };
+
+/**
+ * The inside of a rich-text value that is only wrapped in a language span
+ * (<span lang="xx">…</span>, e.g. after "Mark the content as …"), so checks
+ * that look at the shape of the HTML (bold only, list lines) still work.
+ */
+export const unwrapLang = (html) => {
+  const m = String(html || "").trim().match(/^<span\s+lang="[^"]*"(?:\s+class="bears-lang")?>([\s\S]*)<\/span>$/i);
+  return m && !/<span\b/i.test(m[1]) ? m[1] : String(html || "");
+};

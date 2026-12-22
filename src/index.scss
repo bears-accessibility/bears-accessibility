@@ -348,10 +348,14 @@
   .bears-swatch {
     padding: 3px;
     height: auto;
-    border: 1px solid #c3c4c7;
-    border-radius: 50%;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    flex-direction: column;
+    gap: 4px;
+    .bears-swatch__chip { border: 1px solid #c3c4c7; }
     &[aria-pressed="true"] { border: 2px solid var(--wp-admin-theme-color, #3858e9); padding: 2px; }
   }
+  .bears-swatch__name { font-size: 11px; line-height: 1.3; color: #1e1e1e; text-align: center; }
   .bears-swatch__chip {
     display: inline-block;
     width: 24px;
@@ -928,3 +932,620 @@
 .bears-sidebar .bears-issue__content .components-notice {
   margin: 12px 0 16px;
 }
+
+/* ---------- 1.4.1 ---------- */
+/* "When is this not a problem?" right above the dismiss button. */
+.bears-not-problem { margin-top: 12px; }
+.bears-not-problem-when { margin: 0 0 4px; color: #50575e; font-size: 12px; }
+.bears-steps { margin: 4px 0 8px 18px; padding: 0; li { margin-bottom: 4px; } }
+.bears-split-hint blockquote {
+  margin: 4px 0 12px; padding: 6px 8px; border-left: 3px solid #dcdcde; background: #f6f7f7;
+}
+.bears-split { background: #fcf0c4; color: #1e1e1e; font-weight: 600; padding: 0 2px; }
+.bears-choice--icons {
+  legend { margin-bottom: 6px; }
+  .components-button { flex: 1 1 auto; justify-content: center; }
+}
+
+/* 1.4.1: an apply button whose form is not ready looks inactive but stays
+   focusable; clicking it says what is missing. */
+.components-button.btn-apply.is-not-ready,
+.components-button.btn-apply.is-not-ready:hover:not(:disabled) {
+  background: #f0f0f1; color: #757575; box-shadow: inset 0 0 0 1px #c3c4c7;
+}
+
+/* 1.4.1: long quoted text is cut to a few lines (Clamp). */
+.bears-clamp.is-clamped {
+  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
+}
+.bears-clamp__toggle { display: block; margin: 2px 0 8px; }
+.bears-more { margin: 4px 0 8px; }
+.bears-more > p, .bears-more > ul { margin: 6px 0; }
+
+/* 1.4.1: the primary button of a fix form stays visible at the bottom of the
+   card area while its form is on screen, however long the card is. */
+.bears-sidebar__scroll .bears-fix-section .components-button.btn-apply {
+  position: sticky; bottom: 8px; z-index: 2;
+  box-shadow: 0 0 0 6px #fff;
+}
+.bears-sidebar__scroll .bears-fix-section .components-button.btn-apply.is-not-ready {
+  box-shadow: inset 0 0 0 1px #c3c4c7, 0 0 0 6px #fff;
+}
+.bears-split-hint ul { margin: 4px 0 8px; padding: 0; list-style: none; }
+.bears-split-hint li { margin: 0 0 4px; padding: 4px 8px; background: #f6f7f7; border-left: 3px solid #dcdcde; }
+
+/* 1.4.1: AI check status – text on full width, the button on its own row
+   below it, so long translations ("Änderungen prüfen") never squeeze the
+   text into one word per line. */
+.bears-step.bears-step--meaning { flex-wrap: wrap; align-items: flex-start; }
+.bears-step.bears-step--meaning .bears-step__body { flex: 1 1 calc(100% - 30px); }
+.bears-step.bears-step--meaning .components-button.bears-ai-start { margin: 2px 0 0 26px !important; }
+
+/* ---------- 1.4.1 round 2: one card structure ----------
+   One left edge. Primary: the blue apply button (one per card). Second paths:
+   quiet option rows. Last: the condition sentence and a gray
+   "This is not a problem here" button. Longer text sits in disclosures. */
+
+/* Not ready: gray, still focusable (beats WordPress' primary styles). */
+.components-button.is-primary.btn-apply.is-not-ready,
+.components-button.is-primary.btn-apply.is-not-ready:hover:not(:disabled),
+.components-button.is-primary.btn-apply.is-not-ready:active:not(:disabled),
+.components-button.is-primary.btn-apply.is-not-ready[aria-disabled="true"] {
+  background: #f0f0f1; color: #50575e; opacity: 1;
+  box-shadow: inset 0 0 0 1px #c3c4c7, 0 0 0 6px #fff;
+}
+.components-button.is-primary.btn-apply.is-not-ready svg { fill: currentColor; }
+
+/* Sticky primary button: whatever scrolls under it fades out instead of being
+   cut in half. */
+.bears-sidebar__scroll .bears-fix-section .components-button.btn-apply {
+  box-shadow: 0 0 0 6px #fff, 0 -16px 12px -2px rgba(255, 255, 255, 0.92);
+}
+
+/* Second paths: quiet full-width rows. */
+.bears-issue__fix .components-button.is-tertiary.bears-option,
+.components-button.bears-option {
+  display: flex; width: 100%; height: auto; min-height: 36px; margin: 4px 0 0;
+  padding: 6px 8px; justify-content: flex-start; text-align: left;
+  white-space: normal; line-height: 1.4; color: #2c3338; box-shadow: none;
+  border-radius: 2px;
+}
+.bears-issue__fix .components-button.is-tertiary.bears-option:hover:not(:disabled),
+.bears-issue__fix .components-button.is-tertiary.bears-option:focus-visible,
+.components-button.bears-option:hover:not(:disabled),
+.components-button.bears-option:focus-visible {
+  background: #f0f6fc; color: var(--wp-admin-theme-color, #3858e9);
+}
+.components-button.bears-option::before { content: "›"; margin-right: 8px; color: #8c8f94; }
+
+/* "Not a problem": condition sentence, then a gray secondary button. */
+.bears-not-problem { margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid #e0e0e0; }
+.bears-not-problem-when { margin: 0 0 6px; color: #50575e; font-size: 12px; line-height: 1.45; }
+.components-button.is-secondary.bears-not-problem__button {
+  width: 100%; justify-content: center; color: #1e1e1e;
+  box-shadow: inset 0 0 0 1px #c3c4c7;
+}
+.components-button.is-secondary.bears-not-problem__button:hover:not(:disabled) {
+  background: #f6f7f7; color: #1e1e1e; box-shadow: inset 0 0 0 1px #8c8f94;
+}
+
+/* Even spacing inside a fix form: field, help, preview, button. */
+.bears-fix-section .components-base-control { margin-bottom: 12px; }
+.bears-fix-section .components-base-control__help { margin-top: 4px; margin-bottom: 0; }
+.bears-fix-section .components-base-control__field { margin-bottom: 4px; }
+.bears-fix-section > div > p { margin: 0 0 8px; }
+.bears-fix-section .components-radio-control__option { margin-bottom: 4px; }
+.bears-fix-section .components-radio-control__group-wrapper,
+.bears-fix-section .components-radio-control > .components-v-stack { gap: 6px; }
+
+/* AI check status (round 2): one line of text, the button beside it when it
+   fits, below it only when it does not (long translations). */
+.bears-step.bears-step--meaning { flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; }
+.bears-step.bears-step--meaning .bears-step__body { flex: 1 1 140px; min-width: 0; }
+.bears-step.bears-step--meaning .bears-ai-line strong { font-weight: 600; color: #1e1e1e; }
+.bears-step.bears-step--meaning .bears-ai-line > span { display: inline; }
+.bears-step.bears-step--meaning .components-button.bears-ai-start { margin: 0 0 0 auto !important; flex: 0 0 auto; }
+.bears-step.bears-step--meaning .components-button.bears-ai-start.is-link { padding: 0; height: auto; }
+.bears-step.bears-step--meaning .bears-ai-line strong,
+.bears-step.bears-step--meaning .bears-ai-line span { display: inline; }
+.bears-step.bears-step--meaning .bears-ai-line .screen-reader-text { position: absolute; }
+/* Checkbox help: no extra indent, on the card's left edge. */
+.bears-fix-section .components-checkbox-control .components-base-control__help { margin-left: 0; padding-left: 0; }
+
+/* Contrast swatches (round 2): the choice is a ring, never a dark fill, so the
+   name and ratio stay readable. "Now" is the current color, not a choice. */
+.bears-contrast-fix .components-button.bears-swatch,
+.bears-contrast-fix .components-button.bears-swatch:hover:not(:disabled),
+.bears-contrast-fix .components-button.bears-swatch[aria-pressed="true"],
+.bears-contrast-fix .components-button.bears-swatch[aria-pressed="true"]:hover:not(:disabled) {
+  background: #fff; color: #1e1e1e;
+}
+.bears-contrast-fix .components-button.bears-swatch[aria-pressed="true"] {
+  border: 2px solid var(--wp-admin-theme-color, #3858e9); padding: 2px; box-shadow: none;
+}
+.bears-contrast-fix .components-button.bears-swatch.is-failing { cursor: default; border: 1px dashed #c3c4c7; }
+.bears-contrast-fix .bears-swatch.is-failing .bears-swatch__name { color: #b32d2e; }
+.bears-contrast-fix .components-button.bears-swatch { min-width: 56px; }
+.bears-heading-preview__change { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.bears-heading-preview__context { margin: 2px 0 6px; color: #50575e; }
+.bears-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.bears-sidebar .components-button.bears-chip-option,
+.bears-sidebar .components-button.bears-chip-option[aria-pressed="true"],
+.bears-sidebar .components-button.bears-chip-option:hover:not(:disabled) {
+  width: auto; height: auto; min-height: 28px; white-space: normal; text-align: left;
+  background: #fff; color: #1e1e1e; box-shadow: inset 0 0 0 1px #c3c4c7; border-radius: 14px; padding: 4px 10px;
+}
+.bears-sidebar .components-button.bears-chip-option[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--wp-admin-theme-color, #3858e9);
+}
+.bears-issue__fix .components-button.is-secondary.bears-not-problem__button,
+.bears-sidebar .components-button.is-secondary.bears-not-problem__button {
+  color: #1e1e1e; box-shadow: inset 0 0 0 1px #c3c4c7; background: #fff;
+}
+.bears-issue__fix .components-button.is-secondary.bears-not-problem__button:hover:not(:disabled),
+.bears-sidebar .components-button.is-secondary.bears-not-problem__button:hover:not(:disabled) {
+  color: #1e1e1e; background: #f6f7f7; box-shadow: inset 0 0 0 1px #8c8f94;
+}
+/* Two-way choice (e.g. "May the wording be changed?"): side by side when it fits. */
+.bears-fix-section .bears-choice .components-button[aria-pressed] { width: auto; flex: 1 1 auto; justify-content: center; }
+.bears-issue__fix .components-button.is-tertiary.bears-option { font-weight: 400; }
+
+/* ===================== 1.4.1 card system (round 3) =====================
+   Scrolling content above, fixed action bar below. The bar never covers a
+   field: the content area ends where the bar starts. */
+.bears-sidebar { position: relative; }
+.bears-actionbar {
+  flex: 0 0 auto; padding: 8px 16px 12px; background: #fff;
+  border-top: 1px solid #e0e0e0;
+}
+.bears-actionbar:not(:has(.components-button)) { display: none; }
+.bears-actionbar__buttons { display: flex; gap: 8px; align-items: stretch; }
+.bears-actionbar__ai:empty, .bears-actionbar__main:empty { display: none; }
+.bears-actionbar__main { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bears-actionbar__main .components-button.btn-apply {
+  width: 100%; justify-content: center; position: static; box-shadow: none; margin: 0;
+  white-space: normal; height: auto; min-height: 40px; text-align: center;
+}
+.bears-actionbar__main .components-button.is-primary.btn-apply.is-not-ready,
+.bears-actionbar__main .components-button.is-primary.btn-apply.is-not-ready[aria-disabled="true"] {
+  box-shadow: inset 0 0 0 1px #c3c4c7;
+}
+.bears-actionbar__main .bears-apply-hint { margin: 0; font-size: 12px; color: #b32d2e; }
+.bears-actionbar__ai .components-button.bears-ai-button--bar {
+  width: auto; height: 40px; padding: 0 12px; white-space: nowrap;
+}
+
+/* The AI button's line: what it does / is doing / did. Only the newest line
+   shows (AiStatus adds busy and error lines after the button's own line). */
+.bears-actionbar__status:empty { display: none; }
+.bears-actionbar__status { margin: 0 0 6px; }
+.bears-actionbar__status > :not(:last-child) { display: none; }
+.bears-ai-line { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 12px; line-height: 1.45; color: #3c434a; }
+.bears-ai-line__icon { flex: 0 0 auto; width: 16px; text-align: center; color: var(--wp-admin-theme-color, #3858e9); }
+.bears-ai-line__icon svg { width: 16px; height: 16px; fill: currentColor; }
+.bears-ai-line.is-ready .bears-ai-line__icon { color: #3c434a; }
+.bears-ai-line.is-error { color: #b32d2e; }
+.bears-ai-line.is-error .bears-ai-line__icon { color: #b32d2e; font-weight: 700; }
+.bears-ai-line.is-busy .components-spinner { margin: 0 4px 0 0; }
+
+/* While the AI works: the fields it fills show a soft placeholder and are
+   read-only; afterwards the new values are briefly marked. */
+.bears-fix-section.is-ai-busy textarea,
+.bears-fix-section.is-ai-busy input[type="text"] {
+  pointer-events: none; color: transparent;
+  background: linear-gradient(90deg, #f0f0f1 25%, #f6f7f7 50%, #f0f0f1 75%);
+  background-size: 200% 100%;
+  animation: bears-shimmer 1.5s ease-in-out infinite;
+}
+.bears-fix-section.is-ai-filled textarea,
+.bears-fix-section.is-ai-filled input[type="text"] {
+  background-color: #f0f6fc; transition: background-color 2s ease-out;
+}
+@keyframes bears-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .bears-fix-section.is-ai-busy textarea,
+  .bears-fix-section.is-ai-busy input[type="text"] { animation: none; background: #f0f0f1; }
+  .bears-fix-section.is-ai-filled textarea,
+  .bears-fix-section.is-ai-filled input[type="text"] { transition: none; }
+}
+
+/* "More of the card below": small round arrow just above the bar. */
+.bears-sidebar .components-button.bears-more-below {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: var(--bears-bar-h, 64px);
+  z-index: 3; width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); margin-bottom: -14px;
+}
+
+/* "Other ways:" label before the first second-path row only. */
+.bears-option-label { margin: 14px 0 2px; font-size: 12px; color: #50575e; }
+.bears-option + .bears-option-label { display: none; }
+
+/* A question with two or three answers: room between question and buttons. */
+.bears-fix-section .bears-choice legend { margin-bottom: 8px; }
+.bears-fix-section .bears-choice { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+
+/* Preview box: one left edge, the change top to bottom with ↓. */
+.bears-heading-preview__change { display: block; }
+.bears-heading-preview__arrow { display: block; margin: 2px 0; padding: 0; color: #50575e; }
+.bears-heading-preview .bears-heading-preview__line,
+.bears-heading-preview__change > * { margin-left: 0; padding-left: 0; }
+.bears-heading-preview__context { margin: 4px 0 6px; padding: 0 0 6px; border-top: 0; border-bottom: 1px solid #dcdcde; }
+.bears-heading-preview__change { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.bears-step.bears-step--meaning .bears-ai-line { display: block; font-size: 13px; color: #50575e; }
+/* Short screens (panel flows with the page): the bar sticks to the bottom. */
+.bears-sidebar--flow .bears-actionbar { position: sticky; bottom: 0; z-index: 2; }
+
+/* Round 4: the bottom box as in the design – "not a problem" above a divider,
+   then the AI line and the two buttons on one line, same height. */
+.bears-actionbar { box-sizing: border-box; width: 100%; }
+.bears-actionbar__dismiss:empty { display: none; }
+.bears-actionbar__dismiss { margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid #e0e0e0; }
+.bears-actionbar__dismiss .bears-not-problem { margin: 0; padding: 0; border: 0; }
+.bears-actionbar__dismiss .bears-not-problem-when { margin: 0 0 6px; }
+.bears-actionbar .components-button.is-secondary.bears-not-problem__button { width: 100%; justify-content: center; margin: 0; }
+.bears-actionbar__buttons { align-items: center; }
+.bears-actionbar__main { flex-direction: row; }
+.bears-actionbar__buttons .components-button,
+.bears-actionbar__main .components-button.btn-apply,
+.bears-actionbar__ai .components-button.bears-ai-button--bar {
+  height: 40px; min-height: 40px; margin: 0 !important; box-sizing: border-box;
+}
+.bears-actionbar__main .components-button.btn-apply { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bears-actionbar__ai .components-button.bears-ai-button--bar { justify-content: center; }
+
+/* Round 5: the bottom box is the card's last part and sticks to the bottom
+   of the scrolling panel while the card is read; at the card's end it settles
+   in place, before the lists below. */
+.bears-issue__content > .bears-actionbar {
+  position: sticky; bottom: 0; z-index: 3;
+  margin-top: 12px; padding: 10px 0 12px;
+  background: #fff; border-top: 1px solid #e0e0e0;
+  box-shadow: 0 -6px 8px -6px rgba(0, 0, 0, 0.12);
+}
+.bears-sidebar--flow .bears-actionbar { position: sticky; bottom: 0; }
+
+/* Round 6: "not a problem" at the end of the card content (not sticky). */
+.bears-fix-section > div > .bears-not-problem,
+.bears-fix-section .bears-not-problem { margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid #e0e0e0; }
+.bears-fix-section .bears-not-problem .components-button.is-secondary.bears-not-problem__button {
+  width: 100%; justify-content: center; color: #1e1e1e; background: #fff; box-shadow: inset 0 0 0 1px #c3c4c7;
+}
+.bears-actionbar .components-button.bears-actionbar__more {
+  display: flex; width: 100%; justify-content: center; height: 24px; min-height: 24px;
+  margin: -4px 0 6px !important; padding: 0; font-size: 12px; color: #50575e; box-shadow: none;
+}
+.bears-actionbar .components-button.bears-actionbar__more:hover { color: var(--wp-admin-theme-color, #3858e9); }
+.bears-actionbar__buttons .components-button.bears-actionbar__more { height: 24px; }
+
+/* Round 7: compact summary. One gray row of totals (with the settings
+   button), then one small bar per severity: fixed (green), dismissed (gray),
+   open (severity color). */
+.bears-summary.bears-summary--compact { padding: 10px 16px; }
+.bears-summary--compact .bears-summary__focus { position: relative; }
+.bears-totals {
+  display: flex; align-items: baseline; gap: 4px 14px; flex-wrap: wrap;
+  padding: 6px 40px 6px 10px; background: #f6f7f7; border-radius: 6px;
+  font-size: 13px; color: #3c434a;
+}
+.bears-total { white-space: nowrap; }
+.bears-total__value { font-size: 15px; font-weight: 600; color: #1e1e1e; font-variant-numeric: tabular-nums; }
+.bears-total--todo { margin-right: auto; }
+.bears-total--todo .bears-total__value { font-size: 24px; line-height: 1.1; }
+.bears-total--fixed, .bears-total--fixed .bears-total__value { color: #00731f; }
+.bears-total--dismissed .bears-total__value { color: #50575e; }
+.bears-summary--compact .components-button.bears-summary__settings {
+  position: absolute; top: 19px; right: 4px; transform: translateY(-50%); margin: 0;
+}
+.bears-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+.bears-cat { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 0 10px; border-left: 1px solid #e0e0e0; }
+.bears-cat:first-child { padding-left: 0; border-left: 0; }
+.bears-cat:last-child { padding-right: 0; }
+.bears-cat__bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: #e8e8e8; }
+.bears-cat__seg { flex: none; height: 100%; transition: width 0.5s ease; }
+.bears-cat__seg + .bears-cat__seg { box-shadow: inset 2px 0 0 #fff; }
+.bears-cat__seg--fixed { background: #00a32a; }
+.bears-cat__seg--dismissed { background: #a7aaad; }
+.bears-cat--error .bears-cat__seg--open { background: #d63638; }
+.bears-cat--warning .bears-cat__seg--open { background: #dba617; }
+.bears-cat--suggestion .bears-cat__seg--open { background: #72aee6; }
+.bears-cat__label { font-size: 12px; color: #1e1e1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bears-cat__label strong { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .bears-cat__seg { transition: none; } }
+.bears-summary__clear {
+  display: flex; align-items: center; gap: 8px; margin: 10px 0 0;
+  font-size: 14px; font-weight: 600; color: #1e1e1e;
+}
+.bears-summary__clear .bears-sev-icon, .bears-summary__clear svg { color: #00a32a; flex: none; }
+.bears-summary .components-button.bears-summary__review {
+  display: flex; gap: 6px; margin: 10px 0 0; padding-top: 8px; width: 100%;
+  border-top: 1px solid #e0e0e0; border-radius: 0; text-decoration: none; height: auto;
+}
+.bears-summary .components-button.bears-summary__review svg { color: #50575e; }
+
+/* Round 7: less room under the Apply button (bar, card and the list below
+   each added their own space). */
+.bears-issue__content > .bears-actionbar { padding-bottom: 8px; }
+.bears-issue:has(.bears-actionbar) { padding-bottom: 0; }
+
+/* Round 7: contrast colors in one row of four (Now + three choices). */
+.bears-contrast-fix .bears-contrast-fix__swatches {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+}
+.bears-contrast-fix .components-button.bears-swatch { min-width: 0; width: 100%; justify-content: flex-start; }
+.bears-contrast-fix .bears-swatch__name { overflow-wrap: anywhere; }
+.bears-contrast-fix__more-swatches { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.bears-contrast-fix__more-swatches .components-button.bears-swatch { width: calc(25% - 3px); }
+
+/* Round 7: "ⓘ" after "AI check" and its popover. */
+.bears-ai-info { display: inline-flex; vertical-align: middle; margin: -4px 0 -4px 2px; }
+.bears-sidebar .components-button.bears-ai-info__button {
+  width: 24px; height: 24px; min-width: 24px; min-height: 24px; padding: 0; color: #50575e;
+}
+.bears-sidebar .components-button.bears-ai-info__button:hover { color: var(--wp-admin-theme-color, #3858e9); }
+.bears-ai-info__button svg { width: 18px; height: 18px; }
+.bears-ai-info__popover .components-popover__content { width: 280px; max-width: calc(100vw - 32px); }
+.bears-ai-info__body { padding: 12px 14px; font-size: 13px; line-height: 1.5; color: #1e1e1e; }
+.bears-ai-info__body p { margin: 0 0 8px; }
+.bears-ai-info__body p:last-child { margin-bottom: 0; color: #50575e; }
+
+/* Round 7b: the totals stay on one line as in the design; the severity
+   labels show in full (they wrap rather than being cut). */
+.bears-totals {
+  flex-wrap: nowrap; align-items: baseline; justify-content: flex-start; gap: 12px;
+  padding: 7px 36px 7px 10px; font-size: 12px;
+}
+.bears-total--todo { margin-right: 0; }
+.bears-total--todo .bears-total__value { font-size: 22px; }
+.bears-total__value { font-size: 14px; }
+.bears-total { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bears-summary--compact .components-button.bears-summary__settings { top: 20px; right: 2px; }
+.bears-cat { padding: 0 6px; gap: 6px; }
+.bears-cat__label { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; font-size: 12px; }
+.bears-cat__label strong { font-size: 13px; }
+
+/* AI check: title with ⓘ on the first line, the state under it. */
+.bears-step.bears-step--meaning .bears-ai-line { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.bears-step.bears-step--meaning .bears-ai-line__title { display: inline-flex; align-items: center; gap: 2px; }
+.bears-step.bears-step--meaning .bears-ai-line .bears-ai-line__sep { display: none; }
+.bears-step.bears-step--meaning .bears-ai-line > span.bears-ai-line__title { display: inline-flex; }
+.bears-step.bears-step--meaning .bears-ai-line .bears-ai-info { display: inline-flex; margin: -4px 0 -4px 2px; }
+.bears-ai-info__popover:focus, .bears-ai-info__popover .components-popover__content:focus { outline: none; }
+
+/* Round 7c: no gray band; Fixed and Dismissed sit right before the settings
+   button; the three severity bars are exactly the same width. */
+.bears-totals { background: none; border-radius: 0; padding: 0 32px 0 0; gap: 12px; }
+.bears-total--todo { margin-right: auto; }
+.bears-summary--compact .components-button.bears-summary__settings { top: 13px; right: -6px; }
+.bears-cats { column-gap: 13px; }
+.bears-cat, .bears-cat:first-child, .bears-cat:last-child { padding: 0; border-left: 0; position: relative; }
+.bears-cat + .bears-cat::before {
+  content: ""; position: absolute; left: -7px; top: 0; bottom: 0; width: 1px; background: #e0e0e0;
+}
+
+/* Round 8: the ring design. Ring with "To do" in the middle, the three
+   severities beside it, Fixed and Dismissed under them; no gray band. */
+.bears-summary.bears-summary--donut { padding: 12px 16px 10px; }
+.bears-summary--donut .bears-summary__focus { position: relative; }
+.bears-summary__main { display: flex; align-items: center; gap: 16px; padding-right: 28px; }
+.bears-donut { position: relative; flex: none; width: 76px; height: 76px; }
+.bears-donut svg { display: block; width: 76px; height: 76px; }
+.bears-donut__track { fill: none; stroke: #f0f0f1; stroke-width: 8; }
+.bears-donut__seg { fill: none; stroke-width: 8; transition: stroke-dasharray 0.5s ease, stroke-dashoffset 0.5s ease; }
+.bears-donut__seg--fixed { stroke: #00a32a; }
+.bears-donut__seg--dismissed { stroke: #a7aaad; }
+.bears-donut__seg--error { stroke: #d63638; }
+.bears-donut__seg--warning { stroke: #dba617; }
+.bears-donut__seg--suggestion { stroke: #72aee6; }
+@media (prefers-reduced-motion: reduce) { .bears-donut__seg { transition: none; } }
+.bears-donut__center {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1.1; text-align: center;
+}
+.bears-donut__value { font-size: 22px; font-weight: 600; color: #1e1e1e; font-variant-numeric: tabular-nums; }
+.bears-donut__label { font-size: 11px; color: #50575e; max-width: 54px; overflow-wrap: anywhere; }
+.bears-legend { margin: 0; padding: 0; list-style: none; min-width: 0; }
+.bears-legend__item { display: flex; align-items: baseline; gap: 4px; margin: 0; font-size: 13px; line-height: 1.75; color: #1e1e1e; }
+.bears-legend__item strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bears-legend__dot { flex: none; align-self: center; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; }
+.bears-legend__item--error .bears-legend__dot { background: #d63638; }
+.bears-legend__item--warning .bears-legend__dot { background: #dba617; }
+.bears-legend__item--suggestion .bears-legend__dot { background: #72aee6; }
+.bears-summary--donut .bears-summary__clear { margin: 0; }
+.bears-summary__done {
+  display: flex; gap: 16px; margin-top: 8px; padding-top: 6px; border-top: 1px solid #e0e0e0;
+  font-size: 12px; color: #50575e;
+}
+.bears-summary__done .bears-total__value { font-size: 14px; }
+.bears-summary--donut .components-button.bears-summary__settings {
+  position: absolute; top: -4px; right: -8px; transform: none; margin: 0;
+}
+
+.bears-ai-info__note { color: #50575e; }
+
+/* Round 9: totals on the left, one row per severity on the right. */
+.bears-summary.bears-summary--rows { padding: 12px 16px 10px; }
+.bears-summary__grid { display: flex; align-items: center; gap: 12px; }
+.bears-summary__totals { flex: none; display: flex; flex-direction: column; line-height: 1.35; font-size: 12px; color: #50575e; min-width: 78px; }
+.bears-summary--rows .bears-total { overflow: visible; }
+.bears-summary--rows .bears-total--todo { color: #1e1e1e; font-size: 13px; }
+.bears-summary--rows .bears-total--todo .bears-total__value { font-size: 24px; line-height: 1.15; }
+.bears-summary--rows .bears-total__value { font-size: 13px; }
+.bears-sevrows, .bears-summary--rows .bears-summary__clear {
+  flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 0 0 12px; list-style: none; border-left: 1px solid #e0e0e0;
+}
+.bears-summary--rows .bears-summary__clear { align-self: stretch; }
+.bears-sevrow {
+  display: grid; grid-template-columns: minmax(0, auto) minmax(32px, 1fr) 2.2em; align-items: center;
+  column-gap: 8px; margin: 0; font-size: 12px; line-height: 22px; color: #1e1e1e;
+}
+.bears-sevrow__label { overflow-wrap: anywhere; line-height: 1.3; }
+.bears-sevrow__bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: #f0f0f1; }
+.bears-sevrow__seg { flex: none; height: 100%; transition: width 0.5s ease; }
+.bears-sevrow__seg + .bears-sevrow__seg { box-shadow: inset 2px 0 0 #fff; }
+.bears-sevrow__seg--fixed { background: #00a32a; }
+.bears-sevrow__seg--dismissed { background: #a7aaad; }
+.bears-sevrow--error .bears-sevrow__seg--open { background: #d63638; }
+.bears-sevrow--warning .bears-sevrow__seg--open { background: #dba617; }
+.bears-sevrow--suggestion .bears-sevrow__seg--open { background: #72aee6; }
+.bears-sevrow__value { text-align: right; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .bears-sevrow__seg { transition: none; } }
+.bears-sevrows { display: grid; grid-template-columns: auto minmax(32px, 1fr) auto; column-gap: 8px; align-items: center; }
+.bears-sevrow { display: contents; }
+.bears-sevrow > span { line-height: 22px; }
+.bears-sevrow__label { line-height: 1.3; font-size: 12px; }
+.bears-sevrow__value { min-width: 1.4em; }
+
+/* Round 10: tracker header. Totals on one line, one tick per issue, legend. */
+.bears-summary.bears-summary--tracker { padding: 12px 16px 10px; }
+.bears-summary--tracker .bears-summary__focus { position: relative; }
+.bears-summary__top { display: flex; align-items: baseline; gap: 12px; padding-right: 28px; font-size: 12px; color: #50575e; }
+.bears-summary--tracker .bears-total { overflow: visible; }
+.bears-summary--tracker .bears-total--todo { margin-right: auto; color: #1e1e1e; font-size: 13px; }
+.bears-summary--tracker .bears-total--todo .bears-total__value { font-size: 22px; line-height: 1.1; }
+.bears-summary--tracker .bears-total__value { font-size: 14px; }
+.bears-summary--tracker .components-button.bears-summary__settings {
+  position: absolute; top: -2px; right: -8px; transform: none; margin: 0;
+}
+.bears-tracker { display: grid; gap: 2px; margin-top: 10px; }
+.bears-tracker.is-dense { gap: 1.5px; }
+.bears-tracker__tick {
+  display: block; height: 16px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 2px;
+  background: #dcdcde; transition: background-color 0.4s ease;
+}
+.bears-tracker.is-dense .bears-tracker__tick { height: 10px; border-radius: 1.5px; }
+.bears-tracker__tick.is-fixed { background: #00a32a; }
+.bears-tracker__tick.is-dismissed { background: #a7aaad; }
+.bears-tracker__tick.is-error { background: #d63638; }
+.bears-tracker__tick.is-warning { background: #dba617; }
+.bears-tracker__tick.is-suggestion { background: #72aee6; }
+.bears-tracker__tick.is-later { opacity: 0.4; }
+.bears-tracker__tick.is-current { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px #1e1e1e; position: relative; z-index: 1; }
+button.bears-tracker__tick { cursor: pointer; }
+button.bears-tracker__tick:hover { transform: scaleY(1.2); }
+@media (prefers-reduced-motion: reduce) {
+  .bears-tracker__tick { transition: none; }
+  button.bears-tracker__tick:hover { transform: none; }
+}
+.bears-summary--tracker .bears-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 8px; }
+.bears-summary--tracker .bears-legend__item { font-size: 12px; line-height: 1.5; }
+.bears-summary--tracker .bears-legend__dot { border-radius: 2px; }
+.bears-summary--tracker .bears-summary__clear { margin: 8px 0 0; font-size: 13px; }
+/* Legend on one line: tighter spacing (wraps only if a translation is long). */
+.bears-summary--tracker .bears-legend { gap: 2px 10px; justify-content: space-between; }
+.bears-summary--tracker .bears-legend__item { gap: 3px; white-space: nowrap; }
+.bears-summary--tracker .bears-legend__dot { width: 7px; height: 7px; margin-right: 2px; }
+/* Postponed: hollow tick in its severity color. */
+.bears-tracker__tick.is-later { opacity: 1; background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+.bears-tracker__tick.is-later.is-error { color: #d63638; }
+.bears-tracker__tick.is-later.is-warning { color: #dba617; }
+.bears-tracker__tick.is-later.is-suggestion { color: #72aee6; }
+/* The card goes on under the bar: soft shadow on the bar's top edge. */
+.bears-actionbar.has-more { box-shadow: 0 -10px 12px -8px rgba(0, 0, 0, 0.16); }
+
+/* Round 11: the AI check on one line, as tall as the paging row below it;
+   divided from the summary and the paging row by the usual lines. */
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+  min-height: 40px; margin: 0; padding: 4px 16px; box-sizing: border-box; position: relative;
+  border: 0; border-radius: 0; border-bottom: 1px solid #e0e0e0; background: #fff;
+}
+.bears-sidebar .bears-aicheck .bears-step__icon { flex: none; width: 18px; height: 18px; margin: 0; align-self: center; }
+.bears-sidebar .bears-aicheck .bears-step__icon svg { width: 18px; height: 18px; }
+.bears-sidebar .bears-aicheck .bears-step__icon .components-spinner { width: 16px; height: 16px; margin: 0; }
+.bears-sidebar .bears-aicheck .bears-step__body { flex: 1 1 auto; min-width: 0; display: block; }
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck .bears-ai-line {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 4px; row-gap: 0;
+  font-size: 13px; line-height: 1.35; color: #50575e;
+}
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck .bears-ai-line .bears-ai-line__sep { display: inline; color: #8c8f94; }
+.bears-sidebar .bears-aicheck .bears-ai-line__title { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.bears-sidebar .bears-aicheck .bears-ai-line__title strong { font-size: 13px; font-weight: 600; color: #1e1e1e; }
+.bears-sidebar .bears-aicheck .bears-ai-line__state { min-width: 0; }
+/* An error message gets its own line, so it can be read in full. */
+.bears-sidebar .bears-aicheck.bears-ai-state--failed .bears-ai-line__sep { display: none !important; }
+.bears-sidebar .bears-aicheck.bears-ai-state--failed .bears-ai-line__state { flex-basis: 100%; color: #b32d2e; }
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck .components-button.bears-ai-start {
+  flex: none; margin: 0 !important; height: 30px; min-height: 30px; padding: 0 10px; font-size: 13px; white-space: nowrap;
+}
+.bears-sidebar .bears-aicheck .bears-ai-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; margin: 0; border-radius: 0; background: #f0f0f1;
+}
+.bears-sidebar .bears-aicheck .bears-ai-progress > span { display: block; height: 100%; background: var(--wp-admin-theme-color, #3858e9); }
+/* AI check line: no dot between title and state (it was left dangling when
+   the state wrapped); a little less room so English and German fit. */
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck .bears-ai-line .bears-ai-line__sep { display: none; }
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck .bears-ai-line { column-gap: 6px; }
+.bears-sidebar .bears-aicheck .bears-ai-line__state { font-size: 12px; white-space: nowrap; }
+.bears-sidebar .bears-aicheck.bears-ai-state--failed .bears-ai-line__state { white-space: normal; }
+.bears-sidebar .bears-aicheck .bears-ai-info .components-button.bears-ai-info__button { width: 20px; min-width: 20px; }
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck .components-button.bears-ai-start { padding: 0 8px; }
+
+/* Round 12: the AI check in two text lines (title with ⓘ, then the state)
+   and a compact button: about 44 px, and any language fits. */
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck { min-height: 44px; padding: 5px 12px 5px 16px; }
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck .bears-ai-line {
+  display: flex; flex-direction: column; align-items: flex-start; row-gap: 0; line-height: 1.3;
+}
+.bears-sidebar .bears-aicheck .bears-ai-line__state { white-space: normal; font-size: 12px; }
+.bears-sidebar .bears-step.bears-step--meaning.bears-aicheck .components-button.bears-ai-start { height: 30px; min-height: 30px; padding: 0 10px; }
+/* The color picker uses the card's full width. */
+.bears-contrast-fix__custom .components-color-picker,
+.bears-contrast-fix__custom .components-color-picker > *,
+.bears-contrast-fix__custom .react-colorful { width: 100% !important; max-width: none; }
+.bears-contrast-fix__custom .components-color-picker { margin: 8px 0 0; }
+.bears-contrast-fix__custom .components-color-picker .components-h-stack,
+.bears-contrast-fix__custom .components-color-picker .components-flex { padding-left: 0; padding-right: 0; }
+
+/* One spacing for every card: the last field of a fix keeps no margin of its
+   own, and the "not a problem" block starts 16 px below what comes before it
+   (in cards whose fix is a flex column, the column gap is part of that). */
+.bears-issue .components-base-control:last-child,
+.bears-issue .components-base-control:has(+ .bears-not-problem),
+.bears-issue .components-base-control:has(+ [hidden]),
+.bears-link-fix > .components-base-control { margin-bottom: 0; }
+.bears-issue .components-base-control .components-base-control__help { margin-bottom: 0; }
+.bears-issue .bears-fix-section .bears-link-fix > .bears-not-problem,
+.bears-issue .bears-link-fix > .bears-not-problem { margin-top: 6px; }
+/* The ↓ sits centered under the level chips (H2 → ¶), as one column. */
+.bears-heading-preview .bears-level-chip { min-width: 32px; box-sizing: border-box; text-align: center; justify-content: center; }
+.bears-heading-preview__arrow { width: 32px; text-align: center; font-size: 15px; line-height: 1.2; }
+
+/* "Other ways:" and its rows: tight, the same in every card. */
+.bears-option-group { margin: 8px 0 0; }
+.bears-option-group + .bears-option-group { margin-top: 0; }
+.bears-option-group + .bears-option-group .bears-option-label { display: none; }
+.bears-option-group .bears-option-label { margin: 0 0 2px; }
+.bears-issue .bears-option-group .components-button.bears-option {
+  min-height: 30px; margin: 0; padding: 4px 8px 4px 4px; justify-content: flex-start; text-align: left;
+}
+.bears-link-fix > .bears-option-group,
+.bears-link-fix > .bears-option-group + .bears-option-group { margin-top: -2px; }
+/* Swatch names break between words only. */
+.bears-contrast-fix .bears-swatch__name { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+/* Button contrast: the same row of four swatches; the chip is a tiny button. */
+.bears-contrast-fix .bears-swatch--button .bears-mini-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; height: 24px; padding: 0 8px; border-radius: 12px; border: 2px solid transparent;
+  font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; max-width: 100%; box-sizing: border-box;
+}
+.bears-contrast-fix .bears-contrast-fix__options { margin: 0; padding: 0; border: 0; }
+
+/* The two buttons are always the same height: when a long label (German)
+   wraps to two lines, the AI button grows with it. */
+.bears-actionbar .bears-actionbar__buttons { align-items: stretch; }
+.bears-actionbar .bears-actionbar__ai, .bears-actionbar .bears-actionbar__main { display: flex; }
+.bears-actionbar .bears-actionbar__buttons .components-button.btn-apply,
+.bears-actionbar .bears-actionbar__ai .components-button.bears-ai-button--bar {
+  height: auto; min-height: 40px; align-self: stretch;
+}
+.bears-actionbar .bears-actionbar__main .components-button.btn-apply {
+  white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; padding-top: 6px; padding-bottom: 6px;
+}
+.bears-issue .bears-link-fix > .bears-more:has(+ .bears-not-problem) { margin-bottom: 0; }
+/* Legend: tight enough for German ("10 Fehler · 19 Warnungen · 12 Vorschläge")
+   on one line in the 280 px panel. */
+.bears-summary--tracker .bears-legend { column-gap: 6px; }
+.bears-summary--tracker .bears-legend__item { gap: 3px; }
+.bears-summary--tracker .bears-legend__dot { width: 7px; height: 7px; margin-right: 1px; }
+/* Few issues: wide segments, a little more space between them. */
+.bears-tracker.is-few { gap: 4px; }

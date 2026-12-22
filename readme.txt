@@ -4,7 +4,7 @@ Tags: accessibility, wcag, alt text, block editor, ai
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,9 +57,9 @@ If an AI provider is set up in WordPress under **Settings → Connectors**, BEAR
 
 AI runs only when you click an AI button, its suggestions are checked by the rules where possible, and you approve every one. Without AI, all rule-based checks keep working.
 
-= Two languages, never mixed =
+= Languages =
 
-Explanations follow your **admin language**, while everything inserted into the page (alternative texts, link texts, headings, captions, the "opens in a new tab" note) is written in the **language of your content**. A Hungarian translation is included. The word lists behind some checks (generic titles, sensory instructions, transcripts) and the reading level check cover English and Hungarian.
+Explanations follow your **admin language**, while everything inserted into the page (alternative texts, link texts, headings, captions, the "opens in a new tab" note) is written in the **language of your content**. Hungarian and German translations are included. The word lists behind some checks (generic titles, sensory instructions, transcripts, link texts) and the reading level check cover English, Hungarian and German.
 
 = Settings =
 
@@ -138,6 +138,30 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.5.0 =
+* German: the interface is translated (informal "du"; formal German sites get the same texts), and the word lists and the reading level check (Amstad formula) work for German content too.
+* Every fix form says what to do ("Type…", "Briefly describe…", "Choose…"), with an example below the field, and every button says what it does.
+* "This is not a problem here" has one sentence above it that says when this is the right answer.
+* Alternative text length is shown as a sentence: no description yet, fine, or how many characters too long.
+* Decorative image: the checkbox explains when to use it. Linked images no longer offer it, because a link is never decoration.
+* Heading levels are explained like a table of contents, the card names the previous heading, and a paragraph that looks like a heading offers levels in words ("new main section", "part of …").
+* Underlined text can be changed to bold or italic; the underline is always removed.
+* Animated GIF: one click replaces it with a still image of its first frame (Media Library images).
+* A post written in another language than the site can be marked as a whole, so screen readers read it with the right pronunciation.
+* New: without AI, BEARS asks about images whose name suggests text, such as a poster or a timetable, and puts the text you type below the image (WCAG 1.4.5).
+* Hard-to-read text: without AI, the card shows the longest sentence and where it could be split.
+* Same link text for different places: each card shows "2 of 3 links" and where the other links go.
+* Contrast fixes show the names and contrast of the theme colors; alignment choices have text next to their icons.
+* One layout for every fix card: the content scrolls, and a fixed bar at the bottom always shows the main button and, where AI can help, an AI button with one line on what it does and what it is doing. Other ways to fix it and "This is not a problem here" (with one sentence on when to use it) come at the end of the card. Longer explanations open on request.
+* The lists below the card: More to do, Fix later, Fixed and Dismissed, each only when it has items.
+* The top of the panel shows one small mark per issue, in the order of the cards: red, yellow and blue while open, green when fixed, gray when dismissed, outlined when set aside for later. A mark takes you to its card or list.
+* The AI check says in one line what it is doing, and an ⓘ explains what it looks for, that it sends the page's text to your AI service, and how it differs from the AI button on a card.
+* Vague headings: the AI check offers several headings to choose from.
+* Contrast of text and buttons: the current color, the closest readable color and the theme colors side by side with their contrast, any other color from a picker. Font size: a list with the recommended size preselected.
+* Hard-to-read text: choose whether the wording may be changed; if not, add a short plain summary above it (by hand or with AI).
+* The language of a passage is chosen by name from a list, not typed as a code.
+* AI: the text of a poster keeps its title, details (date, time, address) and list apart; plain-language rewrites keep the way the page addresses readers (for example du or Sie).
 
 = 1.4.0 =
 * New: empty table header cells (WCAG 1.3.1), with header suggestions from the column values (AI).

@@ -42,6 +42,7 @@ final class Rest_Controller {
 			new Tasks\Abbreviation_Task(),
 			new Tasks\Sensory_Rewrite_Task(),
 			new Tasks\Simplify_Task(),
+			new Tasks\Plain_Summary_Task(),
 			new Tasks\Transcript_Task(),
 		);
 
