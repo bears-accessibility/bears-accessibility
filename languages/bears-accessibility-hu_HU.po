@@ -256,9 +256,6 @@ msgstr "Nem működik"
 msgid "BEARS Accessibility"
 msgstr "BEARS akadálymentesítő"
 
-msgid "BEARS checks posts and pages. Checking templates and template parts is planned for a later version."
-msgstr "A BEARS bejegyzéseket és oldalakat ellenőriz. A sablonok és sablonrészek ellenőrzése egy későbbi verzióban érkezik."
-
 msgid "BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues."
 msgstr "A BEARS a vizuális szerkesztőben ellenőrzi a tartalmat. Válts vissza a vizuális szerkesztőre a hibák megtekintéséhez."
 
@@ -331,6 +328,12 @@ msgstr "Ha ez a szöveg valóban új szakaszt kezd:"
 msgid "If it is only emphasis, not the start of a new section:"
 msgstr "Ha ez csak kiemelés, nem egy új szakasz kezdete:"
 
+msgid "If a group around it is already marked as the header or footer:"
+msgstr "Ha egy körülötte lévő csoport már fejlécként vagy láblécként van megjelölve:"
+
+msgid "If this is the real name of the page and visitors know what it means:"
+msgstr "Ha ez az oldal valódi neve, és a látogatók tudják, mit jelent:"
+
 msgid "If this title is intentional and the first sentence says what the page is about:"
 msgstr "Ha ez a cím szándékos, és az első mondat megmondja, miről szól az oldal:"
 
@@ -387,6 +390,9 @@ msgstr "Javaslatok nyelve: %s"
 
 msgid "Moved to Fix later. It stays on the to-do list."
 msgstr "Áthelyezve a „Később javítom” közé. A tennivalók között marad."
+
+msgid "BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames."
+msgstr "Az egyéni HTML-blokkok tartalmát a BEARS még nem ellenőrzi, csak a beágyazott kereteket."
 
 msgid "Automated checks cannot detect every accessibility issue."
 msgstr "Az automatikus ellenőrzés nem talál meg minden akadálymentességi problémát."
@@ -489,8 +495,8 @@ msgstr "Figyelmeztetés"
 msgid "Suggestion"
 msgstr "Javaslat"
 
-msgid "In the post (%s)"
-msgstr "A bejegyzésben (%s)"
+msgid "In the editor (%s)"
+msgstr "A szerkesztőben (%s)"
 
 msgid "%1$d / %2$d · %3$s"
 msgstr "%1$d / %2$d · %3$s"
@@ -661,6 +667,15 @@ msgstr "Az MI-szolgáltatás nem válaszolt időben (időtúllépés)."
 msgid "The AI request failed."
 msgstr "Az MI-kérés nem sikerült."
 
+msgid "Suggest a name with AI"
+msgstr "Név javaslata MI-vel"
+
+msgid "The AI could not tell where this leads. Write the name yourself."
+msgstr "Az MI nem tudta megállapítani, hova vezet. Írd be a nevet magad."
+
+msgid "Writing a name…"
+msgstr "Név írása…"
+
 msgid "Generating suggestion…"
 msgstr "Javaslat készül…"
 
@@ -730,8 +745,8 @@ msgstr "Újra"
 msgid "Take accessibility further"
 msgstr "Lépj tovább az akadálymentességben"
 
-msgid "AI can check what rules cannot: whether headings, links and images are clear in this context."
-msgstr "Az MI azt is ellenőrizni tudja, amit a szabályok nem: hogy a címsorok, linkek és képek ebben a környezetben érthetőek-e."
+msgid "AI can check what rules cannot: whether headings and links are clear, and whether image descriptions are accurate."
+msgstr "Az MI azt is ellenőrizni tudja, amit a szabályok nem: érthetőek-e a címsorok és a linkek, valamint pontosak-e a képleírások."
 
 msgid "Start AI check"
 msgstr "MI-ellenőrzés indítása"
@@ -1271,6 +1286,33 @@ msgid_plural "Empty header cells"
 msgstr[0] "Üres fejléccella"
 msgstr[1] "Üres fejléccellák"
 
+msgid "Write the name of your site or organization:"
+msgstr "Írd be a webhelyed vagy szervezeted nevét:"
+
+msgid "Saved to the image in the Media Library at once."
+msgstr "Azonnal mentődik a médiatárban lévő képhez."
+
+msgid "Save the logo text"
+msgstr "A logó szövegének mentése"
+
+msgid "The logo text could not be saved."
+msgstr "A logó szövegét nem sikerült menteni."
+
+msgid "Write the text first."
+msgstr "Előbb írd be a szöveget."
+
+msgid "The site logo has no text alternative"
+msgstr "A webhely logójának nincs szöveges alternatívája"
+
+msgid "The logo text does not name your site"
+msgstr "A logó szövege nem nevezi meg a webhelyet"
+
+msgid "Current text"
+msgstr "Jelenlegi szöveg"
+
+msgid "The logo usually links to the home page, and screen readers announce the link by the logo's text. It should be the name of the site."
+msgstr "A logó általában a kezdőlapra mutat, és a képernyőolvasó a logó szövegével olvassa fel a linket. Ez a webhely neve legyen."
+
 msgid "Turn these lines into a numbered List block."
 msgstr "Alakítsd ezeket a sorokat számozott Lista blokká."
 
@@ -1373,6 +1415,48 @@ msgstr "A címsor ne legyen hosszabb 120 karakternél."
 
 msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should be concise within the proper structure."
 msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futják át az oldalt, a képernyőolvasót használók pedig a címsorokból értik meg a szerkezetet. A címsorok legyenek tömörek."
+
+msgid "AI suggests a menu item from the address it opens."
+msgstr "Az MI a megnyíló cím alapján javasol menüpontot."
+
+msgid "Write a menu item that names the page it opens:"
+msgstr "Írj olyan menüpontot, amely megnevezi a megnyíló oldalt:"
+
+msgid "For example: “Opening hours” instead of “More”."
+msgstr "Például: „Nyitvatartás” a „Tovább” helyett."
+
+msgid "Rename the menu item"
+msgstr "Menüpont átnevezése"
+
+msgid "Another item with this text goes to a different page."
+msgstr "Egy másik, ugyanilyen szövegű menüpont más oldalra visz."
+
+msgid "This text still doesn't say where the link goes."
+msgstr "Ez a szöveg még mindig nem mondja meg, hova vezet a link."
+
+msgid "Write the new text first."
+msgstr "Előbb írd be az új szöveget."
+
+msgid "A menu item does not say where it goes"
+msgstr "Egy menüpont nem mondja meg, hová visz"
+
+msgid "A menu item shows a web address"
+msgstr "Egy menüpont webcímet mutat"
+
+msgid "Two menu items with the same text go to different pages"
+msgstr "Két azonos szövegű menüpont különböző oldalakra visz"
+
+msgid "Screen reader users can't tell the two menu items apart."
+msgstr "A képernyőolvasót használók nem tudják megkülönböztetni a két menüpontot."
+
+msgid "Menu item"
+msgstr "Menüpont"
+
+msgid "Opens"
+msgstr "Ezt nyitja meg"
+
+msgid "Screen reader users often jump from link to link and hear only the link text. A menu item should make sense on its own."
+msgstr "A képernyőolvasót használók gyakran linkről linkre ugranak, és csak a link szövegét hallják. A menüpont önmagában is érthető legyen."
 
 msgid "It starts by itself on the published page (not here in the editor). The player stays, so visitors can still start it."
 msgstr "A közzétett oldalon magától indul (itt a szerkesztőben nem). A lejátszó megmarad, így a látogató el tudja indítani."
@@ -1685,6 +1769,57 @@ msgstr "A képernyőolvasót használók gyakran a linkek listájában, a szöve
 msgid "Current link text"
 msgstr "Jelenlegi linkszöveg"
 
+msgid "AI suggests a name from the address the icon opens."
+msgstr "Az MI az ikon által megnyitott cím alapján javasol nevet."
+
+msgid "Write where this icon leads:"
+msgstr "Írd le, hová vezet ez az ikon:"
+
+msgid "For example: “Our photo gallery”. The visitor sees the icon; screen readers read this text."
+msgstr "Például: „Fotógalériánk”. A látogató az ikont látja, a képernyőolvasó ezt a szöveget olvassa fel."
+
+msgid "Name the icon"
+msgstr "Ikon elnevezése"
+
+msgid "Screen readers announce an icon link by its name. “Link” does not tell visitors where it goes."
+msgstr "A képernyőolvasó az ikonlinket a neve alapján olvassa fel. A „Link” nem mondja meg a látogatónak, hová visz."
+
+msgid "Keep the area that holds the page content; the outlined one becomes an ordinary area."
+msgstr "Az oldal tartalmát tartalmazó terület maradjon; a bekeretezett egyszerű terület lesz."
+
+msgid "The outlined area holds the page content."
+msgstr "A bekeretezett terület tartalmazza az oldal tartalmát."
+
+msgid "Make it an ordinary area"
+msgstr "Legyen egyszerű terület"
+
+msgid "Mark as main content"
+msgstr "Megjelölés fő tartalomként"
+
+msgid "Keyboard and screen reader users skip the header and menus by jumping to the main content. A page should have exactly one such area."
+msgstr "A billentyűzetet és képernyőolvasót használók a fő tartalomra ugorva átlépik a fejlécet és a menüket. Egy oldalon pontosan egy ilyen terület legyen."
+
+msgid "There is more than one main content area"
+msgstr "Egynél több fő tartalmi terület van"
+
+msgid "This template has no main content area"
+msgstr "A sablonban nincs fő tartalmi terület"
+
+msgid "Select the group that holds the content, then in the block settings, under Advanced, set HTML element to <main>."
+msgstr "Jelöld ki a tartalmat körülvevő csoportot, majd a blokkbeállításokban a Haladó résznél állítsd a HTML-elemet <main> értékre."
+
+msgid "Write the text of the search button:"
+msgstr "Írd be a keresőgomb szövegét:"
+
+msgid "The button keeps showing the icon; screen readers read this text."
+msgstr "A gombon továbbra is az ikon látszik; a képernyőolvasó ezt a szöveget olvassa fel."
+
+msgid "Name the button"
+msgstr "Gomb elnevezése"
+
+msgid "Screen readers announce this only as “button”, so visitors don't know that it starts the search."
+msgstr "A képernyőolvasó ezt csak „gomb”-ként olvassa fel, így a látogató nem tudja, hogy ez indítja a keresést."
+
 msgid "No AI transcript: the audio is not in the Media Library."
 msgstr "Nincs MI-átirat: a hanganyag nincs a Médiatárban."
 
@@ -1925,6 +2060,33 @@ msgstr "A tartalom nyelve"
 msgid "The page language is announced to screen readers and is also the language BEARS uses for generated text alternatives. Check Settings → General → Site Language, or the post language in your multilingual plugin."
 msgstr "Az oldal nyelvét a képernyőolvasók is megkapják, és a BEARS is ezen a nyelven készíti a szöveges alternatívákat. Ellenőrizd a Beállítások → Általános → A webhely nyelve menüt, vagy a többnyelvű bővítmény bejegyzésnyelvét."
 
+msgid "AI suggests a name from the items of this menu."
+msgstr "Az MI a menüpontok alapján javasol nevet."
+
+msgid "Give this menu a name of its own:"
+msgstr "Adj a menünek saját nevet:"
+
+msgid "For example: “Main menu” or “Footer links”. Visitors don't see it; screen readers read it."
+msgstr "Például: „Főmenü” vagy „Lábléc linkjei”. A látogatók nem látják, a képernyőolvasó felolvassa."
+
+msgid "Name the menu"
+msgstr "Menü elnevezése"
+
+msgid "Another menu already has this name."
+msgstr "Egy másik menünek már ez a neve."
+
+msgid "This menu has no name"
+msgstr "Ennek a menünek nincs neve"
+
+msgid "Two menus have the same name"
+msgstr "Két menünek azonos a neve"
+
+msgid "Name"
+msgstr "Név"
+
+msgid "Screen readers list the menus of a page by their names. With different names, visitors can pick the one they need."
+msgstr "A képernyőolvasó név szerint sorolja fel az oldal menüit. Eltérő nevekkel a látogató kiválaszthatja, amelyikre szüksége van."
+
 msgid "%s (recommended by AI)"
 msgstr "%s (az MI ezt javasolja)"
 
@@ -2116,6 +2278,30 @@ msgstr "Jelenlegi cím"
 msgid "The title is shown in the browser tab, in bookmarks and in search results, and screen readers announce it first. A clear title tells visitors where they are."
 msgstr "A cím megjelenik a böngészőfülön, a könyvjelzőkben és a keresési találatokban, és a képernyőolvasó ezt mondja be először. Egy egyértelmű cím megmutatja a látogatóknak, hol vannak."
 
+msgid "The outlined area is the header of the page."
+msgstr "A bekeretezett terület az oldal fejléce."
+
+msgid "The outlined area is the footer of the page."
+msgstr "A bekeretezett terület az oldal lábléce."
+
+msgid "Mark it as the header"
+msgstr "Megjelölés fejlécként"
+
+msgid "Mark it as the footer"
+msgstr "Megjelölés láblécként"
+
+msgid "The header is not marked as a header"
+msgstr "A fejléc nincs fejlécként megjelölve"
+
+msgid "The footer is not marked as a footer"
+msgstr "A lábléc nincs láblécként megjelölve"
+
+msgid "HTML element"
+msgstr "HTML-elem"
+
+msgid "Screen reader users can jump straight to the header and the footer when these are marked in the page's code."
+msgstr "A képernyőolvasót használók egyenesen a fejlécre és a láblécre ugorhatnak, ha ezek az oldal kódjában meg vannak jelölve."
+
 msgid "Heading levels show the structure of the page, like a table of contents: H2 is a main section, H3 is part of an H2 section, H4 is part of an H3."
 msgstr "A címsorok szintje az oldal szerkezetét mutatja, mint egy tartalomjegyzék: a H2 fő szakasz, a H3 egy H2-es szakasz része, a H4 egy H3-as része."
 
@@ -2145,6 +2331,9 @@ msgstr "Szöveg"
 
 msgid "Media"
 msgstr "Média"
+
+msgid "Page structure"
+msgstr "Oldalszerkezet"
 
 msgid "Screen reader users won't know what the image shows."
 msgstr "Aki képernyőolvasót használ, nem tudja meg, mit ábrázol a kép."
@@ -2307,6 +2496,33 @@ msgstr "Ez a szöveg nehezen érthető lehet"
 
 msgid "Many readers struggle with long sentences and difficult words."
 msgstr "Sok olvasónak gondot okoznak a hosszú mondatok és a nehéz szavak."
+
+msgid "Screen reader users often hear only the menu item text."
+msgstr "A képernyőolvasót használók gyakran csak a menüpont szövegét hallják."
+
+msgid "Screen reader users can't tell the menus apart."
+msgstr "A képernyőolvasót használók nem tudják megkülönböztetni a menüket."
+
+msgid "Screen reader users won't know where the logo link leads."
+msgstr "A képernyőolvasót használók nem tudják meg, hová visz a logó linkje."
+
+msgid "The search button has no name"
+msgstr "A keresőgombnak nincs neve"
+
+msgid "Screen reader users can't tell what the button does."
+msgstr "A képernyőolvasót használók nem tudják, mire való a gomb."
+
+msgid "A social icon does not say where it goes"
+msgstr "Egy közösségi ikon nem mondja meg, hová visz"
+
+msgid "Screen reader users hear only \"link\"."
+msgstr "A képernyőolvasót használók csak annyit hallanak: „link”."
+
+msgid "Keyboard and screen reader users can't skip straight to the content."
+msgstr "A billentyűzetet és képernyőolvasót használók nem tudnak egyenesen a tartalomra ugrani."
+
+msgid "Screen reader users can't jump to it."
+msgstr "A képernyőolvasót használók nem tudnak odaugrani."
 
 msgid "This text is very small"
 msgstr "Ez a szöveg nagyon kicsi"

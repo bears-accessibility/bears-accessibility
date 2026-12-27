@@ -424,7 +424,6 @@ HU.update({
 
 # 1.3: new rule-based checks
 HU.update({
-    "BEARS checks posts and pages. Checking templates and template parts is planned for a later version.": "A BEARS bejegyzéseket és oldalakat ellenőriz. A sablonok és sablonrészek ellenőrzése egy későbbi verzióban érkezik.",
     "Choose a border color that stands out from the page.": "Válassz olyan keretszínt, amely jól elválik az oldal hátterétől.",
     "Choose a button color that stands out from the page and keeps the text readable.": "Válassz olyan gombszínt, amely jól elválik az oldal hátterétől, és a gomb szövege is olvasható marad rajta.",
     "Colors from your theme that work here": "A témád színei közül ezek megfelelők itt",
@@ -642,7 +641,6 @@ HU.update({
     "No answer in time (network or provider timeout).": "Nem jött válasz időben (hálózati vagy szolgáltatói időtúllépés).",
     "Details from the provider": "A szolgáltató részletes üzenete",
     "Take accessibility further": "Lépj tovább az akadálymentességben",
-    "AI can check what rules cannot: whether headings, links and images are clear in this context.": "Az MI azt is ellenőrizni tudja, amit a szabályok nem: hogy a címsorok, linkek és képek ebben a környezetben érthetőek-e.",
     "Start AI check": "MI-ellenőrzés indítása",
     "Automated checks cannot detect every accessibility issue.": "Az automatikus ellenőrzés nem talál meg minden akadálymentességi problémát.",
     "Great work!": "Szép munka!",
@@ -677,7 +675,6 @@ HU.update({
     "Checking…": "Ellenőrzés…",
     "Checked today at %s": "Ellenőrizve ma %s-kor",
     "Checked on %s": "Ellenőrizve: %s",
-    "In the post (%s)": "A bejegyzésben (%s)",
     "This page has unsaved changes.": "Az oldalon mentetlen változtatások találhatók.",
     "Update": "Frissítés",
     "Save": "Mentés",
@@ -1156,3 +1153,80 @@ HU.update({
 "Answer the question above first.": "Előbb válaszolj a fenti kérdésre.",
 "Similar": "Hasonló",
 })
+# 1.6.0: site editor
+HU.update({
+    "BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames.": "Az egyéni HTML-blokkok tartalmát a BEARS még nem ellenőrzi, csak a beágyazott kereteket.",
+    "In the editor (%s)": "A szerkesztőben (%s)",
+    "Changes to a template show on every page that uses it. Saving a theme template makes your own copy, which later theme updates do not change.": "A sablon módosítása minden oldalon megjelenik, amely ezt a sablont használja. A sablon mentésekor saját másolat készül, amelyet a sablontéma későbbi frissítései nem módosítanak.",
+    "Changes to a template part show everywhere it is used, for example on every page. Saving a theme part makes your own copy, which later theme updates do not change.": "A sablonrész módosítása mindenhol megjelenik, ahol használod, például minden oldalon. A mentéskor saját másolat készül, amelyet a sablontéma későbbi frissítései nem módosítanak.",
+    "Changes to this menu show everywhere the menu is used.": "A menü módosítása mindenhol megjelenik, ahol a menüt használod.",
+    "Changes to a synced pattern show everywhere it is used.": "A szinkronizált minta módosítása mindenhol megjelenik, ahol használod.",
+    "Write the name of your site or organization:": "Írd be a webhelyed vagy szervezeted nevét:",
+    "Saved to the image in the Media Library at once.": "Azonnal mentődik a médiatárban lévő képhez.",
+    "Save the logo text": "A logó szövegének mentése",
+    "The logo text could not be saved.": "A logó szövegét nem sikerült menteni.",
+    "Write the text first.": "Előbb írd be a szöveget.",
+    "The site logo has no text alternative": "A webhely logójának nincs szöveges alternatívája",
+    "The logo text does not name your site": "A logó szövege nem nevezi meg a webhelyet",
+    "Current text": "Jelenlegi szöveg",
+    "The logo usually links to the home page, and screen readers announce the link by the logo's text. It should be the name of the site.": "A logó általában a kezdőlapra mutat, és a képernyőolvasó a logó szövegével olvassa fel a linket. Ez a webhely neve legyen.",
+    "Write a menu item that names the page it opens:": "Írj olyan menüpontot, amely megnevezi a megnyíló oldalt:",
+    "For example: “Opening hours” instead of “More”.": "Például: „Nyitvatartás” a „Tovább” helyett.",
+    "Rename the menu item": "Menüpont átnevezése",
+    "Write the new text first.": "Előbb írd be az új szöveget.",
+    "A menu item does not say where it goes": "Egy menüpont nem mondja meg, hová visz",
+    "A menu item shows a web address": "Egy menüpont webcímet mutat",
+    "Two menu items with the same text go to different pages": "Két azonos szövegű menüpont különböző oldalakra visz",
+    "Menu item": "Menüpont",
+    "Opens": "Ezt nyitja meg",
+    "Screen reader users often jump from link to link and hear only the link text. A menu item should make sense on its own.": "A képernyőolvasót használók gyakran linkről linkre ugranak, és csak a link szövegét hallják. A menüpont önmagában is érthető legyen.",
+    "Write where this icon leads:": "Írd le, hová vezet ez az ikon:",
+    "For example: “Our photo gallery”. The visitor sees the icon; screen readers read this text.": "Például: „Fotógalériánk”. A látogató az ikont látja, a képernyőolvasó ezt a szöveget olvassa fel.",
+    "Name the icon": "Ikon elnevezése",
+    "Screen readers announce an icon link by its name. “Link” does not tell visitors where it goes.": "A képernyőolvasó az ikonlinket a neve alapján olvassa fel. A „Link” nem mondja meg a látogatónak, hová visz.",
+    "Keep the area that holds the page content; the outlined one becomes an ordinary area.": "Az oldal tartalmát tartalmazó terület maradjon; a bekeretezett egyszerű terület lesz.",
+    "The outlined area holds the page content.": "A bekeretezett terület tartalmazza az oldal tartalmát.",
+    "Make it an ordinary area": "Legyen egyszerű terület",
+    "Mark as main content": "Megjelölés fő tartalomként",
+    "Keyboard and screen reader users skip the header and menus by jumping to the main content. A page should have exactly one such area.": "A billentyűzetet és képernyőolvasót használók a fő tartalomra ugorva átlépik a fejlécet és a menüket. Egy oldalon pontosan egy ilyen terület legyen.",
+    "There is more than one main content area": "Egynél több fő tartalmi terület van",
+    "This template has no main content area": "A sablonban nincs fő tartalmi terület",
+    "Select the group that holds the content, then in the block settings, under Advanced, set HTML element to <main>.": "Jelöld ki a tartalmat körülvevő csoportot, majd a blokkbeállításokban a Haladó résznél állítsd a HTML-elemet <main> értékre.",
+    "Write the text of the search button:": "Írd be a keresőgomb szövegét:",
+    "The button keeps showing the icon; screen readers read this text.": "A gombon továbbra is az ikon látszik; a képernyőolvasó ezt a szöveget olvassa fel.",
+    "Name the button": "Gomb elnevezése",
+    "Screen readers announce this only as “button”, so visitors don't know that it starts the search.": "A képernyőolvasó ezt csak „gomb”-ként olvassa fel, így a látogató nem tudja, hogy ez indítja a keresést.",
+    "Give this menu a name of its own:": "Adj a menünek saját nevet:",
+    "For example: “Main menu” or “Footer links”. Visitors don't see it; screen readers read it.": "Például: „Főmenü” vagy „Lábléc linkjei”. A látogatók nem látják, a képernyőolvasó felolvassa.",
+    "Name the menu": "Menü elnevezése",
+    "This menu has no name": "Ennek a menünek nincs neve",
+    "Two menus have the same name": "Két menünek azonos a neve",
+    "Name": "Név",
+    "Screen readers list the menus of a page by their names. With different names, visitors can pick the one they need.": "A képernyőolvasó név szerint sorolja fel az oldal menüit. Eltérő nevekkel a látogató kiválaszthatja, amelyikre szüksége van.",
+    "Mark it as the header": "Megjelölés fejlécként",
+    "Mark it as the footer": "Megjelölés láblécként",
+    "The header is not marked as a header": "A fejléc nincs fejlécként megjelölve",
+    "The footer is not marked as a footer": "A lábléc nincs láblécként megjelölve",
+    "HTML element": "HTML-elem",
+    "Screen reader users can jump straight to the header and the footer when these are marked in the page's code.": "A képernyőolvasót használók egyenesen a fejlécre és a láblécre ugorhatnak, ha ezek az oldal kódjában meg vannak jelölve.",
+    "Page structure": "Oldalszerkezet",
+    "Screen reader users can't tell the menus apart.": "A képernyőolvasót használók nem tudják megkülönböztetni a menüket.",
+    "Screen reader users won't know where the logo link leads.": "A képernyőolvasót használók nem tudják meg, hová visz a logó linkje.",
+    "The search button has no name": "A keresőgombnak nincs neve",
+    "Screen reader users can't tell what the button does.": "A képernyőolvasót használók nem tudják, mire való a gomb.",
+    "A social icon does not say where it goes": "Egy közösségi ikon nem mondja meg, hová visz",
+    "Screen reader users hear only \"link\".": "A képernyőolvasót használók csak annyit hallanak: „link”.",
+    "Keyboard and screen reader users can't skip straight to the content.": "A billentyűzetet és képernyőolvasót használók nem tudnak egyenesen a tartalomra ugrani.",
+    "Screen reader users can't jump to it.": "A képernyőolvasót használók nem tudnak odaugrani.",
+})
+
+HU.update({'Suggest a name with AI': 'Név javaslata MI-vel', 'Writing a name…': 'Név írása…', 'AI suggests a menu item from the address it opens.': 'Az MI a megnyíló cím alapján javasol menüpontot.', 'AI suggests a name from the address the icon opens.': 'Az MI az ikon által megnyitott cím alapján javasol nevet.', 'AI suggests a name from the items of this menu.': 'Az MI a menüpontok alapján javasol nevet.', 'The outlined area is the header of the page.': 'A bekeretezett terület az oldal fejléce.', 'The outlined area is the footer of the page.': 'A bekeretezett terület az oldal lábléce.'})
+
+HU.update({'If a group around it is already marked as the header or footer:': 'Ha egy körülötte lévő csoport már fejlécként vagy láblécként van megjelölve:', 'If this is the real name of the page and visitors know what it means:': 'Ha ez az oldal valódi neve, és a látogatók tudják, mit jelent:'})
+
+HU.update({'Screen reader users often hear only the menu item text.': 'A képernyőolvasót használók gyakran csak a menüpont szövegét hallják.', "Screen reader users can't tell the two menu items apart.": 'A képernyőolvasót használók nem tudják megkülönböztetni a két menüpontot.'})
+
+HU.update({'The AI could not tell where this leads. Write the name yourself.': 'Az MI nem tudta megállapítani, hova vezet. Írd be a nevet magad.', "This text still doesn't say where the link goes.": 'Ez a szöveg még mindig nem mondja meg, hova vezet a link.', 'Another item with this text goes to a different page.': 'Egy másik, ugyanilyen szövegű menüpont más oldalra visz.', 'Another menu already has this name.': 'Egy másik menünek már ez a neve.'})
+
+
+HU.update({'AI can check what rules cannot: whether headings and links are clear, and whether image descriptions are accurate.': 'Az MI azt is ellenőrizni tudja, amit a szabályok nem: érthetőek-e a címsorok és a linkek, valamint pontosak-e a képleírások.'})

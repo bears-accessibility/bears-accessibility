@@ -2,6 +2,7 @@
  * Document context shared by all rules in one scan (built once per scan,
  * not per rule): flat block order, parents, nearest headings, plain texts.
  */
+import { childrenOf } from "./editorContext";
 import { getRichTextLocations, toHtml, toPlainText, truncate } from "./text";
 
 const TEXT_BLOCKS = new Set([
@@ -34,7 +35,7 @@ export const buildDocumentContext = (allBlocks, { postTitle = "" } = {}) => {
 
   allBlocks.forEach((block, i) => {
     order.set(block.clientId, i);
-    (block.innerBlocks || []).forEach((child) =>
+    childrenOf(block).forEach((child) =>
       parentOf.set(child.clientId, block),
     );
   });

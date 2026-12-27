@@ -256,9 +256,6 @@ msgstr "Funktioniert nicht"
 msgid "BEARS Accessibility"
 msgstr "BEARS Barrierefreiheit"
 
-msgid "BEARS checks posts and pages. Checking templates and template parts is planned for a later version."
-msgstr "BEARS prüft Beiträge und Seiten. Die Prüfung von Templates und Template-Teilen ist für eine spätere Version geplant."
-
 msgid "BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues."
 msgstr "BEARS prüft den Inhalt im visuellen Editor. Wechsle zurück zum visuellen Editor, um die Probleme zu sehen."
 
@@ -331,6 +328,12 @@ msgstr "Wenn dieser Text wirklich einen neuen Abschnitt beginnt:"
 msgid "If it is only emphasis, not the start of a new section:"
 msgstr "Wenn es nur eine Hervorhebung ist, nicht der Anfang eines neuen Abschnitts:"
 
+msgid "If a group around it is already marked as the header or footer:"
+msgstr "Wenn eine umgebende Gruppe bereits als Kopf- oder Fußbereich gekennzeichnet ist:"
+
+msgid "If this is the real name of the page and visitors know what it means:"
+msgstr "Wenn das der richtige Name der Seite ist und Besucher wissen, was er bedeutet:"
+
 msgid "If this title is intentional and the first sentence says what the page is about:"
 msgstr "Wenn dieser Titel gewollt ist und der erste Satz sagt, worum es auf der Seite geht:"
 
@@ -387,6 +390,9 @@ msgstr "Vorschläge auf %s"
 
 msgid "Moved to Fix later. It stays on the to-do list."
 msgstr "Nach „Später beheben“ verschoben. Es bleibt auf der Aufgabenliste."
+
+msgid "BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames."
+msgstr "BEARS prüft den Inhalt von Individuelles-HTML-Blöcken noch nicht, nur eingebettete Frames."
 
 msgid "Automated checks cannot detect every accessibility issue."
 msgstr "Automatische Prüfungen können nicht jedes Barrierefreiheitsproblem erkennen."
@@ -489,8 +495,8 @@ msgstr "Warnung"
 msgid "Suggestion"
 msgstr "Vorschlag"
 
-msgid "In the post (%s)"
-msgstr "Im Beitrag (%s)"
+msgid "In the editor (%s)"
+msgstr "Im Editor (%s)"
 
 msgid "%1$d / %2$d · %3$s"
 msgstr "%1$d / %2$d · %3$s"
@@ -661,6 +667,15 @@ msgstr "Der KI-Dienst hat nicht rechtzeitig geantwortet (Zeitüberschreitung)."
 msgid "The AI request failed."
 msgstr "Die KI-Anfrage ist fehlgeschlagen."
 
+msgid "Suggest a name with AI"
+msgstr "Namen mit KI vorschlagen"
+
+msgid "The AI could not tell where this leads. Write the name yourself."
+msgstr "Die KI konnte nicht erkennen, wohin das führt. Bitte den Namen selbst eingeben."
+
+msgid "Writing a name…"
+msgstr "Name wird geschrieben…"
+
 msgid "Generating suggestion…"
 msgstr "Vorschlag wird erstellt …"
 
@@ -730,8 +745,8 @@ msgstr "Erneut"
 msgid "Take accessibility further"
 msgstr "Barrierefreiheit weiterdenken"
 
-msgid "AI can check what rules cannot: whether headings, links and images are clear in this context."
-msgstr "Die KI kann prüfen, was Regeln nicht können: ob Überschriften, Links und Bilder in diesem Zusammenhang verständlich sind."
+msgid "AI can check what rules cannot: whether headings and links are clear, and whether image descriptions are accurate."
+msgstr "KI kann prüfen, was Regeln nicht können: ob Überschriften und Links verständlich und die Bildbeschreibungen zutreffend sind."
 
 msgid "Start AI check"
 msgstr "KI-Prüfung starten"
@@ -1271,6 +1286,33 @@ msgid_plural "Empty header cells"
 msgstr[0] "Leere Kopfzelle"
 msgstr[1] "Leere Kopfzellen"
 
+msgid "Write the name of your site or organization:"
+msgstr "Gib den Namen deiner Website oder Organisation ein:"
+
+msgid "Saved to the image in the Media Library at once."
+msgstr "Wird sofort beim Bild in der Mediathek gespeichert."
+
+msgid "Save the logo text"
+msgstr "Logo-Text speichern"
+
+msgid "The logo text could not be saved."
+msgstr "Der Logo-Text konnte nicht gespeichert werden."
+
+msgid "Write the text first."
+msgstr "Gib zuerst den Text ein."
+
+msgid "The site logo has no text alternative"
+msgstr "Das Website-Logo hat keinen Alternativtext"
+
+msgid "The logo text does not name your site"
+msgstr "Der Logo-Text nennt deine Website nicht"
+
+msgid "Current text"
+msgstr "Aktueller Text"
+
+msgid "The logo usually links to the home page, and screen readers announce the link by the logo's text. It should be the name of the site."
+msgstr "Das Logo verlinkt meist auf die Startseite, und Screenreader sagen den Link mit dem Text des Logos an. Das sollte der Name der Website sein."
+
 msgid "Turn these lines into a numbered List block."
 msgstr "Wandle diese Zeilen in einen nummerierten Listen-Block um."
 
@@ -1373,6 +1415,48 @@ msgstr "Überschriften sollten nicht mehr als 120 Zeichen haben."
 
 msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should be concise within the proper structure."
 msgstr "Sehende Nutzer überfliegen Webseiten und achten auf große oder fette Überschriften. Screenreader-Nutzer brauchen Überschriften, um den Zusammenhang zu verstehen. Überschriften sollten knapp und richtig gegliedert sein."
+
+msgid "AI suggests a menu item from the address it opens."
+msgstr "Die KI schlägt anhand der Zieladresse einen Menüpunkt vor."
+
+msgid "Write a menu item that names the page it opens:"
+msgstr "Gib einen Menüpunkt ein, der die geöffnete Seite benennt:"
+
+msgid "For example: “Opening hours” instead of “More”."
+msgstr "Zum Beispiel: „Öffnungszeiten“ statt „Mehr“."
+
+msgid "Rename the menu item"
+msgstr "Menüpunkt umbenennen"
+
+msgid "Another item with this text goes to a different page."
+msgstr "Ein anderer Menüpunkt mit diesem Text führt auf eine andere Seite."
+
+msgid "This text still doesn't say where the link goes."
+msgstr "Dieser Text sagt noch immer nicht, wohin der Link führt."
+
+msgid "Write the new text first."
+msgstr "Gib zuerst den neuen Text ein."
+
+msgid "A menu item does not say where it goes"
+msgstr "Ein Menüpunkt sagt nicht, wohin er führt"
+
+msgid "A menu item shows a web address"
+msgstr "Ein Menüpunkt zeigt eine Webadresse"
+
+msgid "Two menu items with the same text go to different pages"
+msgstr "Zwei Menüpunkte mit gleichem Text führen zu verschiedenen Seiten"
+
+msgid "Screen reader users can't tell the two menu items apart."
+msgstr "Wer einen Screenreader nutzt, kann die beiden Menüpunkte nicht unterscheiden."
+
+msgid "Menu item"
+msgstr "Menüpunkt"
+
+msgid "Opens"
+msgstr "Öffnet"
+
+msgid "Screen reader users often jump from link to link and hear only the link text. A menu item should make sense on its own."
+msgstr "Wer einen Screenreader nutzt, springt oft von Link zu Link und hört nur den Linktext. Ein Menüpunkt sollte für sich verständlich sein."
 
 msgid "It starts by itself on the published page (not here in the editor). The player stays, so visitors can still start it."
 msgstr "Es startet auf der veröffentlichten Seite von selbst (nicht hier im Editor). Der Player bleibt, Besucher können es also selbst starten."
@@ -1685,6 +1769,57 @@ msgstr "Screenreader-Nutzer navigieren oft über eine Linkliste, ohne Zusammenha
 msgid "Current link text"
 msgstr "Aktueller Linktext"
 
+msgid "AI suggests a name from the address the icon opens."
+msgstr "Die KI schlägt anhand der Zieladresse des Symbols einen Namen vor."
+
+msgid "Write where this icon leads:"
+msgstr "Beschreibe, wohin dieses Symbol führt:"
+
+msgid "For example: “Our photo gallery”. The visitor sees the icon; screen readers read this text."
+msgstr "Zum Beispiel: „Unsere Fotogalerie“. Besucher sehen das Symbol, Screenreader lesen diesen Text vor."
+
+msgid "Name the icon"
+msgstr "Symbol benennen"
+
+msgid "Screen readers announce an icon link by its name. “Link” does not tell visitors where it goes."
+msgstr "Screenreader sagen einen Symbol-Link mit seinem Namen an. „Link“ sagt nicht, wohin er führt."
+
+msgid "Keep the area that holds the page content; the outlined one becomes an ordinary area."
+msgstr "Behalte den Bereich mit dem Seiteninhalt; der umrandete wird ein gewöhnlicher Bereich."
+
+msgid "The outlined area holds the page content."
+msgstr "Der umrandete Bereich enthält den Seiteninhalt."
+
+msgid "Make it an ordinary area"
+msgstr "Zu einem gewöhnlichen Bereich machen"
+
+msgid "Mark as main content"
+msgstr "Als Hauptinhalt kennzeichnen"
+
+msgid "Keyboard and screen reader users skip the header and menus by jumping to the main content. A page should have exactly one such area."
+msgstr "Wer Tastatur oder Screenreader nutzt, überspringt Kopfbereich und Menüs mit einem Sprung zum Hauptinhalt. Eine Seite sollte genau einen solchen Bereich haben."
+
+msgid "There is more than one main content area"
+msgstr "Es gibt mehr als einen Hauptinhaltsbereich"
+
+msgid "This template has no main content area"
+msgstr "Dieses Template hat keinen Hauptinhaltsbereich"
+
+msgid "Select the group that holds the content, then in the block settings, under Advanced, set HTML element to <main>."
+msgstr "Wähle die Gruppe mit dem Inhalt aus und setze in den Block-Einstellungen unter „Erweitert“ das HTML-Element auf <main>."
+
+msgid "Write the text of the search button:"
+msgstr "Gib den Text des Suchbuttons ein:"
+
+msgid "The button keeps showing the icon; screen readers read this text."
+msgstr "Der Button zeigt weiterhin das Symbol; Screenreader lesen diesen Text vor."
+
+msgid "Name the button"
+msgstr "Button benennen"
+
+msgid "Screen readers announce this only as “button”, so visitors don't know that it starts the search."
+msgstr "Screenreader sagen hier nur „Schalter“ an, sodass Besucher nicht wissen, dass er die Suche startet."
+
 msgid "No AI transcript: the audio is not in the Media Library."
 msgstr "Kein KI-Transkript: Das Audio ist nicht in der Mediathek."
 
@@ -1925,6 +2060,33 @@ msgstr "Inhaltssprache"
 msgid "The page language is announced to screen readers and is also the language BEARS uses for generated text alternatives. Check Settings → General → Site Language, or the post language in your multilingual plugin."
 msgstr "Die Seitensprache wird Screenreadern mitgeteilt und ist auch die Sprache, in der BEARS Textalternativen erzeugt. Prüfe Einstellungen → Allgemein → Sprache der Website oder die Beitragssprache in deinem Mehrsprachigkeits-Plugin."
 
+msgid "AI suggests a name from the items of this menu."
+msgstr "Die KI schlägt anhand der Menüpunkte einen Namen vor."
+
+msgid "Give this menu a name of its own:"
+msgstr "Gib diesem Menü einen eigenen Namen:"
+
+msgid "For example: “Main menu” or “Footer links”. Visitors don't see it; screen readers read it."
+msgstr "Zum Beispiel: „Hauptmenü“ oder „Links im Fußbereich“. Besucher sehen ihn nicht, Screenreader lesen ihn vor."
+
+msgid "Name the menu"
+msgstr "Menü benennen"
+
+msgid "Another menu already has this name."
+msgstr "Ein anderes Menü hat diesen Namen bereits."
+
+msgid "This menu has no name"
+msgstr "Dieses Menü hat keinen Namen"
+
+msgid "Two menus have the same name"
+msgstr "Zwei Menüs haben denselben Namen"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Screen readers list the menus of a page by their names. With different names, visitors can pick the one they need."
+msgstr "Screenreader listen die Menüs einer Seite nach ihren Namen auf. Mit verschiedenen Namen findet man das gesuchte."
+
 msgid "%s (recommended by AI)"
 msgstr "%s (von der KI empfohlen)"
 
@@ -2116,6 +2278,30 @@ msgstr "Aktueller Titel"
 msgid "The title is shown in the browser tab, in bookmarks and in search results, and screen readers announce it first. A clear title tells visitors where they are."
 msgstr "Der Titel erscheint im Browser-Tab, in Lesezeichen und in Suchergebnissen, und Screenreader lesen ihn zuerst vor. Ein klarer Titel sagt Besuchern, wo sie sind."
 
+msgid "The outlined area is the header of the page."
+msgstr "Der umrandete Bereich ist der Kopfbereich der Seite."
+
+msgid "The outlined area is the footer of the page."
+msgstr "Der umrandete Bereich ist der Fußbereich der Seite."
+
+msgid "Mark it as the header"
+msgstr "Als Kopfbereich kennzeichnen"
+
+msgid "Mark it as the footer"
+msgstr "Als Fußbereich kennzeichnen"
+
+msgid "The header is not marked as a header"
+msgstr "Der Kopfbereich ist nicht als solcher gekennzeichnet"
+
+msgid "The footer is not marked as a footer"
+msgstr "Der Fußbereich ist nicht als solcher gekennzeichnet"
+
+msgid "HTML element"
+msgstr "HTML-Element"
+
+msgid "Screen reader users can jump straight to the header and the footer when these are marked in the page's code."
+msgstr "Wer einen Screenreader nutzt, kann direkt zum Kopf- und Fußbereich springen, wenn diese im Code gekennzeichnet sind."
+
 msgid "Heading levels show the structure of the page, like a table of contents: H2 is a main section, H3 is part of an H2 section, H4 is part of an H3."
 msgstr "Überschriftenebenen zeigen die Gliederung der Seite wie ein Inhaltsverzeichnis: H2 ist ein Hauptabschnitt, H3 ein Teil eines H2-Abschnitts, H4 ein Teil eines H3-Abschnitts."
 
@@ -2145,6 +2331,9 @@ msgstr "Text"
 
 msgid "Media"
 msgstr "Medien"
+
+msgid "Page structure"
+msgstr "Seitenstruktur"
 
 msgid "Screen reader users won't know what the image shows."
 msgstr "Screenreader-Nutzer erfahren nicht, was das Bild zeigt."
@@ -2307,6 +2496,33 @@ msgstr "Dieser Text ist vielleicht schwer zu verstehen"
 
 msgid "Many readers struggle with long sentences and difficult words."
 msgstr "Viele Leser tun sich mit langen Sätzen und schwierigen Wörtern schwer."
+
+msgid "Screen reader users often hear only the menu item text."
+msgstr "Wer einen Screenreader nutzt, hört oft nur den Text des Menüpunkts."
+
+msgid "Screen reader users can't tell the menus apart."
+msgstr "Screenreader-Nutzer können die Menüs nicht unterscheiden."
+
+msgid "Screen reader users won't know where the logo link leads."
+msgstr "Screenreader-Nutzer erfahren nicht, wohin der Logo-Link führt."
+
+msgid "The search button has no name"
+msgstr "Der Suchbutton hat keinen Namen"
+
+msgid "Screen reader users can't tell what the button does."
+msgstr "Screenreader-Nutzer erfahren nicht, was der Button tut."
+
+msgid "A social icon does not say where it goes"
+msgstr "Ein Social-Symbol sagt nicht, wohin es führt"
+
+msgid "Screen reader users hear only \"link\"."
+msgstr "Screenreader-Nutzer hören nur „Link“."
+
+msgid "Keyboard and screen reader users can't skip straight to the content."
+msgstr "Wer Tastatur oder Screenreader nutzt, kann nicht direkt zum Inhalt springen."
+
+msgid "Screen reader users can't jump to it."
+msgstr "Screenreader-Nutzer können nicht dorthin springen."
 
 msgid "This text is very small"
 msgstr "Dieser Text ist sehr klein"

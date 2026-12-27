@@ -1,12 +1,8 @@
-import { useDispatch } from "@wordpress/data";
 import { clearHighlights } from "./HighlightBlock";
 
+/** Removes the outlines from the canvas while the panel is closed. */
 const CleanUpComponent = ({ iframeBody }) => {
-  const { unlockPostSaving } = useDispatch("core/editor");
-
   clearHighlights(iframeBody);
-
-  unlockPostSaving("problems-lock");
   return null;
 };
 

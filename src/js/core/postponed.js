@@ -5,9 +5,9 @@
  * issue is back in the queue.
  */
 import apiFetch from "@wordpress/api-fetch";
-import { select } from "@wordpress/data";
 import { useEffect, useState } from "@wordpress/element";
 import { settings } from "./settings";
+import { entityId, entityMarksPath, isLoadedPost } from "./entity";
 import { blockFingerprint } from "./registerExtensions";
 
 let marks = new Set(Array.isArray(settings.postponed) ? settings.postponed : []);
@@ -23,18 +23,28 @@ export const postponeKey = (problem) => {
 
 export const isPostponed = (problem) => marks.has(postponeKey(problem));
 
-let timer = null;
+const timers = new Map();
 const save = () => {
-  const postId = settings.postId || select("core/editor")?.getCurrentPostId?.();
-  if (!postId) return;
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    apiFetch({
-      path: `/${settings.ai.namespace}/postponed/${postId}`,
-      method: "POST",
-      data: { marks: [...marks].slice(-300) }, // newest last; old, unmatched marks fall off
-    }).catch(() => {}); // Best effort; kept in memory for this session anyway.
-  }, 800);
+  const id = entityId();
+  if (!id) return;
+  const data = { marks: [...marks].slice(-300) }; // newest last; old, unmatched marks fall off
+  clearTimeout(timers.get(id)); // per entity: switching templates must not drop a save
+  timers.set(
+    id,
+    setTimeout(() => {
+      apiFetch({
+        path: isLoadedPost(id) ? `/${settings.ai.namespace}/postponed/${id}` : entityMarksPath(id),
+        method: "POST",
+        data: isLoadedPost(id) ? data : { postponed: data.marks },
+      }).catch(() => {}); // Best effort; kept in memory for this session anyway.
+    }, 800),
+  );
+};
+
+/** Replaces the marks when another post or template is opened. */
+export const replacePostponed = (list) => {
+  marks = new Set(Array.isArray(list) ? list : []);
+  emit();
 };
 
 export const postpone = (problem) => {

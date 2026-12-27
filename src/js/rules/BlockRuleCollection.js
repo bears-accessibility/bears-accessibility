@@ -51,3 +51,13 @@ export { default as Abbreviations } from "./Abbreviations"; // WCAG 3.1.4 (AAA)
 export { default as SensoryInstructions } from "./SensoryInstructions"; // WCAG 1.3.3
 export { default as AudioTranscript } from "./AudioTranscript"; // WCAG 1.2.1
 export { default as ReadingLevel } from "./ReadingLevel"; // WCAG 3.1.5 (AAA)
+
+// 1.6 – site editor blocks. MainLandmark and TemplatePartArea run in templates
+// only; the others wherever their block appears.
+export { default as NavigationLinkText } from "./NavigationLinkText"; // WCAG 2.4.4
+export { default as NavigationName } from "./NavigationName"; // WCAG 1.3.1 / 2.4.1
+export { default as SiteLogoAlt } from "./SiteLogoAlt"; // WCAG 1.1.1
+export { default as SearchLabel } from "./SearchLabel"; // WCAG 4.1.2
+export { default as SocialLinkLabel } from "./SocialLinkLabel"; // WCAG 4.1.2
+export { default as MainLandmark } from "./MainLandmark"; // WCAG 2.4.1
+export { default as TemplatePartArea } from "./TemplatePartArea"; // WCAG 1.3.1

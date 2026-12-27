@@ -2,7 +2,7 @@
 
 The checks of BEARS, organized by WCAG 2.2 success criterion. Each check runs in the block editor, explains the problem in plain language and offers a fix that the editor approves. AI (optional, WordPress 7.0+) only adds suggestions; every check also works without it unless noted.
 
-Status as of **BEARS 1.5.0**. The version history is in the changelog (`readme.txt`).
+Status as of **BEARS 1.6.0**. The version history is in the changelog (`readme.txt`).
 
 - **Since:** the BEARS version in which the check first appeared (1.0 = rule-based base version, 1.1 = first version with the optional AI layer, 1.3 = rule-based checks from the WCAG checklist).
 - **Last extended:** the latest version that changed the check or its fix.
@@ -51,10 +51,26 @@ Status as of **BEARS 1.5.0**. The version history is in the changelog (`readme.t
 | 4.1.2 Name, Role, Value | A | Link or button without a real destination (`#`, no `href`) | LinkDestination | 1.3 | – | – |
 | 4.1.2 Name, Role, Value | A | Embedded content (`iframe` in a Custom HTML or Classic block) without a title; `core/embed` is handled by WordPress | EmbedTitle | 1.3 | – | – |
 
+## Site editor checks
+
+| WCAG | Level | What BEARS checks | BEARS rule | Since | Where it runs |
+|---|---|---|---|---|---|
+| 1.1.1 Non-text Content | A | Site logo whose text is generic or a file name, or missing with no site title | SiteLogoAlt | 1.6 | wherever the block is |
+| 1.3.1 Info and Relationships | A | Header / footer template part rendered as another HTML element | TemplatePartArea | 1.6 | site editor |
+| 2.4.1 Bypass Blocks | A | Template with no main content area, or more than one | MainLandmark | 1.6 | templates |
+| 2.4.1 Bypass Blocks | A | Several menus without names of their own | NavigationName | 1.6 | wherever the block is |
+| 2.4.4 Link Purpose (In Context) | A | Menu item with generic text, a web address, or the same text for different pages | NavigationLinkText | 1.6 | wherever the block is |
+| 4.1.2 Name, Role, Value | A | Search button whose text was deleted | SearchLabel | 1.6 | wherever the block is |
+| 4.1.2 Name, Role, Value | A | Social icon without a meaningful name | SocialLinkLabel | 1.6 | wherever the block is |
+
+## Where the checks run
+
+All checks run both on posts and pages and in the site editor, with these exceptions. Only on posts and pages: PageTitle, PageLanguage and HeadingStartAtH2. Only in the site editor: MainLandmark, TemplatePartArea.
+
 ## Planned
 
 The checks planned in 1.3 were added in 1.4. Ideas for new checks are welcome on GitHub.
 
 ## Out of scope
 
-BEARS works on post and page content in the block editor. Issues that come from the theme, templates, form plugins or hand-written HTML (`core/html` blocks) are not checked: for example page title, viewport, skip links, form labels, ARIA attributes in custom HTML.
+BEARS checks blocks in the block editor and the site editor. Not checked: hand-written HTML in Custom HTML blocks (apart from untitled frames), markup added by the theme's PHP files or by plugins (for example forms), and the viewport setting.

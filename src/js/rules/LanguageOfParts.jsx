@@ -236,5 +236,6 @@ export const PageLanguage = (block, iframeBody, ctx) => {
   };
 };
 PageLanguage.usesContext = true;
+PageLanguage.scope = ["content"];
 
 export default LanguageOfParts;

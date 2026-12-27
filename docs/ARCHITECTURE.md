@@ -200,8 +200,17 @@ The interface is translated into Hungarian (`hu_HU`) and German (`de_DE`, inform
 - **Saving is never blocked.** `PublishCheck.jsx`: pre-publish panel and a snackbar after updating a published post, both naming all remaining issues.
 - **AI requests:** one provider per attempt (`using_provider`), a retry without temperature when another model answered, "Check again" bypasses the response caches (`fresh`).
 - **Settings page:** status list, test result labels and plain explanations of provider errors (`Settings_Page::explain`).
-- **Site editor:** the panel only shows a note for templates (planned for 1.5).
+- **Site editor:** the panel only showed a note for templates (checked since 1.6).
+
+## Additions in 1.6.0
+
+- **Editor context** (`core/editorContext.js`): `wp_template`, `wp_template_part`, `wp_navigation` and `wp_block` are the "template" context, everything else "content". `readBlocks` also reads the inner blocks WordPress stores outside their parent (template parts, menus); for a page shown with its template only the post content is read.
+- **Rule scope:** `Rule.scope = ["content"]` or `["template"]`; no scope means both. `SearchForProblems` filters; rules get `ctx.editorContext`, `ctx.postType` and `ctx.site` (logo, menu titles, template part areas).
+- **Detection logic** of the site editor rules is in `core/templateChecks.js`: plain values in, verdict out.
+- **AI names** (`ai/NameSuggest.jsx`, task `short-name`): written in the language of the surrounding words (`core/nameContext.js`), the site language as fallback; a name that would leave the problem in place is rejected.
+- **AI check results** are stored per template as well, through the same `entity-marks` route.
+- **Marks** are stored per edited entity. The site editor uses the `entity-marks` REST route (post meta for posts, one option for theme templates).
 
 ## Uninstall
 
-`uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`), the `_bears_ai_audit`, `_bears_postponed` and `_bears_reviewed` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.
+`uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`, `bears_accessibility_template_marks`, `bears_accessibility_template_audits`), the `_bears_ai_audit`, `_bears_postponed` and `_bears_reviewed` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.

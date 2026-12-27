@@ -14,6 +14,7 @@ import AllClear from "./AllClear";
 import LaterList, { LaterLeft } from "./LaterList";
 import OtherTasks from "./OtherTasks";
 import { onMarked } from "./core/markEvents";
+import { isTemplateType } from "./core/editorContext";
 import { usePostponed, isPostponed, postpone, resumePostponed } from "./core/postponed";
 import { Button } from "@wordpress/components";
 import { STORE as AUDIT_STORE } from "./audit/store";
@@ -96,9 +97,9 @@ const SideBar = ({ iframeBody }) => {
 
   const observerRef = useRef(null);
 
-  const { lockPostSaving, unlockPostSaving } = useDispatch("core/editor");
-
-  const { problems: found, allBlocks, auditState, postTitle } = useProblems(iframeBody);
+  const { problems: found, allBlocks, auditState, postTitle, postType } = useProblems(iframeBody);
+  const template = isTemplateType(postType);
+  const customHtml = (allBlocks || []).some((b) => b.name === "core/html");
 
   // "Fix later": real issues the editor will deal with later. They leave the
   // card queue for this editing session only, but stay "to do" everywhere
@@ -155,12 +156,6 @@ const SideBar = ({ iframeBody }) => {
       }
     };
   }, [problems.length]);
-
-  // Saving is never blocked (since 1.3): editors keep every fix they made.
-  // Clear a lock left over from an older BEARS version.
-  useEffect(() => {
-    unlockPostSaving("problems-lock");
-  }, []);
 
   useEffect(() => {
     // Only the current card's block is outlined: clear everything first (also
@@ -420,14 +415,20 @@ const SideBar = ({ iframeBody }) => {
         <>
           <AllClear fixed={doneCount} dismissed={markedItems.length} />
           {isAiAvailable() ? (
-            <AuditPanel doc={auditDoc} aiCount={aiCount} langNote={langLine} promo />
-          ) : (
-            <MeaningUnavailable aiCount={aiCount} />
-          )}
+              <AuditPanel doc={auditDoc} aiCount={aiCount} langNote={langLine} promo />
+            ) : (
+              <MeaningUnavailable aiCount={aiCount} />
+            )}
         </>
       )}
 
       <DoneList fixed={fixedItems} marked={markedItems} />
+
+      {customHtml && (
+        <p className="bears-limits-note">
+          {__("BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames.", "bears-accessibility")}
+        </p>
+      )}
 
       {found.length === 0 && (
         <p className="bears-limits-note">

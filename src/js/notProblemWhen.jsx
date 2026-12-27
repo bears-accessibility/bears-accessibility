@@ -31,6 +31,10 @@ const WHEN = {
   "heading:not_heading": () => __("If this text really starts a new section:", "bears-accessibility"),
   "heading:should_be_heading": () => __("If it is only emphasis, not the start of a new section:", "bears-accessibility"),
   PossibleHeading: () => __("If it is only emphasis, not the start of a new section:", "bears-accessibility"),
+  TemplatePartArea: () => __("If a group around it is already marked as the header or footer:", "bears-accessibility"),
+  "menu:generic": () => __("If this is the real name of the page and visitors know what it means:", "bears-accessibility"),
+  "menu:url": () => __("If the address itself is the information, for example to write down or remember:", "bears-accessibility"),
+  "menu:duplicate": () => __("If these links lead to the same content at different addresses:", "bears-accessibility"),
   PageTitle: () => __("If this title is intentional and the first sentence says what the page is about:", "bears-accessibility"),
 };
 

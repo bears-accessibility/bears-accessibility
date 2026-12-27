@@ -8,6 +8,8 @@ import "./js/audit/store";
 import CleanUpComponent from "./js/CleanUpComponent";
 import SideBar from "./js/SideBar";
 import PublishCheck from "./js/PublishCheck";
+import { useEntityMarks } from "./js/useEntityMarks";
+import { isTemplateType } from "./js/core/editorContext";
 
 /** Body of the editor canvas iframe, or null (code editor, not loaded yet). */
 const findCanvasBody = () => {
@@ -72,22 +74,11 @@ const BearsAccessibilityRepairSystem = () => {
 
   const iframeBody = useCanvasBody(mode);
   const codeEditor = mode === "text";
-  // Templates, template parts, navigation: not checked yet (planned).
-  const isTemplate = /^wp_(template|template_part|navigation)$/.test(postType || "");
-
-  if (isTemplate) {
-    return (
-      <PluginSidebar name="bears-accessibility" title={__("BEARS Accessibility", "bears-accessibility")} icon={"universal-access-alt"}>
-        <p className="bears-code-editor-note">
-          {__("BEARS checks posts and pages. Checking templates and template parts is planned for a later version.", "bears-accessibility")}
-        </p>
-      </PluginSidebar>
-    );
-  }
+  const entity = useEntityMarks();
 
   return (
     <>
-    <PublishCheck iframeBody={iframeBody} />
+    {!isTemplateType(postType) && <PublishCheck iframeBody={iframeBody} />}
     <PluginSidebar
       name="bears-accessibility"
       title={__("BEARS Accessibility", "bears-accessibility")}
@@ -99,7 +90,7 @@ const BearsAccessibilityRepairSystem = () => {
         </p>
       )}
       {!codeEditor &&
-        ((isOpen && iframeBody && <SideBar iframeBody={iframeBody} />) ||
+        ((isOpen && iframeBody && <SideBar key={entity} iframeBody={iframeBody} />) ||
           (iframeBody && <CleanUpComponent iframeBody={iframeBody} />))}
     </PluginSidebar>
     </>

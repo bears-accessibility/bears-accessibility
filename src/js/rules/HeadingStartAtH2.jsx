@@ -56,5 +56,6 @@ const HeadingStartAtH2 = (block, iframeBody) => {
     block,
   };
 };
+HeadingStartAtH2.scope = ["content"];
 
 export default HeadingStartAtH2;

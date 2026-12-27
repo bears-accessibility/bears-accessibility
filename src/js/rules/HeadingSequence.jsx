@@ -52,12 +52,14 @@ const HeadingSequence = (block, iframeBody, context) => {
     previous = context.lastHeadingText ? { level: lastHeading, text: context.lastHeadingText } : null;
     let isInvalid = false;
 
-    if (lastHeading === 1 && currentHeading !== 2) {
+    if (lastHeading === null) {
+      // First heading of a template (part): nothing to compare it with.
+    } else if (lastHeading === 1 && currentHeading !== 2) {
       correctHeading = 2;
       isInvalid = true;
     }
 
-    if (currentHeading - lastHeading > 1) {
+    if (lastHeading !== null && currentHeading - lastHeading > 1) {
       correctHeading = lastHeading + 1;
       isInvalid = true;
     }

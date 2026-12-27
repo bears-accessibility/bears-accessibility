@@ -68,6 +68,13 @@ export const textStretches = (allBlocks, parentOf, textOf) => {
       current = { blocks: [], words: 0, units: 0, level: block.attributes?.level || 2 };
       continue;
     }
+    // In a template, WordPress puts other content here: the text before and
+    // after it is not one running stretch.
+    if (["core/post-content", "core/query", "core/template-part"].includes(block.name)) {
+      stretches.push(current);
+      current = { blocks: [], words: 0, units: 0, level: current.level };
+      continue;
+    }
     if (block.name !== "core/paragraph" && block.name !== "core/list-item") continue;
     // A collapsible section (e.g. a Transcript) is not running text: it does
     // not count, and no heading goes inside it.

@@ -14,6 +14,7 @@ export const CATEGORIES = {
   tables: __("Tables", "bears-accessibility"),
   text: __("Text", "bears-accessibility"),
   media: __("Media", "bears-accessibility"),
+  structure: __("Page structure", "bears-accessibility"),
 };
 
 const IMPACT_IMAGE = __("Screen reader users won't know what the image shows.", "bears-accessibility");
@@ -228,6 +229,55 @@ export const RULE_META = {
     level: "AAA",
     title: __("This text may be hard to understand", "bears-accessibility"),
     impact: __("Many readers struggle with long sentences and difficult words.", "bears-accessibility"),
+  },
+  NavigationLinkText: {
+    category: "links",
+    wcag: "2.4.4",
+    level: "A",
+    impact: __("Screen reader users often hear only the menu item text.", "bears-accessibility"),
+    title: __("A menu item does not say where it goes", "bears-accessibility"),
+  },
+  NavigationName: {
+    category: "structure",
+    wcag: "2.4.1",
+    level: "A",
+    title: __("This menu has no name", "bears-accessibility"),
+    impact: __("Screen reader users can't tell the menus apart.", "bears-accessibility"),
+  },
+  SiteLogoAlt: {
+    category: "images",
+    wcag: "1.1.1",
+    level: "A",
+    title: __("The logo text does not name your site", "bears-accessibility"),
+    impact: __("Screen reader users won't know where the logo link leads.", "bears-accessibility"),
+  },
+  SearchLabel: {
+    category: "buttons",
+    wcag: "4.1.2",
+    level: "A",
+    title: __("The search button has no name", "bears-accessibility"),
+    impact: __("Screen reader users can't tell what the button does.", "bears-accessibility"),
+  },
+  SocialLinkLabel: {
+    category: "links",
+    wcag: "4.1.2",
+    level: "A",
+    title: __("A social icon does not say where it goes", "bears-accessibility"),
+    impact: __("Screen reader users hear only \"link\".", "bears-accessibility"),
+  },
+  MainLandmark: {
+    category: "structure",
+    wcag: "2.4.1",
+    level: "A",
+    title: __("This template has no main content area", "bears-accessibility"),
+    impact: __("Keyboard and screen reader users can't skip straight to the content.", "bears-accessibility"),
+  },
+  TemplatePartArea: {
+    category: "structure",
+    wcag: "1.3.1",
+    level: "A",
+    title: __("The header is not marked as a header", "bears-accessibility"),
+    impact: __("Screen reader users can't jump to it.", "bears-accessibility"),
   },
   SmallFontSize: {
     category: "text",

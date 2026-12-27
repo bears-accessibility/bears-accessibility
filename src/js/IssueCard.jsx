@@ -52,6 +52,19 @@ const wcagUrl = (sc) => `https://www.w3.org/WAI/WCAG22/quickref/#${
     "2.4.6": "headings-and-labels",
     "3.1.1": "language-of-page",
     "3.1.2": "language-of-parts",
+    "1.2.1": "audio-only-and-video-only-prerecorded",
+    "1.2.2": "captions-prerecorded",
+    "1.3.3": "sensory-characteristics",
+    "1.4.2": "audio-control",
+    "1.4.5": "images-of-text",
+    "1.4.8": "visual-presentation",
+    "1.4.11": "non-text-contrast",
+    "2.2.2": "pause-stop-hide",
+    "2.4.1": "bypass-blocks",
+    "2.4.2": "page-titled",
+    "3.1.4": "abbreviations",
+    "3.1.5": "reading-level",
+    "4.1.2": "name-role-value",
   }[sc] || ""
 }`;
 
@@ -101,7 +114,7 @@ const ContextPreview = ({ problem }) => {
       <span className="bears-context__label">
         {sprintf(
           /* translators: %s: block type, e.g. Paragraph */
-          __("In the post (%s)", "bears-accessibility"),
+          __("In the editor (%s)", "bears-accessibility"),
           typeTitle,
         )}
       </span>

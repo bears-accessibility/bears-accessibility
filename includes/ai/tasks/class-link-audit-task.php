@@ -25,7 +25,7 @@ final class Link_Audit_Task extends Task {
 	}
 
 	public function version(): string {
-		return '8';
+		return '10';
 	}
 
 	public function system_instruction(): string {
@@ -59,6 +59,7 @@ For "improve"/"fail" choose ONE fix:
   - NEVER repeat words (or inflected forms / compounds of words) that are already outside the link. Wrong: "Az időpontfoglalás részleteiért [[időpontfoglalás részleteiért]]."
     Right: "Az időpontfoglalás részleteiért [[látogass el a foglalási oldalra]]." anchor = "".
 Before answering, check every word of a "replace" suggestion against the paragraph: if the word or its stem already occurs outside [[ ]], choose "relink" or "rewrite" instead.
+Items with hint "menu" are entries of a navigation menu, not links in a sentence. A short name of the destination page ("News", "Contact", "Opening hours") is "ok". Report one only if the name does not tell which page it opens; the fix is then always "replace" with a short menu name (1-4 words) in the language of the other menu items. If the destination is unknown, leave the suggestion empty; never suggest a vague word.
 Never propose any text listed in "rejected_before" again.
 If an item has "required_fix", you MUST use exactly that fix for it.
 The "reason" field (one short sentence for the editor) is written in the EXPLANATION LANGUAGE given in the prompt; suggestion and anchor are always in the TARGET LANGUAGE (anchor is copied from the page).

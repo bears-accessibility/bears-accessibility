@@ -20,6 +20,8 @@ function bears_accessibility_uninstall_site() {
 	delete_option( 'bears_accessibility_ai' );
 	delete_option( 'bears_accessibility_ai_learned_models' );
 	delete_option( 'bears_accessibility_no_temperature' );
+	delete_option( 'bears_accessibility_template_marks' );
+	delete_option( 'bears_accessibility_template_audits' );
 
 	// Stored AI check results (one meta row per post).
 	delete_post_meta_by_key( '_bears_ai_audit' );

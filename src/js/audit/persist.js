@@ -13,6 +13,7 @@
  */
 import apiFetch from "@wordpress/api-fetch";
 import { settings } from "../core/settings";
+import { entityMarksPath } from "../core/entity";
 
 /**
  * The "reason" of a result is written in the admin language of whoever ran the
@@ -97,23 +98,29 @@ export const buildSnapshot = (state, collected, imageKeys = []) => {
   return { audits, dismissed, ui: settings.lang?.ui || "" };
 };
 
-let timer = null;
-let lastSent = "";
+const timers = new Map();
+const lastSent = new Map();
 
-/** Debounced save; skips identical snapshots. */
-export const saveSnapshot = (snapshot) => {
-  if (!settings.postId) return;
+/**
+ * Debounced save for a post (ID) or a template ("theme//slug"); skips
+ * identical snapshots.
+ */
+export const saveSnapshot = (entity, snapshot) => {
+  if (!entity) return;
   const body = JSON.stringify(snapshot);
-  if (body === lastSent) return;
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    lastSent = body;
-    apiFetch({
-      path: `/${settings.ai.namespace}/audit-cache/${settings.postId}`,
-      method: "POST",
-      data: snapshot,
-    }).catch(() => {
-      lastSent = ""; // Best effort: try again with the next change.
-    });
-  }, 1500);
+  if (body === lastSent.get(entity)) return;
+  clearTimeout(timers.get(entity)); // per entity: a switch must not drop a save
+  timers.set(
+    entity,
+    setTimeout(() => {
+      lastSent.set(entity, body);
+      apiFetch(
+        /^\d+$/.test(entity)
+          ? { path: `/${settings.ai.namespace}/audit-cache/${entity}`, method: "POST", data: snapshot }
+          : { path: entityMarksPath(entity), method: "POST", data: { audit: snapshot } },
+      ).catch(() => {
+        lastSent.delete(entity); // Best effort: try again with the next change.
+      });
+    }, 1500),
+  );
 };

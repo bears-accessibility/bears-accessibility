@@ -4,7 +4,7 @@
  *   POST /bears-accessibility/v1/ai/{task}
  *
  * Tasks: alt-text, alt-shorten, table-caption, header-cells, page-title,
- *        section-headings, abbreviation, sensory-rewrite, simplify (on demand, one item)
+ *        section-headings, abbreviation, sensory-rewrite, simplify, short-name (on demand, one item)
  *        audit-links, audit-headings, audit-language, audit-tables (batch)
  *
  * @package Bears\Accessibility
@@ -44,6 +44,7 @@ final class Rest_Controller {
 			new Tasks\Simplify_Task(),
 			new Tasks\Plain_Summary_Task(),
 			new Tasks\Transcript_Task(),
+			new Tasks\Short_Name_Task(),
 		);
 
 		/**
@@ -89,6 +90,24 @@ final class Rest_Controller {
 			)
 		);
 
+		// Marks of the post or template open in the site editor.
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/entity-marks',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'get_entity_marks' ),
+					'permission_callback' => array( $this, 'can_use_entity' ),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'save_entity_marks' ),
+					'permission_callback' => array( $this, 'can_use_entity' ),
+				),
+			)
+		);
+
 		// "Not a problem" marks of rule-based checks (decisions, saved at once).
 		register_rest_route(
 			self::NAMESPACE_V1,
@@ -116,6 +135,119 @@ final class Rest_Controller {
 		);
 	}
 
+	/** Option with the marks of site editor entities that are not posts ("theme//header"). */
+	const TEMPLATE_MARKS_OPTION = 'bears_accessibility_template_marks';
+
+	/** Option with the stored page check results of templates and template parts. */
+	const TEMPLATE_AUDITS_OPTION = 'bears_accessibility_template_audits';
+
+	/** Numeric IDs are posts; anything else is a theme template or template part. */
+	public function can_use_entity( WP_REST_Request $request ) {
+		$entity = (string) $request['entity'];
+		if ( ctype_digit( $entity ) ) {
+			return current_user_can( 'edit_post', (int) $entity );
+		}
+		return current_user_can( 'edit_theme_options' );
+	}
+
+	/** Marks of what the site editor has open: it switches entities without a page load. */
+	public function get_entity_marks( WP_REST_Request $request ) {
+		$entity = (string) $request['entity'];
+		if ( ctype_digit( $entity ) ) {
+			$id    = (int) $entity;
+			$audit = self::audit_cache( $id );
+			$marks = array(
+				'reviewed'  => self::reviewed( $id ),
+				'postponed' => self::postponed( $id ),
+				'dismissed' => $audit['dismissed'] ?? array(),
+				'audit'     => $audit,
+			);
+		} else {
+			$all    = (array) get_option( self::TEMPLATE_MARKS_OPTION, array() );
+			$marks  = (array) ( $all[ $entity ] ?? array() );
+			$audits = (array) get_option( self::TEMPLATE_AUDITS_OPTION, array() );
+
+			$marks['audit'] = $audits[ $entity ] ?? null;
+		}
+		return new WP_REST_Response( (object) $marks, 200 );
+	}
+
+	/** Saves whichever of the three lists is sent. */
+	public function save_entity_marks( WP_REST_Request $request ) {
+		$entity = (string) $request['entity'];
+		$data   = (array) $request->get_json_params();
+		$limits = array(
+			'reviewed'  => 500,
+			'postponed' => 300,
+			'dismissed' => 500,
+		);
+		$lists  = array();
+		foreach ( $limits as $kind => $limit ) {
+			if ( isset( $data[ $kind ] ) && is_array( $data[ $kind ] ) ) {
+				$lists[ $kind ] = self::clean_marks( $data[ $kind ], $limit );
+			}
+		}
+
+		if ( ctype_digit( $entity ) ) {
+			$id = (int) $entity;
+			if ( ! get_post( $id ) ) {
+				return new WP_Error( 'bears_bad_entity', 'Invalid post', array( 'status' => 400 ) );
+			}
+			if ( isset( $lists['reviewed'] ) ) {
+				self::store_marks( $id, self::REVIEWED_META, $lists['reviewed'] );
+			}
+			if ( isset( $lists['postponed'] ) ) {
+				self::store_marks( $id, self::POSTPONED_META, $lists['postponed'] );
+			}
+			if ( isset( $lists['dismissed'] ) ) {
+				$audit              = self::audit_cache( $id ) ?? array(
+					'v'      => self::AUDIT_FORMAT,
+					'audits' => array(),
+				);
+				$audit['dismissed'] = $lists['dismissed'];
+				update_post_meta( $id, self::AUDIT_META, wp_slash( wp_json_encode( $audit ) ) );
+			}
+		} else {
+			if ( strlen( $entity ) > 200 ) {
+				return new WP_Error( 'bears_bad_entity', 'Invalid template', array( 'status' => 400 ) );
+			}
+			$all            = (array) get_option( self::TEMPLATE_MARKS_OPTION, array() );
+			$all[ $entity ] = array_filter( array_merge( (array) ( $all[ $entity ] ?? array() ), $lists ) );
+			update_option( self::TEMPLATE_MARKS_OPTION, array_filter( $all ), false );
+
+			if ( isset( $data['audit'] ) && is_array( $data['audit'] ) ) {
+				$snapshot = self::audit_snapshot( $data['audit'] );
+				if ( is_wp_error( $snapshot ) ) {
+					return $snapshot;
+				}
+				// Dismissals of a template live in the marks option above.
+				$snapshot['dismissed'] = array();
+				$audits                = (array) get_option( self::TEMPLATE_AUDITS_OPTION, array() );
+				$audits[ $entity ]     = $snapshot;
+				update_option( self::TEMPLATE_AUDITS_OPTION, $audits, false );
+			}
+		}
+		return new WP_REST_Response( array( 'saved' => true ), 200 );
+	}
+
+	private static function clean_marks( array $list, int $limit ): array {
+		$marks = array();
+		foreach ( $list as $mark ) {
+			if ( is_string( $mark ) && '' !== $mark ) {
+				$marks[] = mb_substr( sanitize_text_field( $mark ), 0, 200 );
+			}
+		}
+		return array_slice( array_values( array_unique( $marks ) ), -$limit );
+	}
+
+	private static function store_marks( int $post_id, string $meta_key, array $marks ) {
+		if ( $marks ) {
+			update_post_meta( $post_id, $meta_key, wp_slash( wp_json_encode( $marks ) ) );
+		} else {
+			delete_post_meta( $post_id, $meta_key );
+		}
+	}
+
 	/** Post meta key of the "Fix later" marks (rule + block content fingerprint). */
 	const POSTPONED_META = '_bears_postponed';
 
@@ -139,18 +271,8 @@ final class Rest_Controller {
 		if ( ! get_post( $post_id ) ) {
 			return new WP_Error( 'bears_bad_postponed', 'Invalid post', array( 'status' => 400 ) );
 		}
-		$marks = array();
-		foreach ( (array) ( $data['marks'] ?? array() ) as $mark ) {
-			if ( is_string( $mark ) && '' !== $mark ) {
-				$marks[] = mb_substr( sanitize_text_field( $mark ), 0, 200 );
-			}
-		}
-		$marks = array_slice( array_values( array_unique( $marks ) ), -$limit );
-		if ( $marks ) {
-			update_post_meta( $post_id, $meta_key, wp_slash( wp_json_encode( $marks ) ) );
-		} else {
-			delete_post_meta( $post_id, $meta_key );
-		}
+		$marks = self::clean_marks( (array) ( $data['marks'] ?? array() ), $limit );
+		self::store_marks( $post_id, $meta_key, $marks );
 		return new WP_REST_Response( array( 'saved' => count( $marks ) ), 200 );
 	}
 
@@ -190,6 +312,16 @@ final class Rest_Controller {
 		if ( ! is_array( $data ) || ! get_post( $post_id ) ) {
 			return new WP_Error( 'bears_bad_audit_cache', 'Invalid data', array( 'status' => 400 ) );
 		}
+		$snapshot = self::audit_snapshot( $data );
+		if ( is_wp_error( $snapshot ) ) {
+			return $snapshot;
+		}
+		update_post_meta( $post_id, self::AUDIT_META, wp_slash( wp_json_encode( $snapshot ) ) );
+		return new WP_REST_Response( array( 'saved' => true ), 200 );
+	}
+
+	/** @return array|WP_Error The snapshot in its stored form. */
+	private static function audit_snapshot( array $data ) {
 		$snapshot = array(
 			'v'         => self::AUDIT_FORMAT,
 			'savedAt'   => time(),
@@ -202,8 +334,7 @@ final class Rest_Controller {
 		if ( ! $json || strlen( $json ) > 300000 ) {
 			return new WP_Error( 'bears_audit_cache_too_large', 'Too large', array( 'status' => 413 ) );
 		}
-		update_post_meta( $post_id, self::AUDIT_META, wp_slash( $json ) );
-		return new WP_REST_Response( array( 'saved' => true ), 200 );
+		return $snapshot;
 	}
 
 	/** Stored snapshot for the editor, or null. */

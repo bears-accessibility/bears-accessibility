@@ -113,6 +113,7 @@ const checkedAt = (seconds) => {
 const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
   const { setRun, setResults } = useDispatch(STORE);
   const auditState = useSelect((select) => select(STORE).getState(), []);
+  const entity = useSelect((select) => select("core/editor").getCurrentPostId?.(), []);
   const collected = useMemo(() => collectAll(doc), [doc]);
 
   // force: "Check again" re-sends every item (e.g. after the admin language
@@ -207,13 +208,21 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
   // Keep the results for the next editor load (only once this session did something).
   const initialDismissed = useRef(Object.keys(auditState.dismissed || {}).length);
   useEffect(() => {
+    // Stored results still loading: the dismissals that arrive are not a change.
+    if (!auditState.ready || auditState.entity !== String(entity || "")) {
+      initialDismissed.current = null;
+      return;
+    }
+    if (initialDismissed.current === null) {
+      initialDismissed.current = Object.keys(auditState.dismissed || {}).length;
+    }
     const touched =
       runs.some((r) => r.status === "done") ||
       Object.keys(auditState.results?.images || {}).length > 0 ||
       Object.keys(auditState.dismissed || {}).length !== initialDismissed.current;
     if (touched) {
       const imageKeys = doc.allBlocks.filter((b) => IMAGE_BLOCKS.includes(b.name)).map((b) => imageKey(b, doc));
-      saveSnapshot(buildSnapshot(auditState, collected, imageKeys));
+      saveSnapshot(auditState.entity, buildSnapshot(auditState, collected, imageKeys));
     }
   }, [auditState, collected]);
   const busy = runs.some((r) => r.status === "running");
@@ -266,7 +275,7 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
         )
       : __("No issues found", "bears-accessibility");
     // Results kept from an earlier editing session: say when that check ran.
-    if (!runs.length) when = checkedAt(settings.auditCache?.savedAt);
+    if (!runs.length) when = checkedAt(auditState.restoredAt);
     button = { label: __("Recheck", "bears-accessibility"), onClick: () => startCheck(true) };
   }
 
@@ -280,7 +289,7 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
         </p>
         <p>
           {__(
-            "AI can check what rules cannot: whether headings, links and images are clear in this context.",
+            "AI can check what rules cannot: whether headings and links are clear, and whether image descriptions are accurate.",
             "bears-accessibility",
           )}
         </p>

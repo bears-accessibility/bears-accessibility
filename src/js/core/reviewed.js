@@ -10,9 +10,9 @@
  * still read, so nothing is lost; "Show again" removes both.
  */
 import apiFetch from "@wordpress/api-fetch";
-import { select } from "@wordpress/data";
 import { useEffect, useState } from "@wordpress/element";
 import { settings } from "./settings";
+import { entityId, entityMarksPath, isLoadedPost } from "./entity";
 import { blockFingerprint, REVIEWED_ATTR } from "./registerExtensions";
 
 let marks = new Set(Array.isArray(settings.reviewed) ? settings.reviewed : []);
@@ -29,18 +29,28 @@ const blockMarks = (block) => {
   return Array.isArray(v) ? v : [];
 };
 
-let timer = null;
+const timers = new Map();
 const save = () => {
-  const postId = settings.postId || select("core/editor")?.getCurrentPostId?.();
-  if (!postId) return;
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    apiFetch({
-      path: `/${settings.ai.namespace}/reviewed/${postId}`,
-      method: "POST",
-      data: { marks: [...marks].slice(-500) },
-    }).catch(() => {}); // Best effort; kept in memory for this session anyway.
-  }, 600);
+  const id = entityId();
+  if (!id) return;
+  const data = { marks: [...marks].slice(-500) }; // newest last; old, unmatched marks fall off
+  clearTimeout(timers.get(id)); // per entity: switching templates must not drop a save
+  timers.set(
+    id,
+    setTimeout(() => {
+      apiFetch({
+        path: isLoadedPost(id) ? `/${settings.ai.namespace}/reviewed/${id}` : entityMarksPath(id),
+        method: "POST",
+        data: isLoadedPost(id) ? data : { reviewed: data.marks },
+      }).catch(() => {}); // Best effort; kept in memory for this session anyway.
+    }, 600),
+  );
+};
+
+/** Replaces the marks when another post or template is opened. */
+export const replaceReviewed = (list) => {
+  marks = new Set(Array.isArray(list) ? list : []);
+  emit();
 };
 
 /** Is this rule marked "not a problem" for this exact block content? */

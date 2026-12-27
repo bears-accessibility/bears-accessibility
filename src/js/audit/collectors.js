@@ -37,8 +37,36 @@ export const collectLinkItems = (doc) => {
     });
     hashes[link.id] = link.hash;
   }
+  // Menu items are links too, but their text is a block attribute.
+  for (const item of menuItems(doc)) {
+    items.push(item.request);
+    hashes[item.request.id] = item.hash;
+  }
   return { items, hashes };
 };
+
+export const menuItemId = (block) => `${block.clientId}|nav`;
+export const menuItemHash = (block) =>
+  hash([toPlainText(block.attributes?.label).trim(), block.attributes?.url || "", "menu"]);
+
+const menuItems = (doc) =>
+  doc.allBlocks
+    .filter((b) => b.name === "core/navigation-link" || b.name === "core/navigation-submenu")
+    .map((block) => {
+      const text = toPlainText(block.attributes?.label).trim();
+      return {
+        hash: menuItemHash(block),
+        request: {
+          id: menuItemId(block),
+          text,
+          href: block.attributes?.url || "",
+          sentence: `[[${text}]]`,
+          heading: "",
+          hint: "menu",
+        },
+      };
+    })
+    .filter((item) => item.request.text);
 
 /* ---------- R3: headings + paragraphs that look like headings ---------- */
 

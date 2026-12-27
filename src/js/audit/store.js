@@ -13,6 +13,10 @@ import { emitMarked } from "../core/markEvents";
 export const STORE = "bears-accessibility/audit";
 
 const DEFAULT_STATE = {
+  // What the results belong to, and whether its stored ones have arrived:
+  // nothing is saved before that, so a switch cannot overwrite them.
+  entity: String(settings.postId || ""),
+  ready: !!settings.postId,
   runs: {},
   results: {},
   // From the last stored check of this post (by content hash), see persist.js.
@@ -39,6 +43,18 @@ const reducer = (state = DEFAULT_STATE, action) => {
         ...state,
         results: { ...state.results, images: { ...(state.results.images || {}), [action.key]: action.result } },
       };
+    case "OPEN_ENTITY":
+      return { ...DEFAULT_STATE, entity: action.entity, ready: false, restored: {}, restoredAt: 0, dismissed: {} };
+    case "RESTORE_ENTITY":
+      return {
+        ...state,
+        ready: true,
+        restored: restoredFromCache(action.cache),
+        restoredAt: action.cache?.savedAt || 0,
+        dismissed: dismissedFromCache({ dismissed: action.dismissed }),
+      };
+    case "SET_DISMISSED":
+      return { ...state, dismissed: action.dismissed };
     case "DISMISS":
       // The value is a short label (what was marked) for the "not a problem" list.
       return { ...state, dismissed: { ...state.dismissed, [action.key]: action.label || true } };
@@ -60,6 +76,9 @@ const actions = {
     return { type: "DISMISS", key, label };
   },
   undismiss: (key) => ({ type: "UNDISMISS", key }),
+  /** Another post or template was opened in the site editor. */
+  openEntity: (entity) => ({ type: "OPEN_ENTITY", entity: String(entity) }),
+  restoreEntity: (cache, dismissed) => ({ type: "RESTORE_ENTITY", cache, dismissed }),
   setImageResult: (key, result) => ({ type: "SET_IMAGE_RESULT", key, result }),
 };
 

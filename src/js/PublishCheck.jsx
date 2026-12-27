@@ -14,6 +14,7 @@ import { useProblems } from "./useProblems";
 import SearchForProblems from "./SearchForProblems";
 import { STORE as AUDIT_STORE } from "./audit/store";
 import { SEVERITY } from "./core/settings";
+import { readBlocks, readSite } from "./core/editorContext";
 
 const SIDEBAR = "bears-accessibility/bears-accessibility";
 
@@ -26,18 +27,20 @@ const openBears = () => {
   setTimeout(() => window.dispatchEvent(new window.CustomEvent("bears:focus-first")), 300);
 };
 
-const flatten = (blocks) => (blocks || []).flatMap((b) => [b, ...flatten(b.innerBlocks)]);
-
 /** { total, errors } of everything still to do. */
 const countsNow = (iframeBody) => {
   if (!iframeBody) return { total: 0, errors: 0 };
+  const postType = select("core/editor").getCurrentPostType?.();
+  const blocks = readBlocks(select, postType);
   const problems = SearchForProblems(
-    flatten(select("core/block-editor").getBlocks()),
+    blocks,
     iframeBody,
     select("core/block-editor").getSettings(),
     {
       auditState: select(AUDIT_STORE).getState(),
       postTitle: select("core/editor").getEditedPostAttribute("title") || "",
+      postType,
+      site: JSON.parse(readSite(select, blocks)),
     },
   );
   return { total: problems.length, errors: problems.filter((p) => p.severity === SEVERITY.ERROR).length };

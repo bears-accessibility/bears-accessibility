@@ -4,7 +4,7 @@ Tags: accessibility, wcag, alt text, block editor, ai
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Helps you make your content accessible while you write: finds problems, explains
 
 == Description ==
 
-BEARS helps you make your posts and pages accessible **while you write them** in the block editor. It explains each problem in plain language and fixes it with one click – no accessibility expertise needed.
+BEARS helps you make your posts, pages and site templates accessible **while you edit them** in the block editor and the site editor. It explains each problem in plain language and fixes it with one click – no accessibility expertise needed.
 
 * **Finds problems as you write** – missing alternative texts, low contrast, empty table headers, unclear link texts, skipped headings and more, each mapped to WCAG 2.2.
 * **Fixes them in the content** – every fix shows a preview and is applied with one click; it stays in the post, nothing is added to the published page.
@@ -31,8 +31,9 @@ BEARS supports accessibility work; it does not replace an expert review or testi
 * **Buttons and links** – buttons that are hard to see against the page, links and buttons without an address.
 * **Media** – audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs, autoplaying videos), videos without captions, audio without a transcript, embedded content without a title.
 * **Language** – passages in another language without language markup, page language mismatch.
+* **Site editor** – in templates, template parts, menus and patterns: unclear menu items, menus without names of their own, the site logo's text, the search button, social icons, the main content area, header and footer.
 
-Each check is mapped to a WCAG 2.2 success criterion, which you can read in the card's details.
+Each check is mapped to a WCAG 2.2 success criterion, which you can read in the card's details. The content of Custom HTML blocks is not checked yet, apart from embedded frames.
 
 = How it works =
 
@@ -123,7 +124,7 @@ Yes. Open the post in the block editor and BEARS checks it right away.
 
 When an AI feature is used, BEARS sends the data needed for that single check to the AI provider the site administrator set up in WordPress (Settings → Connectors), through the WordPress AI Client. BEARS does not contact any service by itself and does not choose the provider.
 
-Data sent, depending on the check: the image (a resized copy) with its caption, media library title and description and nearby text (alternative text); link texts, link targets and the paragraph around them (link texts); headings and a short excerpt of the text below them (headings); paragraphs that may contain foreign-language passages (language markup); the first rows of a table (table header and caption); the values of a column with an empty header cell (header text); the beginning of the post text (page title); the paragraphs of a long text without headings (headings); the paragraph with an abbreviation (full form); the sentence with an instruction relying on color or position and its paragraph (name of the thing); a hard-to-read paragraph (clearer version); the audio file from the Media Library with its caption (transcript, only with a model that accepts audio).
+Data sent, depending on the check: the image (a resized copy) with its caption, media library title and description and nearby text (alternative text); link texts, link targets and the paragraph around them (link texts); headings and a short excerpt of the text below them (headings); paragraphs that may contain foreign-language passages (language markup); the first rows of a table (table header and caption); the values of a column with an empty header cell (header text); the beginning of the post text (page title); the paragraphs of a long text without headings (headings); the paragraph with an abbreviation (full form); the sentence with an instruction relying on color or position and its paragraph (name of the thing); a hard-to-read paragraph (clearer version); for a menu item, social icon or menu name: its current text, address, the title of the linked page on this site, the other menu items and nearby text; the audio file from the Media Library with its caption (transcript, only with a model that accepts audio).
 
 The provider's terms of use and privacy policy apply, for example for Google Gemini: https://ai.google.dev/gemini-api/terms and https://policies.google.com/privacy , for OpenAI: https://openai.com/policies/terms-of-use and https://openai.com/policies/privacy-policy , for Anthropic: https://www.anthropic.com/legal/commercial-terms and https://www.anthropic.com/legal/privacy
 
@@ -138,6 +139,16 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.6.0 =
+* Site editor: BEARS now checks templates, template parts, menus and synced patterns.
+* New checks: menu items that do not say where they go, several menus without names of their own, a site logo whose text does not name the site, a search button without text, social icons without a meaningful name, a template without exactly one main content area, and a header or footer not marked as such.
+* The AI check of the whole page also works in the site editor, including menu items, and its results are kept for each template.
+* AI can suggest a name for a menu item, a social icon or a menu, in the language of the words around it.
+* A new name that still does not say where a link goes is not accepted.
+* In templates, checks that only make sense for a post or page (page title, language of page, starting at H2) are left out, and heading levels are not guessed across content that WordPress fills in.
+* A page shown together with its template is checked for its own content only.
+* "Why it matters" links to the matching WCAG quick reference entry for every check.
 
 = 1.5.0 =
 * German: the interface is translated (informal "du"; formal German sites get the same texts), and the word lists and the reading level check (Amstad formula) work for German content too.

@@ -11,7 +11,7 @@ A WordPress plugin that helps editors make their content accessible while they w
 
 BEARS supports accessibility work; it does not replace an expert review or testing with assistive technology.
 
-Version: **1.5.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
+Version: **1.6.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
 
 ## What it checks
 

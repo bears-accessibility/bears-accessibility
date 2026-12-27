@@ -10,12 +10,13 @@ import { sortBySeverity } from "./core/settings";
 import { onGifChecked } from "./core/gifCheck";
 import { onRecheck } from "./core/recheck";
 import { useReviewedVersion } from "./core/reviewed";
-
-const flatten = (blocks) => (blocks || []).flatMap((b) => [b, ...flatten(b.innerBlocks)]);
+import { readBlocks, readSite } from "./core/editorContext";
 
 export const useProblems = (iframeBody) => {
   const editorSettings = useSelect((select) => select("core/block-editor").getSettings(), []);
-  const allBlocks = useSelect((select) => flatten(select("core/block-editor").getBlocks()));
+  const postType = useSelect((select) => select("core/editor").getCurrentPostType?.(), []);
+  const allBlocks = useSelect((select) => readBlocks(select, postType), [postType]);
+  const siteData = useSelect((select) => readSite(select, allBlocks), [allBlocks]);
   const auditState = useSelect((select) => select(AUDIT_STORE).getState(), []);
   const postTitle = useSelect((select) => select("core/editor").getEditedPostAttribute("title") || "", []);
 
@@ -29,10 +30,10 @@ export const useProblems = (iframeBody) => {
   const problems = useMemo(
     () =>
       iframeBody
-        ? sortBySeverity(SearchForProblems(allBlocks, iframeBody, editorSettings, { auditState, postTitle }))
+        ? sortBySeverity(SearchForProblems(allBlocks, iframeBody, editorSettings, { auditState, postTitle, postType, site: JSON.parse(siteData) }))
         : [],
-    [allBlocks, auditState, postTitle, checkTick, iframeBody, reviewedVersion],
+    [allBlocks, siteData, postType, auditState, postTitle, checkTick, iframeBody, reviewedVersion],
   );
 
-  return { problems, allBlocks, auditState, postTitle, editorSettings };
+  return { problems, allBlocks, auditState, postTitle, editorSettings, postType };
 };
