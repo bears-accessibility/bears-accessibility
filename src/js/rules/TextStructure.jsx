@@ -12,7 +12,7 @@ import * as components from "@wordpress/components";
 import { alignLeft, alignCenter, alignRight } from "@wordpress/icons";
 import BeforeAfter from "../BeforeAfter";
 
-import { select, useDispatch } from "@wordpress/data";
+import { select } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
@@ -33,6 +33,8 @@ import {
   unjustifyHtml,
 } from "../core/contentChecks";
 import { isReviewed } from "../core/reviewed";
+import { useBlockActions } from "../core/blockActions";
+import { isVirtualId, refOf } from "../core/htmlSource";
 
 const { Button, RadioControl } = components;
 
@@ -70,7 +72,7 @@ const ListPreview = ({ ordered, items }) => {
 };
 
 const ListFix = ({ block, iframeBody, found, clientIds }) => {
-  const { replaceBlocks } = useDispatch("core/block-editor");
+  const { replaceBlocks } = useBlockActions();
   const apply = () => {
     const list = createBlock(
       "core/list",
@@ -84,9 +86,13 @@ const ListFix = ({ block, iframeBody, found, clientIds }) => {
   return (
     <div>
       <p>
-        {found.ordered
-          ? __("Turn these lines into a numbered List block.", "bears-accessibility")
-          : __("Turn these lines into a bulleted List block.", "bears-accessibility")}
+        {isVirtualId(block.clientId)
+          ? found.ordered
+            ? __("Turn these lines into a numbered list.", "bears-accessibility")
+            : __("Turn these lines into a bulleted list.", "bears-accessibility")
+          : found.ordered
+            ? __("Turn these lines into a numbered List block.", "bears-accessibility")
+            : __("Turn these lines into a bulleted List block.", "bears-accessibility")}
       </p>
       <ListPreview ordered={found.ordered} items={found.items} />
       <ApplyButton label={__("Make it a list", "bears-accessibility")} onClick={apply} />
@@ -119,7 +125,9 @@ export const PossibleList = (block, iframeBody) => {
 
   return {
     severity: SEVERITY.WARNING,
-    what: __("This text looks like a list, but it is not a List block.", "bears-accessibility"),
+    what: isVirtualId(block.clientId)
+      ? __("This text looks like a list, but it is not marked up as one.", "bears-accessibility")
+      : __("This text looks like a list, but it is not a List block.", "bears-accessibility"),
     why: __(
       "Screen readers announce a real list and how many items it has, so users know what to expect. Typed dashes or numbers are read as plain text.",
       "bears-accessibility",
@@ -133,7 +141,7 @@ PossibleList.usesContext = true;
 /* ---------------- UnderlinedText (1.3.1) ---------------- */
 
 const UnderlineFix = ({ block, iframeBody, texts }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const [style, setStyle] = useState("bold");
   const apply = () => {
     let attrs = {};
@@ -206,7 +214,7 @@ UnderlinedText.usesContext = true;
 const isEmptyParagraph = (b) => b?.name === "core/paragraph" && isEmptyParagraphHtml(toHtml(b.attributes?.content));
 
 const EmptyParagraphFix = ({ block, iframeBody, clientIds }) => {
-  const { removeBlocks, replaceBlocks } = useDispatch("core/block-editor");
+  const { removeBlocks, replaceBlocks } = useBlockActions();
   return (
     <div>
       <p>
@@ -234,8 +242,25 @@ const EmptyParagraphFix = ({ block, iframeBody, clientIds }) => {
   );
 };
 
-export const EmptyParagraph = (block, iframeBody) => {
+/** A run of empty paragraphs next to each other in a Custom HTML block. */
+const htmlRun = (block, allBlocks) => {
+  const follows = (a, b) => {
+    const x = refOf(a?.clientId);
+    const y = refOf(b?.clientId);
+    if (!x || !y || x.hostId !== y.hostId) return false;
+    const parent = (ref) => ref.path.slice(0, -1).join(".");
+    return parent(x) === parent(y) && y.path[y.path.length - 1] === x.path[x.path.length - 1] + 1;
+  };
+  let i = allBlocks.indexOf(block);
+  if (isEmptyParagraph(allBlocks[i - 1]) && follows(allBlocks[i - 1], block)) return []; // reported on the first
+  const run = [block];
+  while (isEmptyParagraph(allBlocks[i + 1]) && follows(allBlocks[i], allBlocks[i + 1])) run.push(allBlocks[++i]);
+  return run;
+};
+
+export const EmptyParagraph = (block, iframeBody, ctx) => {
   if (!isEmptyParagraph(block)) return null;
+  if (isVirtualId(block.clientId)) return emptyRunProblem(block, iframeBody, htmlRun(block, ctx.doc.allBlocks));
   const editor = select("core/block-editor");
   // The paragraph being typed in, or the last one (where new text goes), is not spacing.
   if (editor.getSelectedBlockClientId() === block.clientId) return null;
@@ -247,7 +272,12 @@ export const EmptyParagraph = (block, iframeBody) => {
   }
   const last = run[run.length - 1];
   if (!editor.getNextBlockClientId(last.clientId)) return null;
+  return emptyRunProblem(block, iframeBody, run);
+};
+EmptyParagraph.usesContext = true;
 
+const emptyRunProblem = (block, iframeBody, run) => {
+  if (!run.length) return null;
   return {
     severity: SEVERITY.SUGGESTION,
     title: sprintf(
@@ -264,12 +294,11 @@ export const EmptyParagraph = (block, iframeBody) => {
     block,
   };
 };
-EmptyParagraph.usesContext = true;
 
 /* ---------------- JustifiedText (1.4.8) ---------------- */
 
 const JustifiedFix = ({ block, iframeBody }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const [target, setTarget] = useState("left");
   const options = [
     { value: "left", label: __("Left (recommended)", "bears-accessibility"), icon: alignLeft },

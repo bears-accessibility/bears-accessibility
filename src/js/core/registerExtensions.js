@@ -9,8 +9,9 @@ import { addFilter } from "@wordpress/hooks";
 import { getBlockType } from "@wordpress/blocks";
 import { registerFormatType } from "@wordpress/rich-text";
 import { hash } from "./text";
+import { DECORATIVE_ATTR } from "./attributeNames";
 
-export const DECORATIVE_ATTR = "bears_accessibility_isDecorativeImage";
+export { DECORATIVE_ATTR };
 export const IMAGE_BLOCKS = ["core/image", "core/cover", "core/media-text"];
 
 addFilter(

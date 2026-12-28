@@ -261,7 +261,10 @@ export const unjustifiedAttributes = (attributes = {}, target = "left") => {
     const typography = { ...attributes.style.typography };
     if (value) typography.textAlign = value;
     else delete typography.textAlign;
-    out.style = { ...attributes.style, typography };
+    const style = { ...attributes.style, typography };
+    // No empty objects left behind in the block comment.
+    if (!Object.keys(typography).length) delete style.typography;
+    out.style = Object.keys(style).length ? style : undefined;
   }
   if (/\bhas-text-align-justify\b/.test(attributes.className || "")) {
     const cleaned = attributes.className.replace(/\s*\bhas-text-align-justify\b/g, "").trim();

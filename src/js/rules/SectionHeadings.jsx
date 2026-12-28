@@ -10,7 +10,7 @@
 import { useState } from "@wordpress/element";
 import { __, _n, sprintf } from "@wordpress/i18n";
 import { CheckboxControl, SelectControl, TextControl } from "@wordpress/components";
-import { useDispatch, useSelect } from "@wordpress/data";
+import { useSelect } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
@@ -24,6 +24,7 @@ import { isReviewed } from "../core/reviewed";
 import { isAiAvailable, SEVERITY } from "../core/settings";
 import { truncate } from "../core/text";
 import { insertedHeadingLevel, textStretches } from "../core/checks14";
+import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
   const level = insertedHeadingLevel(stretch.level);
@@ -31,17 +32,13 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
   const [target, setTarget] = useState(choices[Math.floor(choices.length / 2)]?.clientId || "");
   const [text, setText] = useState("");
   const [aiPicks, setAiPicks] = useState([]);
-  const { insertBlocks } = useDispatch("core/block-editor");
-  const { getBlockIndex, getBlockRootClientId } = useSelect((select) => select("core/block-editor"), []);
+  const actions = useBlockActions();
   const ai = useAiTask("section-headings");
 
-  const insertBefore = (clientId, headingText) => {
-    const root = getBlockRootClientId(clientId) || undefined;
-    insertBlocks(
+  const insertHeading = (clientId, headingText) => {
+    actions.insertBefore(
+      { clientId },
       createBlock("core/heading", { level, content: escapeHTML(headingText.trim()) }),
-      getBlockIndex(clientId),
-      root,
-      false,
     );
   };
 
@@ -95,7 +92,7 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
             onClick={() => {
               // From the end, so earlier insertions do not shift later positions.
               [...aiPicks].filter((p) => p.on).sort((a, b) => b.before - a.before)
-                .forEach((p) => insertBefore(stretch.blocks[p.before].clientId, p.text));
+                .forEach((p) => insertHeading(stretch.blocks[p.before].clientId, p.text));
               HighlightBlock(block, iframeBody, false);
             }}
           />
@@ -126,7 +123,7 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
             disabled={!text.trim() || !target}
             hint={__("Write the heading first.", "bears-accessibility")}
             onClick={() => {
-              insertBefore(target, text);
+              insertHeading(target, text);
               setText("");
               HighlightBlock(block, iframeBody, false);
             }}

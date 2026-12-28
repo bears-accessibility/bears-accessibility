@@ -79,16 +79,13 @@ export const RICH_TEXT_ATTRIBUTES = [
 export const getRichTextLocations = (block) => {
   const out = [];
   const attrs = block?.attributes || {};
+  // Custom HTML is read element by element (see htmlSource.js).
+  if (block?.name === "core/html") return out;
   for (const key of RICH_TEXT_ATTRIBUTES) {
     if (attrs[key] === undefined || attrs[key] === null) continue;
     if (block.name === "core/button" && key === "text") continue; // handled separately
     const html = toHtml(attrs[key]);
     if (html) out.push({ path: [key], html });
-  }
-  // Custom HTML: newer WordPress versions keep `content` out of the attributes.
-  if (block.name === "core/html" && (attrs.content === undefined || attrs.content === null)) {
-    const html = rawBlockHtml(block);
-    if (html) out.push({ path: ["content"], html });
   }
   if (block.name === "core/table") {
     for (const section of ["head", "body", "foot"]) {

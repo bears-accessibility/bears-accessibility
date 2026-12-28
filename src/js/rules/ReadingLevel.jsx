@@ -9,7 +9,7 @@
  */
 import { useState } from "@wordpress/element";
 import { __, _n, sprintf } from "@wordpress/i18n";
-import { useDispatch, useSelect } from "@wordpress/data";
+import { useSelect } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import { Button, TextareaControl } from "@wordpress/components";
 import { escapeHTML } from "@wordpress/escape-html";
@@ -28,6 +28,7 @@ import { isAiAvailable, SEVERITY } from "../core/settings";
 import { toHtml, toPlainText } from "../core/text";
 import { isPlainHtml } from "../core/textedit";
 import { isHardToRead, longestSentence, readability } from "../core/readability";
+import { useBlockActions } from "../core/blockActions";
 
 /**
  * Where the longest sentence could be split (no AI needed): for each split
@@ -98,8 +99,7 @@ const SplitHint = ({ text, lang }) => {
 const SummaryPath = ({ block, iframeBody, lang, text, page }) => {
   const ai = useAiTask("plain-summary");
   const [summary, setSummary] = useState("");
-  const { insertBlocks } = useDispatch("core/block-editor");
-  const { getBlockIndex, getBlockRootClientId } = useSelect((select) => select("core/block-editor"), []);
+  const { insertBefore } = useBlockActions();
   const suggest = async (force = false) => {
     const result = await ai.run({ lang, text, page }, { force });
     if (result?.text) setSummary(result.text);
@@ -124,12 +124,7 @@ const SummaryPath = ({ block, iframeBody, lang, text, page }) => {
         disabled={!summary.trim()}
         hint={__("Write the summary first.", "bears-accessibility")}
         onClick={() => {
-          insertBlocks(
-            createBlock("core/paragraph", { content: escapeHTML(summary.trim()) }),
-            getBlockIndex(block.clientId),
-            getBlockRootClientId(block.clientId) || undefined,
-            false,
-          );
+          insertBefore(block, createBlock("core/paragraph", { content: escapeHTML(summary.trim()) }));
           // The paragraph itself stays hard to read on purpose: done here.
           markReviewed(block, "ReadingLevel");
           HighlightBlock(block, iframeBody, false);
@@ -140,7 +135,7 @@ const SummaryPath = ({ block, iframeBody, lang, text, page }) => {
 };
 
 const RewritePath = ({ block, iframeBody, lang, text, page }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const ai = useAiTask("simplify");
   const plain = isPlainHtml(toHtml(block.attributes?.content));
   const [copied, setCopied] = useState(false);

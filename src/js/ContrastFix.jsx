@@ -10,10 +10,11 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, ColorPicker, Notice } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "./HighlightBlock";
 import ApplyButton from "./ApplyButton";
 import { calculateContrast, colorDistance, suggestAccessibleColor } from "./ColorHelper";
+import { useBlockActions } from "./core/blockActions";
+import { isVirtualId } from "./core/htmlSource";
 
 /** Aim a little above the limit, so rounding or anti-aliasing does not fail it. */
 const MARGIN = 0.3;
@@ -21,8 +22,8 @@ const MAX_SWATCHES = 6;
 
 const ratioText = (ratio) => `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`;
 
-const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, required, palette = [] }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, required, palette = [], onApply }) => {
+  const { updateBlockAttributes } = useBlockActions();
 
   const swatches = palette
     .filter((p) => typeof p.color === "string" && /^#|^rgb/i.test(p.color))
@@ -45,7 +46,13 @@ const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, require
   const currentRatio = calculateContrast(currentColor, backgroundColor);
 
   const apply = () => {
-    if (block.name === "core/social-links") {
+    if (onApply) {
+      onApply(choice.color); // one part of the text
+      return;
+    }
+    if (isVirtualId(block.clientId)) {
+      updateBlockAttributes(block.clientId, { htmlColor: choice.color });
+    } else if (block.name === "core/social-links") {
       updateBlockAttributes(block.clientId, {
         iconColor: choice.slug || undefined,
         iconColorValue: choice.color,

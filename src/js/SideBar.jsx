@@ -99,7 +99,6 @@ const SideBar = ({ iframeBody }) => {
 
   const { problems: found, allBlocks, auditState, postTitle, postType } = useProblems(iframeBody);
   const template = isTemplateType(postType);
-  const customHtml = (allBlocks || []).some((b) => b.name === "core/html");
 
   // "Fix later": real issues the editor will deal with later. They leave the
   // card queue for this editing session only, but stay "to do" everywhere
@@ -424,11 +423,6 @@ const SideBar = ({ iframeBody }) => {
 
       <DoneList fixed={fixedItems} marked={markedItems} />
 
-      {customHtml && (
-        <p className="bears-limits-note">
-          {__("BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames.", "bears-accessibility")}
-        </p>
-      )}
 
       {found.length === 0 && (
         <p className="bears-limits-note">

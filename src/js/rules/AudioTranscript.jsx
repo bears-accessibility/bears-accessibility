@@ -16,7 +16,7 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, Notice, TextareaControl } from "@wordpress/components";
-import { useDispatch, useSelect } from "@wordpress/data";
+import { useSelect } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import { escapeHTML } from "@wordpress/escape-html";
 import { MediaUpload, MediaUploadCheck, URLInput } from "@wordpress/block-editor";
@@ -34,6 +34,7 @@ import { isAiAvailable, SEVERITY, settings } from "../core/settings";
 import { toPlainText } from "../core/text";
 import { listLang } from "../core/wordlists";
 import { isAudioBlock, transcriptNear } from "../core/checks14";
+import { useBlockActions } from "../core/blockActions";
 
 const LABEL = { en: "Transcript", hu: "Átirat", de: "Transkript" };
 
@@ -166,15 +167,14 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
   const [file, setFile] = useState(null);
   const [url, setUrl] = useState("");
   const [pageTitle, setPageTitle] = useState("");
-  const { insertBlocks, replaceInnerBlocks } = useDispatch("core/block-editor");
-  const { getBlockIndex, getBlockRootClientId } = useSelect((select) => select("core/block-editor"), []);
+  const { insertAfter, replaceInnerBlocks } = useBlockActions();
   const label = LABEL[listLang(lang)];
   const target = linkTarget(url);
   const external = !!target && target.origin !== window.location.origin;
 
   // Below the audio, without moving the cursor or scrolling the page.
-  const insertAfter = (newBlock) => {
-    insertBlocks(newBlock, getBlockIndex(block.clientId) + 1, getBlockRootClientId(block.clientId) || undefined, false);
+  const addBelow = (newBlock) => {
+    insertAfter(block, newBlock);
     HighlightBlock(block, iframeBody, false);
   };
 
@@ -184,10 +184,10 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
         replaceInnerBlocks(section.clientId, toParagraphs(text), false);
         HighlightBlock(block, iframeBody, false);
       } else {
-        insertAfter(createBlock("core/details", { summary: label }, toParagraphs(text)));
+        addBelow(createBlock("core/details", { summary: label }, toParagraphs(text)));
       }
     } else if (mode === "file") {
-      insertAfter(
+      addBelow(
         createBlock("core/file", {
           id: file.id,
           href: file.url,
@@ -197,7 +197,7 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
       );
     } else {
       const name = pageTitle ? `${label}: ${toPlainText(pageTitle)}` : label;
-      insertAfter(createBlock("core/paragraph", { content: `<a href="${escapeHTML(target.href)}">${escapeHTML(name)}</a>` }));
+      addBelow(createBlock("core/paragraph", { content: `<a href="${escapeHTML(target.href)}">${escapeHTML(name)}</a>` }));
     }
   };
 

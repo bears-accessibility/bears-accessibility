@@ -24,6 +24,7 @@ import { toHtml, toPlainText, unwrapLang } from "../core/text";
 import { isGenericHeading } from "../core/genericWords";
 import { NotProblem } from "../notProblemWhen";
 import { HeadingLevelsMore } from "../core/headingLevels";
+import { useBlockActions } from "../core/blockActions";
 
 const KeepButton = ({ auditKey, id, hash, label, title, when }) => {
   const { dismiss } = useDispatch(STORE);
@@ -34,7 +35,7 @@ const KeepButton = ({ auditKey, id, hash, label, title, when }) => {
 
 const RewriteFix = ({ block, iframeBody, result, hash, excerpt }) => {
   const [text, setText] = useState(result.suggestion || "");
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div className="bears-link-fix">
       {result.reason && <p className="bears-ai-reason">{result.reason}</p>}
@@ -81,7 +82,7 @@ const RewriteFix = ({ block, iframeBody, result, hash, excerpt }) => {
 };
 
 const ToParagraphFix = ({ block, iframeBody, result, hash, remove = false }) => {
-  const { replaceBlock, removeBlock } = useDispatch("core/block-editor");
+  const { replaceBlock, removeBlock } = useBlockActions();
   return (
     <div className="bears-link-fix">
       {result?.reason && <p className="bears-ai-reason">{result.reason}</p>}
@@ -141,7 +142,7 @@ const ToHeadingFix = ({ block, iframeBody, result, hash, previous }) => {
   const fallback = previous && previous.level >= 2 ? previous.level : 2;
   const suggested = Math.min(Number(result?.suggested_level || fallback), Number(options[options.length - 1].value));
   const [level, setLevel] = useState(String(suggested));
-  const { replaceBlock } = useDispatch("core/block-editor");
+  const { replaceBlock } = useBlockActions();
   return (
     <div className="bears-link-fix">
       {result?.reason && <p className="bears-ai-reason">{result.reason}</p>}

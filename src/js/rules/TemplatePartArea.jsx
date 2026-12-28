@@ -4,16 +4,16 @@
  * another HTML element was chosen.
  */
 import { __ } from "@wordpress/i18n";
-import { useDispatch } from "@wordpress/data";
 import ApplyButton from "../ApplyButton";
 import ReviewedButton from "../ReviewedButton";
 import HighlightBlock from "../HighlightBlock";
 import { isReviewed } from "../core/reviewed";
 import { SEVERITY } from "../core/settings";
 import { partAreaProblem } from "../core/templateChecks";
+import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody, area }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div>
       <p>

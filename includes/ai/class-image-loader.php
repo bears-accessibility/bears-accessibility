@@ -26,6 +26,7 @@ final class Image_Loader {
 	 * @return array{data_uri:string, attachment_id:int}|WP_Error
 	 */
 	public static function load( int $attachment_id, string $url ) {
+		$url = self::absolute_url( $url );
 		if ( ! $attachment_id && $url ) {
 			$attachment_id = (int) attachment_url_to_postid( self::strip_size_suffix( $url ) );
 		}
@@ -107,6 +108,19 @@ final class Image_Loader {
 		}
 		$data = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		return false === $data ? new WP_Error( 'bears_image_read' ) : 'data:' . $mime . ';base64,' . base64_encode( $data ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
+
+	/** Addresses written by hand in HTML often leave out the site: "/wp-content/…". */
+	private static function absolute_url( string $url ): string {
+		if ( '' === $url || '/' !== $url[0] ) {
+			return $url;
+		}
+		$home = wp_parse_url( home_url() );
+		if ( 0 === strpos( $url, '//' ) ) {
+			return $home['scheme'] . ':' . $url;
+		}
+		$port = isset( $home['port'] ) ? ':' . $home['port'] : '';
+		return $home['scheme'] . '://' . $home['host'] . $port . $url;
 	}
 
 	private static function strip_size_suffix( string $url ): string {

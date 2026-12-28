@@ -1,6 +1,6 @@
 # BEARS – Block Editor Accessibility Repair System
 
-A WordPress plugin that helps editors make their content accessible while they write. BEARS checks posts and pages in the block editor, explains each problem in plain language and fixes it with one click – no accessibility expertise needed.
+A WordPress plugin that helps editors make their content accessible while they write. BEARS checks posts, pages and site templates in the block editor and the site editor, explains each problem in plain language and fixes it with one click – no accessibility expertise needed.
 
 ## How it helps
 
@@ -11,7 +11,7 @@ A WordPress plugin that helps editors make their content accessible while they w
 
 BEARS supports accessibility work; it does not replace an expert review or testing with assistive technology.
 
-Version: **1.6.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
+Version: **1.7.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
 
 ## What it checks
 
@@ -25,6 +25,8 @@ Version: **1.6.0** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ ·
 | Buttons and links | button hard to see against the page (3:1), link or button without an address | theme color with readable text, color picker; set the address or keep only the text | – |
 | Media | audio or video playing sound by itself, moving content that cannot be paused (GIF length measured, autoplaying video without controls), video without captions, audio without a transcript, embedded content without a title | autoplay off / controls on, captions file, Transcript section, file or link, iframe title | draft transcript of a Media Library recording (audio-capable model) |
 | Language | foreign passages without `lang`, page language mismatch | `lang` markup | detecting foreign passages |
+
+The same checks cover images, headings, links, buttons, text, lists, tables and media written in **Custom HTML** blocks; fixes are made in the HTML itself.
 
 The **Fix** column works without AI; the **AI** column is what AI adds where the rules are not enough.
 

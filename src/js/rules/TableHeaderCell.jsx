@@ -9,7 +9,6 @@
 import { useState } from "@wordpress/element";
 import { __, _n, sprintf } from "@wordpress/i18n";
 import { TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
@@ -20,6 +19,7 @@ import { contentLanguage } from "../core/language";
 import { isAiAvailable, SEVERITY, settings } from "../core/settings";
 import { toPlainText, truncate } from "../core/text";
 import { bodyRows, emptyHeaderCells } from "../core/checks14";
+import { useBlockActions } from "../core/blockActions";
 
 /** A few values of the column (or row) a header cell labels. */
 const samplesFor = (attrs, cell) => {
@@ -87,7 +87,7 @@ const cellList = (cells) => {
 const FixComponent = ({ block, iframeBody, cells, ctx }) => {
   const attrs = block.attributes;
   const [texts, setTexts] = useState(cells.map(() => ""));
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const ai = useAiTask("header-cells");
 
   const suggest = async (force = false) => {

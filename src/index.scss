@@ -1004,20 +1004,10 @@
 }
 
 /* Second paths: quiet full-width rows. */
-.bears-issue__fix .components-button.is-tertiary.bears-option,
-.components-button.bears-option {
-  display: flex; width: 100%; height: auto; min-height: 36px; margin: 4px 0 0;
-  padding: 6px 8px; justify-content: flex-start; text-align: left;
-  white-space: normal; line-height: 1.4; color: #2c3338; box-shadow: none;
-  border-radius: 2px;
+.components-button.is-secondary.bears-option {
+  display: flex; gap: 4px; width: 100%; height: auto; min-height: 40px; margin: 6px 0 0;
+  justify-content: center; text-align: center; white-space: normal; line-height: 1.4;
 }
-.bears-issue__fix .components-button.is-tertiary.bears-option:hover:not(:disabled),
-.bears-issue__fix .components-button.is-tertiary.bears-option:focus-visible,
-.components-button.bears-option:hover:not(:disabled),
-.components-button.bears-option:focus-visible {
-  background: #f0f6fc; color: var(--wp-admin-theme-color, #3858e9);
-}
-.components-button.bears-option::before { content: "›"; margin-right: 8px; color: #8c8f94; }
 
 /* "Not a problem": condition sentence, then a gray secondary button. */
 .bears-not-problem { margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid #e0e0e0; }
@@ -1089,7 +1079,6 @@
 }
 /* Two-way choice (e.g. "May the wording be changed?"): side by side when it fits. */
 .bears-fix-section .bears-choice .components-button[aria-pressed] { width: auto; flex: 1 1 auto; justify-content: center; }
-.bears-issue__fix .components-button.is-tertiary.bears-option { font-weight: 400; }
 
 /* ===================== 1.4.1 card system (round 3) =====================
    Scrolling content above, fixed action bar below. The bar never covers a
@@ -1120,7 +1109,8 @@
    shows (AiStatus adds busy and error lines after the button's own line). */
 .bears-actionbar__status:empty { display: none; }
 .bears-actionbar__status { margin: 0 0 6px; }
-.bears-actionbar__status > :not(:last-child) { display: none; }
+.bears-actionbar__status > :not(:last-child):not(.is-error) { display: none; }
+.bears-actionbar__status:has(> .is-error) > :not(.is-error) { display: none; }
 .bears-ai-line { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 12px; line-height: 1.45; color: #3c434a; }
 .bears-ai-line__icon { flex: 0 0 auto; width: 16px; text-align: center; color: var(--wp-admin-theme-color, #3858e9); }
 .bears-ai-line__icon svg { width: 16px; height: 16px; fill: currentColor; }
@@ -1158,7 +1148,7 @@
 }
 
 /* "Other ways:" label before the first second-path row only. */
-.bears-option-label { margin: 14px 0 2px; font-size: 12px; color: #50575e; }
+.bears-option-label { margin: 14px 0 2px; font-size: 13px; font-weight: 600; color: #1e1e1e; }
 .bears-option + .bears-option-label { display: none; }
 
 /* A question with two or three answers: room between question and buttons. */
@@ -1515,12 +1505,8 @@ button.bears-tracker__tick:hover { transform: scaleY(1.2); }
 .bears-option-group { margin: 8px 0 0; }
 .bears-option-group + .bears-option-group { margin-top: 0; }
 .bears-option-group + .bears-option-group .bears-option-label { display: none; }
-.bears-option-group .bears-option-label { margin: 0 0 2px; }
-.bears-issue .bears-option-group .components-button.bears-option {
-  min-height: 30px; margin: 0; padding: 4px 8px 4px 4px; justify-content: flex-start; text-align: left;
-}
-.bears-link-fix > .bears-option-group,
-.bears-link-fix > .bears-option-group + .bears-option-group { margin-top: -2px; }
+.bears-option-group .bears-option-label { margin: 0 0 4px; }
+.bears-issue .bears-option-group .components-button.bears-option { margin: 4px 0 0; }
 /* Swatch names break between words only. */
 .bears-contrast-fix .bears-swatch__name { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
 /* Button contrast: the same row of four swatches; the chip is a tiny button. */
@@ -1534,7 +1520,7 @@ button.bears-tracker__tick:hover { transform: scaleY(1.2); }
 /* The two buttons are always the same height: when a long label (German)
    wraps to two lines, the AI button grows with it. */
 .bears-actionbar .bears-actionbar__buttons { align-items: stretch; }
-.bears-actionbar .bears-actionbar__ai, .bears-actionbar .bears-actionbar__main { display: flex; }
+.bears-actionbar .bears-actionbar__ai:not(:empty), .bears-actionbar .bears-actionbar__main:not(:empty) { display: flex; }
 .bears-actionbar .bears-actionbar__buttons .components-button.btn-apply,
 .bears-actionbar .bears-actionbar__ai .components-button.bears-ai-button--bar {
   height: auto; min-height: 40px; align-self: stretch;
@@ -1550,3 +1536,17 @@ button.bears-tracker__tick:hover { transform: scaleY(1.2); }
 .bears-summary--tracker .bears-legend__dot { width: 7px; height: 7px; margin-right: 1px; }
 /* Few issues: wide segments, a little more space between them. */
 .bears-tracker.is-few { gap: 4px; }
+
+/* Summary rhythm: the same 10px above the bar, below it and above the divider.
+   (The extra specificity beats the editor's own paragraph margins.) */
+.bears-summary.bears-summary--tracker p.bears-summary__clear { margin: 10px 0 0; }
+/* The "Review ... issues" link sits in the middle of its strip. */
+.bears-summary.bears-summary--tracker .components-button.bears-summary__review { padding: 8px 0; }
+.bears-summary.bears-summary--tracker:has(.bears-summary__review) { padding-bottom: 0; }
+
+/* Status line: one icon slot and room for two lines, so nothing jumps. */
+.bears-actionbar__status .bears-ai-line { gap: 8px; min-height: 2.9em; }
+.bears-ai-line__icon { flex: 0 0 16px; height: 16px; margin-top: 1px; }
+.bears-ai-line__icon svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+.bears-ai-line.is-ready .bears-ai-line__icon svg { color: #3c434a; }
+.bears-ai-line.is-busy .bears-ai-line__icon .components-spinner { display: block; width: 16px; height: 16px; margin: 0; }

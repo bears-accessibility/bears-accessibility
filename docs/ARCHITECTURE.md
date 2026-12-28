@@ -211,6 +211,13 @@ The interface is translated into Hungarian (`hu_HU`) and German (`de_DE`, inform
 - **AI check results** are stored per template as well, through the same `entity-marks` route.
 - **Marks** are stored per edited entity. The site editor uses the `entity-marks` REST route (post meta for posts, one option for theme templates).
 
+## Additions in 1.7.0
+
+- **Custom HTML as virtual blocks** (`core/htmlSource.js`): each checked element becomes a block-like object (`clientId` `<host>~<n>`), so the existing rules and fix forms work on it.
+- **Writing back** (`core/blockActions.js`): rules change content only through `useBlockActions()`, which edits the block's HTML for virtual elements (inner content on WordPress 7.1+, the `content` attribute before).
+- **Looks** (`core/htmlMeasure.js`): color and size of HTML elements are measured by laying the HTML out invisibly next to the block in the editor canvas.
+- **Words within a text** (`core/inlineRuns.js`, `rules/InlineText.jsx`): contrast and size of styled words and phrases.
+
 ## Uninstall
 
 `uninstall.php` removes the options (`bears_accessibility_ai`, `bears_accessibility_ai_learned_models`, `bears_accessibility_no_temperature`, `bears_accessibility_template_marks`, `bears_accessibility_template_audits`), the `_bears_ai_audit`, `_bears_postponed` and `_bears_reviewed` post meta and the `bears_ai_*` / `bears_accessibility_*` transients, on every site of a multisite network.

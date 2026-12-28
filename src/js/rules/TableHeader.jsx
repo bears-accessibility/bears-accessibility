@@ -13,7 +13,6 @@ import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { quote } from "../core/text";
 import { RadioControl, TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import { getFreshResult } from "../audit/store";
@@ -30,11 +29,12 @@ import {
   promoteFirstRow,
   recommendedOption,
 } from "../core/table";
+import { useBlockActions } from "../core/blockActions";
 
 const preview = (texts) => quote(`${texts.filter(Boolean).join(", ")}…`);
 
 const FixComponent = ({ block, iframeBody, verdict }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const attrs = block.attributes;
   const recommended = recommendedOption(verdict);
   const [option, setOption] = useState(recommended);

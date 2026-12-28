@@ -7,6 +7,7 @@ import { rotateRight } from "@wordpress/icons";
 import { useContext, useEffect, useRef } from "@wordpress/element";
 import { CardContext, InBar } from "../ActionBar";
 import { __ } from "@wordpress/i18n";
+import { infoIcon } from "./statusIcons";
 import { SVG, Path } from "@wordpress/primitives";
 
 export const aiIcon = (
@@ -67,9 +68,9 @@ const AiButton = ({ onClick, busy = false, disabled = false, done = false, again
         <InBar name="status">
           <p className={done ? "bears-ai-line is-ready" : "bears-ai-line"}>
             <span className="bears-ai-line__icon" aria-hidden="true">
-              {done ? "ⓘ" : aiIcon}
+              {done ? infoIcon : aiIcon}
             </span>
-            {done ? ready || __("Review or edit the suggestion before applying it.", "bears-accessibility") : describe || children}
+            <span>{done ? ready || __("Review or edit the suggestion before applying it.", "bears-accessibility") : describe || children}</span>
           </p>
         </InBar>
       )}

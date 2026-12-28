@@ -35,6 +35,7 @@ import {
 } from "../core/registerExtensions";
 import { altKeyOf, buildImagePayload, imageKey, imageRefOf } from "./image/imageContext";
 import { structureLines, structureText, textBlockSpecs } from "./image/textBlocks";
+import { useBlockActions } from "../core/blockActions";
 
 const toBlock = ({ name, attributes, innerBlocks }) => createBlock(name, attributes, innerBlocks.map(toBlock));
 
@@ -138,7 +139,7 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
   // Image of text: "page" = real text + decorative image, "below" = alt + details, "alt" = alt only.
   const [textMode, setTextMode] = useState(stored?.role === "text" && stored?.text_structure ? "page" : "below");
   const ai = useAiTask("alt-text");
-  const { updateBlockAttributes, insertBlocks, replaceBlocks } = useDispatch("core/block-editor");
+  const { updateBlockAttributes, insertAfter, replaceBlocks } = useBlockActions();
 
   const generate = async (force = false, langOverride = null) => {
     const { payload, language } = buildImagePayload(block, ctx);
@@ -169,14 +170,8 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
     }
     if (r?.role === "text" && textMode === "page" && r.text_structure) {
       // The text goes on the page as real text; the picture itself becomes decorative.
-      const be = select("core/block-editor");
       updateBlockAttributes(block.clientId, { ...decorativeAttributes(block, true) });
-      insertBlocks(
-        textBlockSpecs(r.text_structure).map(toBlock),
-        be.getBlockIndex(block.clientId) + 1,
-        be.getBlockRootClientId(block.clientId) || undefined,
-        false,
-      );
+      insertAfter(block, textBlockSpecs(r.text_structure).map(toBlock));
       HighlightBlock(block, iframeBody, false);
       return;
     }
@@ -192,7 +187,6 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
       updateBlockAttributes(block.clientId, { ...decorativeAttributes(block, false), [altKey]: alt });
     }
     if (!isDecor && insertLongDesc && (longDesc || (r?.role === "complex" && r.text_structure))) {
-      const be = select("core/block-editor");
       // Chart data as a real data table; otherwise one paragraph per line.
       const inner =
         r?.role === "complex" && r.text_structure
@@ -202,15 +196,13 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
               .map((line) => line.trim())
               .filter(Boolean)
               .map((line) => createBlock("core/paragraph", { content: escapeHTML(line) }));
-      insertBlocks(
+      insertAfter(
+        block,
         createBlock(
           "core/details",
           { summary: escapeHTML(__("Detailed description of the image", "bears-accessibility")) },
           inner,
         ),
-        be.getBlockIndex(block.clientId) + 1,
-        be.getBlockRootClientId(block.clientId) || undefined,
-        false,
       );
     }
     HighlightBlock(block, iframeBody, false);
@@ -549,15 +541,14 @@ const textImageHint = (block) => {
 const TextImageFix = ({ block, iframeBody }) => {
   const [answer, setAnswer] = useState("");
   const [text, setText] = useState("");
-  const { insertBlocks } = useDispatch("core/block-editor");
+  const { insertAfter } = useBlockActions();
   const insert = () => {
-    const be = select("core/block-editor");
     const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
     const blocks =
       lines.length > 2
         ? [createBlock("core/list", {}, lines.map((l) => createBlock("core/list-item", { content: escapeHTML(l) })))]
         : lines.map((l) => createBlock("core/paragraph", { content: escapeHTML(l) }));
-    insertBlocks(blocks, be.getBlockIndex(block.clientId) + 1, be.getBlockRootClientId(block.clientId) || undefined, false);
+    insertAfter(block, blocks);
     markReviewed(block, "ImgTextSuspect");
     HighlightBlock(block, iframeBody, false);
   };

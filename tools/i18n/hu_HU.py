@@ -441,8 +441,8 @@ HU.update({
     "Keep the underline here": "Itt maradjon az aláhúzás",
     "Underlined text that is not a link.": "Aláhúzott szöveg, amely nem link.",
     "On the web, underlined text usually means a link. Visitors may try to click it, and people with cognitive disabilities can be confused.": "Weboldalon az aláhúzás általában linket jelent. A látogatók megpróbálhatnak rákattintani, a kognitív nehézséggel élőket pedig összezavarhatja.",
-    "Remove the empty paragraphs. If you need more space here, use a Spacer block: it adds space without an empty line for screen readers.": "Töröld az üres bekezdéseket. Ha több hely kell, használj Térköz blokkot: az helyet ad, de a képernyőolvasónak nem jelent üres sort.",
-    "Replace with a Spacer block": "Csere Térköz blokkra",
+    "Remove the empty paragraphs. If you need more space here, use a Spacer block: it adds space without an empty line for screen readers.": "Töröld az üres bekezdéseket. Ha több hely kell, használj Helykitöltő blokkot: az helyet ad, de a képernyőolvasónak nem jelent üres sort.",
+    "Replace with a Spacer block": "Csere Helykitöltő blokkra",
     "Empty paragraphs are used as spacing.": "Üres bekezdések szolgálnak térközként.",
     "Screen readers announce each empty paragraph as \"blank\", which is confusing and slows users down.": "A képernyőolvasók minden üres bekezdésnél azt mondják: „üres”. Ez zavaró, és lassítja a felhasználót.",
     "Align the text to the left (or to the start of the line).": "Igazítsd a szöveget balra (a sor elejéhez).",
@@ -493,7 +493,7 @@ HU.update({
     "Embedded content without a title.": "Beágyazott tartalom cím nélkül.",
     "Screen readers announce an embedded frame by its title. Without one, users hear only \"frame\" and cannot tell whether it is worth entering.": "A képernyőolvasó a beágyazott keretet a címével mondja be. Cím nélkül csak annyit hall a felhasználó, hogy „keret”, és nem tudja, érdemes-e belépni.",
     "Media": "Média",
-    "This looks like a list": "Ez egy listának látszik",
+    "This looks like a list": "Ez listának látszik",
     "Screen reader users won't know it is a list or how many items it has.": "A képernyőolvasót használók nem tudják meg, hogy ez lista, és hány eleme van.",
     "This underlined text is not a link": "Ez az aláhúzott szöveg nem link",
     "Visitors may think it is a link and try to click it.": "A látogatók linknek hihetik, és rákattinthatnak.",
@@ -529,7 +529,7 @@ HU.update({
 })
 
 HU.update({
-    "This Audio block is set to play by itself. It stays silent here in the editor, but on the published page it starts playing by itself. Visitors should start the sound themselves: turn off autoplay. The player controls stay, so anyone can still play it.": "Ez a Hang blokk úgy van beállítva, hogy magától induljon. Itt a szerkesztőben nem szól, de a kész oldalon magától elindul. A hangot a látogató indítsa el maga: kapcsold ki az automatikus lejátszást. A lejátszógombok megmaradnak, így bárki elindíthatja.",
+    "This Audio block is set to play by itself. It stays silent here in the editor, but on the published page it starts playing by itself. Visitors should start the sound themselves: turn off autoplay. The player controls stay, so anyone can still play it.": "Ez a Audió blokk úgy van beállítva, hogy magától induljon. Itt a szerkesztőben nem szól, de a kész oldalon magától elindul. A hangot a látogató indítsa el maga: kapcsold ki az automatikus lejátszást. A lejátszógombok megmaradnak, így bárki elindíthatja.",
     "This Video block is set to play by itself, with sound. It stays silent here in the editor, but on the published page it starts playing by itself. Visitors should start the sound themselves: turn off autoplay. The player controls stay, so anyone can still play it.": "Ez a Videó blokk úgy van beállítva, hogy magától, hanggal induljon. Itt a szerkesztőben nem szól, de a kész oldalon magától elindul. A hangot a látogató indítsa el maga: kapcsold ki az automatikus lejátszást. A lejátszógombok megmaradnak, így bárki elindíthatja.",
 })
 
@@ -561,7 +561,7 @@ HU.update({
     "WordPress AI Client: available.": "WordPress AI-kliens: elérhető.",
     "WordPress AI Client: not available (WordPress 7.0 or newer is needed for AI suggestions).": "WordPress AI-kliens: nem elérhető (az MI-javaslatokhoz WordPress 7.0 vagy újabb kell).",
     "AI provider: connected.": "MI-szolgáltató: csatlakoztatva.",
-    "AI provider: none connected. Add an API key under Settings → Connectors.": "MI-szolgáltató: nincs csatlakoztatva. Adj meg egy API-kulcsot a Beállítások → Kapcsolatok oldalon.",
+    "AI provider: none connected. Add an API key under Settings → Connectors.": "MI-szolgáltató: nincs csatlakoztatva. Adj meg egy API-kulcsot a Beállítások → Csatlakozók oldalon.",
     "WordPress AI plugin: active (BEARS uses its preferred models).": "WordPress AI bővítmény: aktív (a BEARS az általa ajánlott modelleket használja).",
     "WordPress AI plugin: not active. Optional – without it BEARS relies on the WordPress default model, which may be outdated. Use Test below to check.": "WordPress AI bővítmény: nem aktív. Nem kötelező, de nélküle a BEARS a WordPress alapértelmezett modelljére támaszkodik, ami elavult lehet. Lent a Teszt gombbal ellenőrizheted.",
     "AI suggestions in BEARS: on.": "MI-javaslatok a BEARS-ben: bekapcsolva.",
@@ -587,7 +587,7 @@ HU.update({
     "The AI check failed": "Az MI-ellenőrzés nem sikerült",
     ("%d change since the last check", "%d changes since the last check"): ("%d változás a legutóbbi óta", "%d változás a legutóbbi óta"),
     ("%d suggestion found", "%d suggestions found"): ("%d javaslatot talált", "%d javaslatot talált"),
-    "No issues found": "Nem talált problémát",
+    "No issues found": "Nem találtam problémát",
     "from the last check": "a legutóbbi ellenőrzésből",
     ("AI check: %d suggestion (last check)", "AI check: %d suggestions (last check)"): ("MI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)", "MI-ellenőrzés: %d javaslat (legutóbbi ellenőrzés)"),
     "AI check: no issues at the last check": "MI-ellenőrzés: a legutóbbi ellenőrzés nem talált problémát",
@@ -602,7 +602,7 @@ HU.update({
     "BEARS Accessibility": "BEARS akadálymentesítő",
     "If the entire website is in %s, change the site language.": "Ha az egész webhely %s nyelvű, módosítsd a webhely nyelvét.",
     "Screen readers may pronounce this content incorrectly.": "A képernyőolvasók rossz kiejtéssel olvashatják fel ezt a tartalmat.",
-    "This link does not lead anywhere": "Ez a link nem vezet sehova",
+    "This link does not lead anywhere": "Ez a link nem vezet sehová",
     "Where should this button take visitors?": "Hová vigye ez a gomb a látogatókat?",
     "Where should this link take visitors?": "Hová vigye ez a link a látogatókat?",
     "Set the link destination first for a more reliable AI suggestion.": "Előbb add meg a link címét, így az MI-javaslat megbízhatóbb lesz.",
@@ -635,7 +635,7 @@ HU.update({
     "Note: the selected model was not used; %s answered instead.": "Megjegyzés: nem a kiválasztott modell válaszolt, hanem ez: %s.",
     "No quota: the provider allows 0 requests for this model on your plan (free tier). Set up billing with the provider or choose another model.": "Nincs kvóta: a szolgáltató a csomagodban (ingyenes keret) 0 kérést enged erre a modellre. Állíts be számlázást a szolgáltatónál, vagy válassz másik modellt.",
     "Quota or rate limit reached at the provider. Try again later or choose another model.": "Elfogyott a kvóta, vagy túl sok volt a kérés a szolgáltatónál. Próbáld később, vagy válassz másik modellt.",
-    "The provider rejected the API key. Check it under Settings → Connectors.": "A szolgáltató elutasította az API-kulcsot. Ellenőrizd a Beállítások → Kapcsolatok oldalon.",
+    "The provider rejected the API key. Check it under Settings → Connectors.": "A szolgáltató elutasította az API-kulcsot. Ellenőrizd a Beállítások → Csatlakozók oldalon.",
     "The provider does not offer this model (any more). Refresh the model list and choose another one.": "A szolgáltató ezt a modellt (már) nem kínálja. Frissítsd a modellistát, és válassz másikat.",
     "This model cannot handle this request (for example, it does not accept images), or its provider is not connected.": "Ez a modell nem tudja teljesíteni a kérést (például nem fogad képet), vagy a szolgáltatója nincs csatlakoztatva.",
     "No answer in time (network or provider timeout).": "Nem jött válasz időben (hálózati vagy szolgáltatói időtúllépés).",
@@ -644,7 +644,7 @@ HU.update({
     "Start AI check": "MI-ellenőrzés indítása",
     "Automated checks cannot detect every accessibility issue.": "Az automatikus ellenőrzés nem talál meg minden akadálymentességi problémát.",
     "Great work!": "Szép munka!",
-    "No issues found": "Nem talált problémát",
+    "No issues found": "Nem találtam problémát",
     "All detected issues are addressed.": "Minden talált problémát kezeltél.",
     "BEARS checks the accessibility of this content while you edit.": "A BEARS szerkesztés közben ellenőrzi a tartalom akadálymentességét.",
     ("You fixed %d accessibility issue, making your content more accessible to visitors.", "You fixed %d accessibility issues, making your content more accessible to visitors."): ("%d akadálymentességi problémát javítottál, így a tartalmad könnyebben hozzáférhető a látogatóknak.", "%d akadálymentességi problémát javítottál, így a tartalmad könnyebben hozzáférhető a látogatóknak."),
@@ -715,7 +715,7 @@ HU.update({
 "The sentence contains links or formatting, so it could not be replaced automatically. Change it in the editor.": "A mondatban link vagy formázás van, ezért nem lehetett automatikusan lecserélni. Módosítsd a szerkesztőben.",
 "Change the sentence first.": "Előbb módosítsd a mondatot.",
 "Phrase": "Kifejezés",
-"Blind visitors don't see colors or shapes, color-blind visitors may not tell the colors apart, and on a phone things “on the right” are often below. Name the thing by its text or label too.": "A vak látogatók nem látják a színeket és formákat, a színtévesztők nem mindig tudják megkülönböztetni a színeket, telefonon pedig a „jobb oldalon” lévő dolgok gyakran lent vannak. Nevezd meg feliratával vagy nevével is.",
+"Blind visitors don't see colors or shapes, color-blind visitors may not tell the colors apart, and on a phone things “on the right” are often below. Name the thing by its text or label too.": "A vak látogatók nem látják a színeket és formákat, a színtévesztők nem mindig tudják megkülönböztetni a színeket, telefonon pedig a „jobb oldalon” lévő dolgok gyakran lent vannak. Nevezd meg a feliratával vagy a nevével is.",
 "Header of column %d": "%d. oszlop fejléce",
 "Header of row %d": "%d. sor fejléce",
 "Suggest headers with AI": "Fejlécek javaslata MI-vel",
@@ -1031,12 +1031,12 @@ HU.update({
 "Now": "Most",
 "Closest": "Legközelebbi",
 "Other color…": "Más szín…",
-"Rewrite the whole sentence instead": "Inkább az egész mondatot írom át",
+"Rewrite the whole sentence instead": "Az egész mondatot írom át",
 "Suggested headings": "Javasolt címsorok",
 "For example: Volunteering": "Például: Önkéntesség",
 "Decorative image (gives no information)": "Dekoratív kép (nem hordoz információt)",
 "Screen readers will skip it.": "A képernyőolvasó átugorja.",
-"Remove them; for more space, use a Spacer block (screen readers skip it).": "Töröld őket; ha több hely kell, használj Térköz blokkot (a képernyőolvasó átugorja).",
+"Remove them; for more space, use a Spacer block (screen readers skip it).": "Töröld őket; ha több hely kell, használj Helykitöltő blokkot (a képernyőolvasó átugorja).",
 "It starts by itself on the published page (not here in the editor). The player stays, so visitors can still start it.": "A közzétett oldalon magától indul (itt a szerkesztőben nem). A lejátszó megmarad, így a látogató el tudja indítani.",
 "It starts by itself, with sound, on the published page (not here in the editor). The player stays, so visitors can still start it.": "A közzétett oldalon magától, hanggal indul (itt a szerkesztőben nem). A lejátszó megmarad, így a látogató el tudja indítani.",
 "Visitors cannot pause it on the published page: its player controls are off.": "A közzétett oldalon nem lehet megállítani: ki vannak kapcsolva a lejátszógombok.",
@@ -1046,7 +1046,7 @@ HU.update({
 "Where do I get one?": "Honnan szerezzek ilyet?",
 "YouTube Studio and most video editors can export one. You can upload it to the Media Library here.": "A YouTube Studio és a legtöbb videószerkesztő tud ilyet menteni. Itt fel is töltheted a Médiatárba.",
 "No AI transcript: the audio is not in the Media Library.": "Nincs MI-átirat: a hanganyag nincs a Médiatárban.",
-"Upload the file to the Media Library and swap it in the Audio block (Replace button). Or write the transcript yourself.": "Töltsd fel a fájlt a Médiatárba, és cseréld ki a Hang blokkban (Csere gomb). Vagy írd meg magad az átiratot.",
+"Upload the file to the Media Library and swap it in the Audio block (Replace button). Or write the transcript yourself.": "Töltsd fel a fájlt a Médiatárba, és cseréld ki a Audió blokkban (Csere gomb). Vagy írd meg magad az átiratot.",
 "No AI transcript: no connected model can listen to audio.": "Nincs MI-átirat: egyik bekötött modell sem tud hangot hallgatni.",
 "An AI transcript needs a model that can listen to audio (e.g. Gemini). Or write the transcript yourself.": "Az MI-átirathoz hangot értő modell kell (pl. Gemini). Vagy írd meg magad az átiratot.",
 "No AI transcript: the recording is longer than about 15 minutes.": "Nincs MI-átirat: a felvétel hosszabb kb. 15 percnél.",
@@ -1056,8 +1056,8 @@ HU.update({
 "The transcript is in a file": "Az átirat egy fájlban van",
 "The transcript is on another page": "Az átirat egy másik oldalon van",
 "If only this post is in %s, mark its content: screen readers then use the right pronunciation.": "Ha csak ez a bejegyzés %s nyelvű, jelöld meg a tartalmát: így a képernyőolvasó jó kiejtéssel olvassa.",
-"Is the whole website in %s?": "Az egész honlap %s nyelvű?",
-"Then change the site language instead.": "Akkor inkább a honlap nyelvét állítsd át.",
+"Is the whole website in %s?": "Az egész webhely %s nyelvű?",
+"Then change the site language instead.": "Akkor inkább a webhely nyelvét állítsd át.",
 "Choose a readable size:": "Válassz jól olvasható méretet:",
 "%1$s · %2$d px (recommended)": "%1$s · %2$d px (ajánlott)",
 "Custom…": "Egyéni…",
@@ -1089,7 +1089,7 @@ HU.update({
 "Not set up": "Nincs beállítva",
 "Turned off": "Kikapcsolva",
 "Set up": "Beállítás",
-"Keep the space: use a Spacer block instead": "A hely maradjon: inkább Térköz blokkot használok",
+"Keep the space: use a Spacer block instead": "A hely maradjon: inkább Helykitöltő blokkot használok",
 "Add the new-tab warning": "Új lap figyelmeztetés hozzáadása",
 ("%d suggestion from the last check", "%d suggestions from the last check"): ("%d javaslat a legutóbbi ellenőrzésből", "%d javaslat a legutóbbi ellenőrzésből"),
 "Review or edit the suggested caption before applying it.": "Nézd át vagy javítsd a javasolt feliratot, mielőtt alkalmazod.",
@@ -1155,7 +1155,6 @@ HU.update({
 })
 # 1.6.0: site editor
 HU.update({
-    "BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames.": "Az egyéni HTML-blokkok tartalmát a BEARS még nem ellenőrzi, csak a beágyazott kereteket.",
     "In the editor (%s)": "A szerkesztőben (%s)",
     "Changes to a template show on every page that uses it. Saving a theme template makes your own copy, which later theme updates do not change.": "A sablon módosítása minden oldalon megjelenik, amely ezt a sablont használja. A sablon mentésekor saját másolat készül, amelyet a sablontéma későbbi frissítései nem módosítanak.",
     "Changes to a template part show everywhere it is used, for example on every page. Saving a theme part makes your own copy, which later theme updates do not change.": "A sablonrész módosítása mindenhol megjelenik, ahol használod, például minden oldalon. A mentéskor saját másolat készül, amelyet a sablontéma későbbi frissítései nem módosítanak.",
@@ -1230,3 +1229,23 @@ HU.update({'The AI could not tell where this leads. Write the name yourself.': '
 
 
 HU.update({'AI can check what rules cannot: whether headings and links are clear, and whether image descriptions are accurate.': 'Az MI azt is ellenőrizni tudja, amit a szabályok nem: érthetőek-e a címsorok és a linkek, valamint pontosak-e a képleírások.'})
+
+HU.update({"Turn these lines into a numbered list.": "Alakítsd ezeket a sorokat számozott listává.", "Turn these lines into a bulleted list.": "Alakítsd ezeket a sorokat felsorolásjeles listává.", "This text looks like a list, but it is not marked up as one.": "Ez a szöveg listának látszik, de nincs listaként jelölve."})
+
+HU.update({
+    "Part of this text is hard to read": "A szöveg egy része nehezen olvasható",
+    "Part of this text is very small": "A szöveg egy része nagyon apró",
+    "Some words here have too little contrast with their background.": "Néhány szó itt túl kevéssé üt el a háttértől.",
+    "Some words here are smaller than 12 px.": "Néhány szó itt 12 px-nél kisebb.",
+})
+
+HU.update({"Nothing left to do": "Nincs több teendő"})
+
+HU.update({
+    "Other ways": "Más megoldás",
+    "Write a new link text instead": "Új linkszöveget írok",
+    "The AI could not tell the name from the text. Write it yourself.": "Az MI nem talált nevet. Írd be te a mezőbe.",
+    "The AI could not tell where this leads. Write the name yourself.": "Az MI nem talált nevet. Írd be te a mezőbe.",
+    "The AI could not rewrite the sentence. Write it yourself.": "Az MI nem tudta átfogalmazni a mondatot. Írd át te.",
+    "The AI is not sure. Check it before applying.": "Az MI nem biztos benne. Ellenőrizd, mielőtt alkalmazod.",
+})

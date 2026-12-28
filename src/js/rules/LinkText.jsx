@@ -41,6 +41,7 @@ const initialMode = (link, result) => {
 };
 import { isAiAvailable, SEVERITY } from "../core/settings";
 import { NotProblem } from "../notProblemWhen";
+import { useBlockActions } from "../core/blockActions";
 
 const IMPACT_OUT_OF_CONTEXT = __("Screen reader users often hear only the link text, without the sentence around it.", "bears-accessibility");
 
@@ -96,7 +97,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
   const [badRewrites, setBadRewrites] = useState(result?.rejected_why === "bad_rewrite" ? 1 : 0);
   const [usedModel, setUsedModel] = useState("");
   const ai = useAiTask("audit-links");
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const { dismiss } = useDispatch(STORE);
 
   const apply = (attrs) => {

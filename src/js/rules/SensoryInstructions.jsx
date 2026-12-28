@@ -11,7 +11,6 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, TextareaControl, TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import OptionButton from "../OptionButton";
@@ -19,6 +18,7 @@ import ReviewedButton from "../ReviewedButton";
 import BeforeAfter from "../BeforeAfter";
 import AiButton from "../ai/AiButton";
 import AiStatus from "../ai/AiStatus";
+import AiNotFound from "../ai/AiNotFound";
 import { useAiTask } from "../ai/useAiTask";
 import { contentLanguage } from "../core/language";
 import { isReviewed } from "../core/reviewed";
@@ -27,6 +27,7 @@ import { getRichTextLocations, quote, setAtPath, toPlainText } from "../core/tex
 import { replaceTextOnce } from "../core/textedit";
 import { splitSentences } from "../core/readability";
 import { findSensoryPhrases, namesTheThing, sensoryThing, withName } from "../core/wordlists";
+import { useBlockActions } from "../core/blockActions";
 
 /** The sentence that holds the phrase. */
 const sentenceWith = (text, phrase) => splitSentences(text).find((s) => s.includes(phrase)) || phrase;
@@ -38,13 +39,15 @@ const FixComponent = ({ block, iframeBody, sentence, phrase, lang, ctx }) => {
   const [name, setName] = useState("");
   const [text, setText] = useState(sentence);
   const [failed, setFailed] = useState(false);
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const ai = useAiTask("sensory-rewrite");
+  const [askedMode, setAskedMode] = useState(mode);
 
   const result = mode === "name" ? (name.trim() ? withName(sentence, phrase, name, lang) : null) : text.trim();
   const stillUnnamed = mode === "rewrite" && !namesTheThing(text, lang) ? findSensoryPhrases(text, lang)[0] || null : null;
 
   const suggest = async (force = false) => {
+    setAskedMode(mode);
     const answer = await ai.run(
       {
         lang: contentLanguage(ctx.doc.docText(1000)),
@@ -57,7 +60,7 @@ const FixComponent = ({ block, iframeBody, sentence, phrase, lang, ctx }) => {
     if (mode === "name" && answer?.label) setName(answer.label);
     if (mode === "rewrite" && answer?.sentence) setText(answer.sentence);
   };
-  const aiFoundNothing = ai.status === "done" && !(mode === "name" ? ai.result?.label : ai.result?.sentence);
+  const aiFoundNothing = ai.status === "done" && askedMode === mode && !(mode === "name" ? ai.result?.label : ai.result?.sentence);
 
   const apply = () => {
     for (const location of getRichTextLocations(block)) {
@@ -78,15 +81,17 @@ const FixComponent = ({ block, iframeBody, sentence, phrase, lang, ctx }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton describe={__("AI suggests what the button or box is called.", "bears-accessibility")} ready={__("Check the suggested name before applying it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI suggests what the button or box is called.", "bears-accessibility")} ready={__("Check the suggested name before applying it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result && !aiFoundNothing}>
           {mode === "name" ? __("Suggest the name with AI", "bears-accessibility") : __("Rewrite with AI", "bears-accessibility")}
         </AiButton>
       )}
-      <AiStatus loadingText={__("Looking for the name…", "bears-accessibility")} {...ai} onRetry={() => suggest(true)} />
+      <AiStatus loadingText={__("Looking for the name…", "bears-accessibility")} {...ai} empty={aiFoundNothing} onRetry={() => suggest(true)} />
       {aiFoundNothing && (
-        <p className="bears-ai-reason">
-          {__("The AI could not tell the name from the text. Write it yourself.", "bears-accessibility")}
-        </p>
+        <AiNotFound>
+          {mode === "name"
+            ? __("The AI could not tell the name from the text. Write it yourself.", "bears-accessibility")
+            : __("The AI could not rewrite the sentence. Write it yourself.", "bears-accessibility")}
+        </AiNotFound>
       )}
 
       {mode === "name" ? (

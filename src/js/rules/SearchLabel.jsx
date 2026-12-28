@@ -4,12 +4,12 @@
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import ApplyButton from "../ApplyButton";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY, settings } from "../core/settings";
 import { contentLanguage } from "../core/language";
 import { searchButtonUnnamed } from "../core/templateChecks";
+import { useBlockActions } from "../core/blockActions";
 
 /** Goes into the page: content language, not the interface language. */
 const SEARCH_WORD = { en: "Search", hu: "Keresés", de: "Suchen", fr: "Rechercher", es: "Buscar", it: "Cerca" };
@@ -17,7 +17,7 @@ const SEARCH_WORD = { en: "Search", hu: "Keresés", de: "Suchen", fr: "Recherche
 const FixComponent = ({ block, iframeBody, ctx }) => {
   const lang = String(contentLanguage(ctx.doc.docText(500)) || settings.lang.site).split(/[-_]/)[0].toLowerCase();
   const [text, setText] = useState(SEARCH_WORD[lang] || SEARCH_WORD.en);
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div>
       <TextControl

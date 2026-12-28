@@ -1,10 +1,12 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { FontSizePicker, Notice, SelectControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
+import { useBlockActions } from "../core/blockActions";
+import { isVirtualId } from "../core/htmlSource";
+import { measureHtmlElement } from "../core/htmlMeasure";
 
 const convertFontSizeToPx = (fontSize, element) => {
   if (typeof fontSize === "number") return fontSize;
@@ -40,7 +42,7 @@ const presetPx = (preset, element) => {
   return convertFontSizeToPx(clamp ? clamp[1] : size, element);
 };
 
-const FixComponent = ({ block, iframeBody, presetFontSizes, element }) => {
+export const FontSizeFix = ({ block, iframeBody, presetFontSizes, element, onApply }) => {
   // Readable theme presets as one-click buttons; the smallest one that is at
   // least 16 px is preselected, so a simple user only has to press Apply.
   const readable = (presetFontSizes || [])
@@ -52,7 +54,7 @@ const FixComponent = ({ block, iframeBody, presetFontSizes, element }) => {
   // choice: { slug } for a preset, or { size } for a custom size.
   const [choice, setChoice] = useState(preferred ? { slug: preferred.slug } : { size: READABLE_SIZE });
   const [custom, setCustom] = useState(!preferred);
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
 
   const customPx = choice.size ? convertFontSizeToPx(choice.size, element) : null;
   const tooSmall = !!choice.size && customPx !== null && customPx < 12;
@@ -61,10 +63,20 @@ const FixComponent = ({ block, iframeBody, presetFontSizes, element }) => {
     const typography = { ...block.attributes.style?.typography };
     if (choice.slug) delete typography.fontSize;
     else typography.fontSize = choice.size;
-    updateBlockAttributes(block.clientId, {
-      fontSize: choice.slug || undefined,
-      style: { ...block.attributes.style, typography },
-    });
+    const size = () => (choice.slug ? `${Math.round(readable.find((p) => p.slug === choice.slug).px)}px` : choice.size);
+    if (onApply) {
+      onApply(size()); // one part of the text
+      return;
+    }
+    if (isVirtualId(block.clientId)) {
+      // HTML has no theme presets: the size itself is written.
+      updateBlockAttributes(block.clientId, { htmlFontSize: size() });
+    } else {
+      updateBlockAttributes(block.clientId, {
+        fontSize: choice.slug || undefined,
+        style: { ...block.attributes.style, typography },
+      });
+    }
     HighlightBlock(block, iframeBody, false);
   };
 
@@ -136,11 +148,20 @@ const SmallFontSize = (block, iframeBody, editorSettings) => {
   const presetFontSizes = editorSettings.fontSizes;
   if (!presetFontSizes) return;
 
-  const element = iframeBody.querySelector(`[data-block="${block.clientId}"]`);
+  const virtual = isVirtualId(block.clientId);
+  const measured = virtual ? measureHtmlElement(block, iframeBody) : null;
+  // For an HTML element the body stands in when a CSS length has to be resolved.
+  const element = virtual
+    ? measured && iframeBody.firstElementChild
+    : iframeBody.querySelector(`[data-block="${block.clientId}"]`);
 
   if (!element) return;
 
   const isValid = () => {
+    if (measured) {
+      fontSize = measured.fontSize;
+      return !!measured.text && measured.ownSize && fontSize < 12;
+    }
     if (block.attributes?.fontSize) {
       const preset = presetFontSizes.find((f) => f.slug == block.attributes.fontSize);
       if (!preset) return;
@@ -174,7 +195,7 @@ const SmallFontSize = (block, iframeBody, editorSettings) => {
     what,
     why,
     fixComponent: (
-      <FixComponent
+      <FontSizeFix
         block={block}
         iframeBody={iframeBody}
         currentFontSize={fontSize}

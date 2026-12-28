@@ -15,6 +15,7 @@ import { RULE_META } from "./core/ruleMeta";
 import { reviewedRules, unmarkReviewed } from "./core/reviewed";
 import { toPlainText, truncate } from "./core/text";
 import SeverityIcon from "./SeverityIcon";
+import { useBlockActions } from "./core/blockActions";
 
 const AI_KINDS = {
   links: __("Link text", "bears-accessibility"),
@@ -33,7 +34,7 @@ const snippet = (block) => {
 
 /** Everything marked "This is not a problem here" (rule marks on blocks + AI dismissals). */
 export const useMarkedItems = (allBlocks, dismissed) => {
-  const { updateBlockAttributes, selectBlock } = useDispatch("core/block-editor");
+  const { updateBlockAttributes, selectBlock } = useBlockActions();
   const { undismiss } = useDispatch(STORE);
   const items = [];
   for (const block of allBlocks || []) {

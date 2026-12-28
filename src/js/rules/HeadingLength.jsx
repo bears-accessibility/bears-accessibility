@@ -1,6 +1,5 @@
 import { __ } from "@wordpress/i18n";
 import { Button } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
@@ -10,9 +9,10 @@ import { getFreshResult } from "../audit/store";
 import { headingHash } from "../audit/collectors";
 import ReviewedButton from "../ReviewedButton";
 import { isReviewed } from "../core/reviewed";
+import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody }) => {
-  const { replaceBlock } = useDispatch("core/block-editor");
+  const { replaceBlock } = useBlockActions();
   return (
     <div className="bears-link-fix">
       <p>

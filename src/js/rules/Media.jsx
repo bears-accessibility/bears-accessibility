@@ -8,7 +8,7 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, Notice } from "@wordpress/components";
-import { select, useDispatch } from "@wordpress/data";
+import { select } from "@wordpress/data";
 import { MediaUpload, MediaUploadCheck } from "@wordpress/block-editor";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
@@ -19,11 +19,12 @@ import { hasCaptionTrack, playbackProblem } from "../core/contentChecks";
 import { animatedGif } from "../core/gifCheck";
 import { isReviewed } from "../core/reviewed";
 import { contentLanguage, languageName } from "../core/language";
+import { useBlockActions } from "../core/blockActions";
 
 /* ---------------- MediaAutoplay (1.4.2) ---------------- */
 
 const AutoplayFix = ({ block, iframeBody }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div>
       <p>
@@ -66,7 +67,7 @@ MediaAutoplay.usesContext = true;
 /* ---------------- MovingMedia (2.2.2) ---------------- */
 
 const MotionVideoFix = ({ block, iframeBody }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div>
       <p>
@@ -128,7 +129,7 @@ const firstFrame = (url) =>
   });
 
 const GifFix = ({ block, iframeBody, timing }) => {
-  const { selectBlock, updateBlockAttributes } = useDispatch("core/block-editor");
+  const { selectBlock, updateBlockAttributes } = useBlockActions();
   const known = timing && typeof timing === "object";
   const [state, setState] = useState("idle"); // idle | busy | failed
 
@@ -245,7 +246,7 @@ MovingMedia.usesContext = true;
 /* ---------------- VideoCaptions (1.2.2) ---------------- */
 
 const CaptionsFix = ({ block, iframeBody, ctx }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const [file, setFile] = useState({ url: "", name: "" });
   const lang = contentLanguage(ctx.doc.docText()) || "en";
   const label = languageName(lang) || lang;

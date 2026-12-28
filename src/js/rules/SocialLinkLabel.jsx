@@ -4,7 +4,6 @@
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import ApplyButton from "../ApplyButton";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
@@ -12,10 +11,11 @@ import { socialLinkProblem } from "../core/templateChecks";
 import NameSuggest from "../ai/NameSuggest";
 import { contentLanguage } from "../core/language";
 import { nameLanguage } from "../core/nameContext";
+import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody, ctx }) => {
   const [text, setText] = useState("");
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const isVague = (label) => !!socialLinkProblem({ ...block.attributes, label });
   const still = !!text.trim() && isVague(text);
   return (

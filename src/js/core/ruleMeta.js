@@ -114,6 +114,18 @@ export const RULE_META = {
     title: __("This large text is hard to read", "bears-accessibility"),
     impact: IMPACT_CONTRAST,
   },
+  InlineContrast: {
+    category: "text",
+    wcag: "1.4.3",
+    level: "AA",
+    title: __("Part of this text is hard to read", "bears-accessibility"),
+    impact: IMPACT_CONTRAST,
+  },
+  InlineFontSize: {
+    category: "text",
+    title: __("Part of this text is very small", "bears-accessibility"),
+    impact: __("Small text is hard to read, especially on phones.", "bears-accessibility"),
+  },
   PossibleList: {
     category: "text",
     wcag: "1.3.1",

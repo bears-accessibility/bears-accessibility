@@ -1,14 +1,14 @@
 import { __ } from "@wordpress/i18n";
 import { toPlainText } from "../core/text";
 import { HeadingLevelsMore } from "../core/headingLevels";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
 import HeadingPreview from "../HeadingPreview";
+import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div className="bears-link-fix">
       <HeadingPreview

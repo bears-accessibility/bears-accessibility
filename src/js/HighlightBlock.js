@@ -1,10 +1,11 @@
+import { hostIdOf } from "./core/htmlSource";
 const SEVERITY_CLASSES = ["error", "warning", "suggestion"].map(
   (s) => `bears-accessibility-highlighted-block--${s}`,
 );
 
 const HighlightBlock = (block, iframeBody, highlight, severity = "error", scroll = true) => {
   if (!block || !iframeBody) return; // page-level issues have no block
-  const element = iframeBody.querySelector(`[data-block="${block.clientId}"]`);
+  const element = iframeBody.querySelector(`[data-block="${hostIdOf(block.clientId)}"]`);
   if (!element) return;
 
   element.classList.remove(...SEVERITY_CLASSES);
@@ -43,9 +44,9 @@ export const markText = (block, iframeBody, text) => {
     el.classList.remove("bears-accessibility-highlighted-text"),
   );
   if (!text || !block || !iframeBody) return;
-  const element = iframeBody.querySelector(`[data-block="${block.clientId}"]`);
+  const element = iframeBody.querySelector(`[data-block="${hostIdOf(block.clientId)}"]`);
   if (!element) return;
   const norm = (s) => (s || "").replace(/\s+/g, " ").trim();
-  const target = [...element.querySelectorAll("a, u, span[style], strong, em")].find((el) => norm(el.textContent) === norm(text));
+  const target = [...element.querySelectorAll("mark, font, small, span[style], span[class], a, u, strong, em")].find((el) => norm(el.textContent) === norm(text));
   target?.classList.add("bears-accessibility-highlighted-text");
 };

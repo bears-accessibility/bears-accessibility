@@ -391,9 +391,6 @@ msgstr "Vorschläge auf %s"
 msgid "Moved to Fix later. It stays on the to-do list."
 msgstr "Nach „Später beheben“ verschoben. Es bleibt auf der Aufgabenliste."
 
-msgid "BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames."
-msgstr "BEARS prüft den Inhalt von Individuelles-HTML-Blöcken noch nicht, nur eingebettete Frames."
-
 msgid "Automated checks cannot detect every accessibility issue."
 msgstr "Automatische Prüfungen können nicht jedes Barrierefreiheitsproblem erkennen."
 
@@ -554,8 +551,8 @@ msgstr "Gib den Sprachcode ein:"
 msgid "For example: la = Latin, eo = Esperanto, ja = Japanese."
 msgstr "Zum Beispiel: la = Latein, eo = Esperanto, ja = Japanisch."
 
-msgid "Other ways:"
-msgstr "Andere Wege:"
+msgid "Other ways"
+msgstr "Andere Möglichkeiten"
 
 msgid "Accessibility (BEARS)"
 msgstr "Barrierefreiheit (BEARS)"
@@ -611,6 +608,9 @@ msgstr "Wähle zuerst eine Farbe mit genug Kontrast."
 
 msgid "Great work!"
 msgstr "Gut gemacht!"
+
+msgid "Nothing left to do"
+msgstr "Nichts mehr zu tun"
 
 msgid "No issues found"
 msgstr "Keine Probleme gefunden"
@@ -828,6 +828,9 @@ msgstr "Name wird gesucht …"
 
 msgid "The AI could not tell the name from the text. Write it yourself."
 msgstr "Die KI konnte den Namen nicht aus dem Text erkennen. Schreibe ihn selbst."
+
+msgid "The AI could not rewrite the sentence. Write it yourself."
+msgstr "Die KI konnte den Satz nicht umformulieren. Ändere ihn selbst."
 
 msgid "Type the text that is written on it:"
 msgstr "Gib den Text ein, der darauf steht:"
@@ -1271,7 +1274,7 @@ msgid "What do these values have in common? %s"
 msgstr "Was haben diese Werte gemeinsam? %s"
 
 msgid "Write a header for every empty cell first."
-msgstr "Schreibe zuerst für jede leere Zelle eine Kopfzeile."
+msgstr "Gib zuerst für jede leere Zelle eine Überschrift ein."
 
 msgid "A header cell names the data in its column or row. When it is empty, screen readers read the values without saying what they are."
 msgstr "Eine Kopfzelle benennt die Daten in ihrer Spalte oder Zeile. Ist sie leer, lesen Screenreader die Werte vor, ohne zu sagen, was sie bedeuten."
@@ -1313,6 +1316,12 @@ msgstr "Aktueller Text"
 msgid "The logo usually links to the home page, and screen readers announce the link by the logo's text. It should be the name of the site."
 msgstr "Das Logo verlinkt meist auf die Startseite, und Screenreader sagen den Link mit dem Text des Logos an. Das sollte der Name der Website sein."
 
+msgid "Turn these lines into a numbered list."
+msgstr "Wandle diese Zeilen in eine nummerierte Liste um."
+
+msgid "Turn these lines into a bulleted list."
+msgstr "Wandle diese Zeilen in eine Liste mit Aufzählungszeichen um."
+
 msgid "Turn these lines into a numbered List block."
 msgstr "Wandle diese Zeilen in einen nummerierten Listen-Block um."
 
@@ -1321,6 +1330,9 @@ msgstr "Wandle diese Zeilen in einen Listen-Block mit Aufzählungszeichen um."
 
 msgid "Make it a list"
 msgstr "In eine Liste umwandeln"
+
+msgid "This text looks like a list, but it is not marked up as one."
+msgstr "Dieser Text sieht wie eine Liste aus, ist aber nicht als Liste ausgezeichnet."
 
 msgid "This text looks like a list, but it is not a List block."
 msgstr "Dieser Text sieht wie eine Liste aus, ist aber kein Listen-Block."
@@ -1356,10 +1368,10 @@ msgid "On the web, underlined text usually means a link. Visitors may try to cli
 msgstr "Im Web bedeutet unterstrichener Text meist einen Link. Besucher versuchen vielleicht, ihn anzuklicken, und Menschen mit kognitiven Einschränkungen kann das verwirren."
 
 msgid "Remove them; for more space, use a Spacer block (screen readers skip it)."
-msgstr "Entferne sie; für mehr Abstand nutze einen Abstandhalter-Block (Screenreader überspringen ihn)."
+msgstr "Entferne sie; für mehr Abstand nutze einen Abstandshalter-Block (Screenreader überspringen ihn)."
 
 msgid "Keep the space: use a Spacer block instead"
-msgstr "Abstand behalten: stattdessen einen Abstandhalter-Block nutzen"
+msgstr "Abstand behalten: stattdessen einen Abstandshalter-Block nutzen"
 
 msgid "Empty paragraphs are used as spacing."
 msgstr "Leere Absätze werden als Abstand verwendet."
@@ -1928,6 +1940,9 @@ msgstr "Gehörlose und schwerhörige Besucher können einer Aufnahme nicht folge
 msgid "AI looks for the full form in the page and in common usage."
 msgstr "Die KI sucht die Langform auf der Seite und im üblichen Gebrauch."
 
+msgid "The AI is not sure. Check it before applying."
+msgstr "Die KI ist nicht sicher. Prüfe es vor dem Übernehmen."
+
 msgid "Check the suggested full form before applying it."
 msgstr "Prüfe die vorgeschlagene Langform, bevor du sie übernimmst."
 
@@ -1936,9 +1951,6 @@ msgstr "Langform mit KI finden"
 
 msgid "Looking for the full form…"
 msgstr "Langform wird gesucht …"
-
-msgid "The AI is not sure about this one: check it before applying."
-msgstr "Hier ist sich die KI nicht sicher: Prüfe es vor dem Übernehmen."
 
 msgid "Type what %s stands for:"
 msgstr "Gib ein, wofür %s steht:"
@@ -2133,10 +2145,16 @@ msgid "Choose a size of at least 12 px."
 msgstr "Wähle eine Größe von mindestens 12 px."
 
 msgid "No text should be smaller than 9pt (12 px) and body text should be at least 12 points (pt), or around 16 pixels (px)"
-msgstr "Kein Text sollte kleiner als 9 pt (12 px) sein, und Fließtext sollte mindestens 12 Punkt (pt) bzw. etwa 16 Pixel (px) groß sein"
+msgstr "Kein Text sollte kleiner als 9 pt (12 px) sein, und Fließtext sollte mindestens 12 Punkt (pt) bzw. etwa 16 Pixel (px) groß sein."
 
 msgid "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content."
 msgstr "Menschen mit Sehbehinderung können sehr kleinen Text oft schwer lesen; eine Mindestschriftgröße sorgt dafür, dass alle, auch Menschen mit Behinderungen, den Inhalt nutzen können."
+
+msgid "Some words here have too little contrast with their background."
+msgstr "Einige Wörter hier heben sich zu wenig vom Hintergrund ab."
+
+msgid "Some words here are smaller than 12 px."
+msgstr "Einige Wörter hier sind kleiner als 12 px."
 
 msgid "possible split"
 msgstr "hier teilbar"
@@ -2401,6 +2419,15 @@ msgstr "Dieser Text ist schwer zu lesen"
 msgid "This large text is hard to read"
 msgstr "Dieser große Text ist schwer zu lesen"
 
+msgid "Part of this text is hard to read"
+msgstr "Ein Teil dieses Textes ist schwer lesbar"
+
+msgid "Part of this text is very small"
+msgstr "Ein Teil dieses Textes ist sehr klein"
+
+msgid "Small text is hard to read, especially on phones."
+msgstr "Kleiner Text ist schwer zu lesen, besonders auf dem Handy."
+
 msgid "This looks like a list"
 msgstr "Das sieht wie eine Liste aus"
 
@@ -2526,6 +2553,3 @@ msgstr "Screenreader-Nutzer können nicht dorthin springen."
 
 msgid "This text is very small"
 msgstr "Dieser Text ist sehr klein"
-
-msgid "Small text is hard to read, especially on phones."
-msgstr "Kleiner Text ist schwer zu lesen, besonders auf dem Handy."

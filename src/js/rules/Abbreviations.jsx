@@ -11,7 +11,6 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import ReviewedButton from "../ReviewedButton";
@@ -24,6 +23,7 @@ import { isAiAvailable, SEVERITY, settings } from "../core/settings";
 import { getRichTextLocations, quote, setAtPath, toPlainText, truncate } from "../core/text";
 import { replaceTextOnce } from "../core/textedit";
 import { abbreviationsIn, isExplained } from "../core/checks14";
+import { useBlockActions } from "../core/blockActions";
 
 /** Plain text and HTML of the document, computed once per scan. */
 const cache = new WeakMap();
@@ -51,7 +51,7 @@ const docIndex = (doc) => {
 const FixComponent = ({ block, iframeBody, abbr, ctx }) => {
   const [full, setFull] = useState("");
   const [failed, setFailed] = useState(false);
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const ai = useAiTask("abbreviation");
 
   const suggest = async (force = false) => {
@@ -82,14 +82,11 @@ const FixComponent = ({ block, iframeBody, abbr, ctx }) => {
   return (
     <div>
       {isAiAvailable() && (
-        <AiButton describe={__("AI looks for the full form in the page and in common usage.", "bears-accessibility")} ready={__("Check the suggested full form before applying it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
+        <AiButton describe={__("AI looks for the full form in the page and in common usage.", "bears-accessibility")} ready={ai.result?.uncertain ? __("The AI is not sure. Check it before applying.", "bears-accessibility") : __("Check the suggested full form before applying it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
           {__("Find the full form with AI", "bears-accessibility")}
         </AiButton>
       )}
       <AiStatus loadingText={__("Looking for the full form…", "bears-accessibility")} {...ai} onRetry={() => suggest(true)} />
-      {ai.result?.uncertain && (
-        <p className="bears-ai-reason">{__("The AI is not sure about this one: check it before applying.", "bears-accessibility")}</p>
-      )}
       <TextControl
         label={sprintf(
           /* translators: %s: the abbreviation, e.g. "KSH" */

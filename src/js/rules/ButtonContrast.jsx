@@ -7,11 +7,13 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, ColorPicker, Notice } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import { SEVERITY } from "../core/settings";
 import { calculateContrast, colorDistance, getEffectiveBackground, getParentWithBackground, getRGBAObject, suggestAccessibleColor } from "../ColorHelper";
+import { useBlockActions } from "../core/blockActions";
+import { isVirtualId } from "../core/htmlSource";
+import { measureHtmlElement } from "../core/htmlMeasure";
 
 const REQUIRED = 3;
 
@@ -99,9 +101,9 @@ const MiniButton = ({ fill, text, label, outline = false }) => (
 );
 
 const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const isBorder = colors.kind === "border";
-  const label = (block.attributes.text?.toString?.() || "").replace(/<[^>]+>/g, "").trim().slice(0, 18) || "Aa";
+  const label = (colors.label ?? block.attributes.text?.toString?.() ?? "").replace(/<[^>]+>/g, "").trim().slice(0, 18) || "Aa";
 
   // Every theme color that stands out from the page; the text color is
   // adjusted with it when needed (a dark button gets light text, and so on).
@@ -144,6 +146,15 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
   const tooLow = !!choice && choice.ratio < REQUIRED;
 
   const apply = () => {
+    if (colors.index !== undefined) {
+      updateBlockAttributes(block.clientId, {
+        htmlButton: isBorder
+          ? { index: colors.index, border: choice.color }
+          : { index: colors.index, background: choice.color, color: choice.text.keep ? "" : choice.text.color },
+      });
+      HighlightBlock(block, iframeBody, false);
+      return;
+    }
     const style = { ...block.attributes.style };
     const color = { ...style.color };
     if (isBorder) {
@@ -261,12 +272,29 @@ const ButtonContrastFix = ({ block, iframeBody, colors, palette }) => {
   );
 };
 
+/** Buttons written in HTML: a button-like link or a <button> element. */
+const htmlButtons = (block, iframeBody, ctx) => {
+  const palette = ctx.editorSettings?.colors || [];
+  return (measureHtmlElement(block, iframeBody)?.buttons || []).flatMap((button, index) => {
+    const kind = button.visibleFill ? "background" : button.visibleBorder ? "border" : null;
+    if (!kind) return []; // text only: the text contrast rules apply
+    const fill = kind === "background" ? button.fill : button.borderColor;
+    const colors = { fill, page: button.page, text: button.text, kind, index, label: button.label };
+    return problem(block, iframeBody, colors, palette, `ButtonContrast:${block.clientId}:${index}`) || [];
+  });
+};
+
 const ButtonContrast = (block, iframeBody, ctx) => {
+  if (isVirtualId(block.clientId)) return htmlButtons(block, iframeBody, ctx);
   if (block.name !== "core/button" || !iframeBody) return null;
   // Fixed by BEARS and not changed since: no need to read the canvas again.
   if (applied.get(block.clientId) === colorSignature(block.attributes)) return null;
   const colors = measure(block, iframeBody, ctx.editorSettings?.colors || []);
   if (!colors) return null;
+  return problem(block, iframeBody, colors, ctx.editorSettings?.colors || []);
+};
+
+const problem = (block, iframeBody, colors, palette, key) => {
   let ratio;
   try {
     ratio = calculateContrast(colors.fill, colors.page);
@@ -275,6 +303,7 @@ const ButtonContrast = (block, iframeBody, ctx) => {
   }
   if (ratio >= REQUIRED) return null;
   return {
+    ...(key ? { key } : {}),
     severity: SEVERITY.WARNING,
     what: sprintf(
       /* translators: %s: contrast ratio such as 1.8:1 */
@@ -286,7 +315,7 @@ const ButtonContrast = (block, iframeBody, ctx) => {
       "bears-accessibility",
     ),
     fixComponent: (
-      <ButtonContrastFix block={block} iframeBody={iframeBody} colors={colors} palette={ctx.editorSettings?.colors || []} />
+      <ButtonContrastFix block={block} iframeBody={iframeBody} colors={colors} palette={palette} />
     ),
     block,
   };

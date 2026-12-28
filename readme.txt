@@ -4,7 +4,7 @@ Tags: accessibility, wcag, alt text, block editor, ai
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,8 @@ Helps you make your content accessible while you write: finds problems, explains
 BEARS helps you make your posts, pages and site templates accessible **while you edit them** in the block editor and the site editor. It explains each problem in plain language and fixes it with one click – no accessibility expertise needed.
 
 * **Finds problems as you write** – missing alternative texts, low contrast, empty table headers, unclear link texts, skipped headings and more, each mapped to WCAG 2.2.
-* **Fixes them in the content** – every fix shows a preview and is applied with one click; it stays in the post, nothing is added to the published page.
+* **Checks Custom HTML too** – images, headings, links, buttons, text (including its color and size), lists, tables and media written in Custom HTML blocks are checked like other blocks, and fixes are made in the HTML.
+* **Fixes them in the content** – every fix shows a preview and is applied with one click; it is saved with your content, and BEARS adds no script or overlay to the published page.
 * **Helps with the hard parts using AI** – alternative texts, link texts, headings, captions, transcripts of recordings and clearer wording. BEARS checks the suggestions with its rules (for example, a clearer version keeps every number), and you approve them.
 * **Works without AI too** – all rule-based checks run in your browser without sending anything anywhere; no account, payment or external service is needed. AI (WordPress 7.0+) uses the provider you connect in WordPress.
 
@@ -33,7 +34,7 @@ BEARS supports accessibility work; it does not replace an expert review or testi
 * **Language** – passages in another language without language markup, page language mismatch.
 * **Site editor** – in templates, template parts, menus and patterns: unclear menu items, menus without names of their own, the site logo's text, the search button, social icons, the main content area, header and footer.
 
-Each check is mapped to a WCAG 2.2 success criterion, which you can read in the card's details. The content of Custom HTML blocks is not checked yet, apart from embedded frames.
+Each check is mapped to a WCAG 2.2 success criterion, which you can read in the card's details.
 
 = How it works =
 
@@ -76,7 +77,7 @@ The editor script in the `build` folder is compiled from the uncompressed source
 
 1. Install the plugin from **Plugins → Add New**, or upload the zip under **Plugins → Add New → Upload Plugin**.
 2. Activate it.
-3. Open any post or page in the block editor and click the accessibility icon in the top-right corner.
+3. Open a post or page in the block editor, or a template in the site editor, and click the accessibility icon in the top-right corner.
 4. Optional: to use AI suggestions on WordPress 7.0 or newer, set up an AI provider under **Settings → Connectors**, then check the models under **Settings → BEARS**.
 
 == Frequently Asked Questions ==
@@ -99,7 +100,7 @@ Rule-based checks run in your browser and send nothing. When you click an AI but
 
 = Does BEARS make my site fully accessible? =
 
-No tool can do that on its own: many accessibility requirements need human judgement, and not every rule can be checked by code. BEARS supports the accessibility work. It catches common problems while you write and helps you fix them, so that an expert review or a test with assistive technology can focus on what needs a person. It does not check your theme, menus or plugins.
+No tool can do that on its own: many accessibility requirements need human judgement, and not every rule can be checked by code. BEARS supports the accessibility work. It catches common problems while you write and helps you fix them, so that an expert review or a test with assistive technology can focus on what needs a person. It checks the content and the site templates, parts, menus and patterns you edit, not the markup added by the theme's PHP files or by plugins.
 
 = Will it slow down my site? =
 
@@ -139,6 +140,15 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.7.0 =
+* The content of Custom HTML blocks is checked: images, headings, links, buttons, text (including its color and size), lists, tables and media. Fixes are made in the HTML itself.
+* Color and size are checked for single words and phrases within a text too.
+* Other ways to fix an issue are shown as buttons.
+* A clear message and the cursor in the right field when AI cannot suggest a name.
+* AI can read images whose address in the HTML starts with "/".
+* AI error messages are always shown above the buttons.
+* Tidier spacing, icons and button widths in the sidebar.
 
 = 1.6.0 =
 * Site editor: BEARS now checks templates, template parts, menus and synced patterns.

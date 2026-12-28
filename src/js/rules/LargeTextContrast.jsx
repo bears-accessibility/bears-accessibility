@@ -1,5 +1,7 @@
 import { __ } from "@wordpress/i18n";
 import ContrastFix from "../ContrastFix";
+import { isVirtualId } from "../core/htmlSource";
+import { measureHtmlElement } from "../core/htmlMeasure";
 import { calculateContrast, getEffectiveBackground, getParentWithBackground, getRGBAObject } from "../ColorHelper";
 
 const FONT_WEIGHT_BOLD = 700;
@@ -14,6 +16,12 @@ const LargeTextContrast = (block, iframeBody, editorSettings) => {
     elementColor = null;
 
   const isValid = () => {
+    if (isVirtualId(block.clientId)) {
+      const measured = measureHtmlElement(block, iframeBody);
+      if (!measured?.text) return false;
+      ({ color: elementColor, background: backgroundColor, fontSize, fontWeight } = measured);
+      return fails();
+    }
     const element = iframeBody.querySelector(
       `[data-block="${block.clientId}"]`,
     );
@@ -71,15 +79,16 @@ const LargeTextContrast = (block, iframeBody, editorSettings) => {
     // A semi-transparent background (e.g. a theme's #0a0a0a08 surface) shows
     // what is under it: use the blended color the visitor actually sees.
     if (getRGBAObject(backgroundColor).opacity < 1) backgroundColor = getEffectiveBackground(backgroundElement);
-    const contrast = calculateContrast(elementColor, backgroundColor);
+    return fails();
+  };
 
+  const fails = () => {
     if (
       (fontSize > FONT_SIZE_NORMAL && fontWeight < FONT_WEIGHT_BOLD) ||
       (fontSize > FONT_SIZE_NORMAL_WHEN_BOLD && fontWeight >= FONT_WEIGHT_BOLD)
     )
-      return contrast < REQUIRED_CONTRAST;
-
-    return;
+      return calculateContrast(elementColor, backgroundColor) < REQUIRED_CONTRAST;
+    return false;
   };
   if (!isValid()) {
     return null;

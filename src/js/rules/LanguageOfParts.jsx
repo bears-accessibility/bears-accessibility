@@ -21,11 +21,12 @@ import { contentLanguage, contentLanguageInfo, findForeignSegments, languageName
 import { allMarkedAs, markAllLanguage, wrapLanguage } from "../core/edit";
 import { isAiAvailable, settings, SEVERITY } from "../core/settings";
 import { getRichTextLocations, hash, parseHtml, toPlainText } from "../core/text";
+import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody, path, span, itemId, itemHash }) => {
   const [lang, setLang] = useState(span.lang);
   const [failed, setFailed] = useState(false);
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const { dismiss } = useDispatch(STORE);
   const spanKey = `${itemId}#${hash(span.text)}`;
 
@@ -139,7 +140,7 @@ LanguageOfParts.usesContext = true;
 
 const PageLanguageFix = ({ detectedName, detected, pageName, hash, blocks }) => {
   const { dismiss } = useDispatch(STORE);
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div>
       <p>

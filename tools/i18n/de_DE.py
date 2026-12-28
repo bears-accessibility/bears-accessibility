@@ -375,7 +375,7 @@ DE = {
 "columns %s": "Spalten %s",
 "Suggest headers with AI": "Kopfzellen mit KI vorschlagen",
 "What do these values have in common? %s": "Was haben diese Werte gemeinsam? %s",
-"Write a header for every empty cell first.": "Schreibe zuerst für jede leere Zelle eine Kopfzeile.",
+"Write a header for every empty cell first.": "Gib zuerst für jede leere Zelle eine Überschrift ein.",
 "A header cell names the data in its column or row. When it is empty, screen readers read the values without saying what they are.": "Eine Kopfzelle benennt die Daten in ihrer Spalte oder Zeile. Ist sie leer, lesen Screenreader die Werte vor, ohne zu sagen, was sie bedeuten.",
 ("%1$d cell: %2$s", "%1$d cells: %2$s"): ("%1$d Zelle: %2$s", "%1$d Zellen: %2$s"),
 ("Empty header cell", "Empty header cells"): ("Leere Kopfzelle", "Leere Kopfzellen"),
@@ -393,8 +393,8 @@ DE = {
 "Remove the underline": "Unterstreichung entfernen",
 "Underlined text that is not a link.": "Unterstrichener Text, der kein Link ist.",
 "On the web, underlined text usually means a link. Visitors may try to click it, and people with cognitive disabilities can be confused.": "Im Web bedeutet unterstrichener Text meist einen Link. Besucher versuchen vielleicht, ihn anzuklicken, und Menschen mit kognitiven Einschränkungen kann das verwirren.",
-"Remove the empty paragraphs. If you need more space here, use a Spacer block: it adds space without an empty line for screen readers.": "Entferne die leeren Absätze. Wenn du hier mehr Platz brauchst, verwende einen Abstandhalter-Block: Er schafft Platz ohne leere Zeile für Screenreader.",
-"Replace with a Spacer block": "Durch Abstandhalter ersetzen",
+"Remove the empty paragraphs. If you need more space here, use a Spacer block: it adds space without an empty line for screen readers.": "Entferne die leeren Absätze. Wenn du hier mehr Platz brauchst, verwende einen Abstandshalter-Block: Er schafft Platz ohne leere Zeile für Screenreader.",
+"Replace with a Spacer block": "Durch Abstandshalter ersetzen",
 "Empty paragraphs are used as spacing.": "Leere Absätze werden als Abstand verwendet.",
 "Screen readers announce each empty paragraph as \"blank\", which is confusing and slows users down.": "Screenreader lesen jeden leeren Absatz als „leer“ vor, das verwirrt und bremst.",
 "Left (recommended)": "Links (empfohlen)",
@@ -592,7 +592,7 @@ DE = {
 "Custom": "Eigene",
 "The font size is too small!": "Die Schriftgröße ist zu klein!",
 "Choose a size of at least 12 px.": "Wähle eine Größe von mindestens 12 px.",
-"No text should be smaller than 9pt (12 px) and body text should be at least 12 points (pt), or around 16 pixels (px)": "Kein Text sollte kleiner als 9 pt (12 px) sein, und Fließtext sollte mindestens 12 Punkt (pt) bzw. etwa 16 Pixel (px) groß sein",
+"No text should be smaller than 9pt (12 px) and body text should be at least 12 points (pt), or around 16 pixels (px)": "Kein Text sollte kleiner als 9 pt (12 px) sein, und Fließtext sollte mindestens 12 Punkt (pt) bzw. etwa 16 Pixel (px) groß sein.",
 "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content.": "Menschen mit Sehbehinderung können sehr kleinen Text oft schwer lesen; eine Mindestschriftgröße sorgt dafür, dass alle, auch Menschen mit Behinderungen, den Inhalt nutzen können.",
 "possible split": "hier teilbar",
 "The longest sentence has %d words. It could be split at the marked places:": "Der längste Satz hat %d Wörter. Er ließe sich an den markierten Stellen teilen:",
@@ -720,7 +720,7 @@ DE = {
 "For example: Volunteering": "Zum Beispiel: Ehrenamt",
 "Decorative image (gives no information)": "Dekoratives Bild (enthält keine Information)",
 "Screen readers will skip it.": "Screenreader überspringen es.",
-"Remove them; for more space, use a Spacer block (screen readers skip it).": "Entferne sie; für mehr Abstand nutze einen Abstandhalter-Block (Screenreader überspringen ihn).",
+"Remove them; for more space, use a Spacer block (screen readers skip it).": "Entferne sie; für mehr Abstand nutze einen Abstandshalter-Block (Screenreader überspringen ihn).",
 "It starts by itself on the published page (not here in the editor). The player stays, so visitors can still start it.": "Es startet auf der veröffentlichten Seite von selbst (nicht hier im Editor). Der Player bleibt, Besucher können es also selbst starten.",
 "It starts by itself, with sound, on the published page (not here in the editor). The player stays, so visitors can still start it.": "Es startet auf der veröffentlichten Seite von selbst mit Ton (nicht hier im Editor). Der Player bleibt, Besucher können es also selbst starten.",
 "Visitors cannot pause it on the published page: its player controls are off.": "Besucher können es auf der veröffentlichten Seite nicht anhalten: Die Bedienelemente sind aus.",
@@ -773,7 +773,7 @@ DE = {
 "Not set up": "Nicht eingerichtet",
 "Turned off": "Ausgeschaltet",
 "Set up": "Einrichten",
-"Keep the space: use a Spacer block instead": "Abstand behalten: stattdessen einen Abstandhalter-Block nutzen",
+"Keep the space: use a Spacer block instead": "Abstand behalten: stattdessen einen Abstandshalter-Block nutzen",
 "Add the new-tab warning": "Hinweis auf neuen Tab einfügen",
 ("%d suggestion from the last check", "%d suggestions from the last check"): ("%d Vorschlag aus der letzten Prüfung", "%d Vorschläge aus der letzten Prüfung"),
 "Fixed (%d)": "Behoben (%d)",
@@ -842,7 +842,6 @@ DE = {
 }
 # 1.6.0: site editor
 DE.update({
-    "BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames.": "BEARS prüft den Inhalt von Individuelles-HTML-Blöcken noch nicht, nur eingebettete Frames.",
     "In the editor (%s)": "Im Editor (%s)",
     "Changes to a template show on every page that uses it. Saving a theme template makes your own copy, which later theme updates do not change.": "Änderungen an einem Template erscheinen auf jeder Seite, die es verwendet. Beim Speichern eines Theme-Templates entsteht eine eigene Kopie, die spätere Theme-Updates nicht ändern.",
     "Changes to a template part show everywhere it is used, for example on every page. Saving a theme part makes your own copy, which later theme updates do not change.": "Änderungen an einem Template-Teil erscheinen überall, wo er verwendet wird, zum Beispiel auf jeder Seite. Beim Speichern entsteht eine eigene Kopie, die spätere Theme-Updates nicht ändern.",
@@ -917,3 +916,20 @@ DE.update({'The AI could not tell where this leads. Write the name yourself.': '
 
 
 DE.update({'AI can check what rules cannot: whether headings and links are clear, and whether image descriptions are accurate.': 'KI kann prüfen, was Regeln nicht können: ob Überschriften und Links verständlich und die Bildbeschreibungen zutreffend sind.'})
+
+DE.update({"Turn these lines into a numbered list.": "Wandle diese Zeilen in eine nummerierte Liste um.", "Turn these lines into a bulleted list.": "Wandle diese Zeilen in eine Liste mit Aufzählungszeichen um.", "This text looks like a list, but it is not marked up as one.": "Dieser Text sieht wie eine Liste aus, ist aber nicht als Liste ausgezeichnet."})
+
+DE.update({
+    "Part of this text is hard to read": "Ein Teil dieses Textes ist schwer lesbar",
+    "Part of this text is very small": "Ein Teil dieses Textes ist sehr klein",
+    "Some words here have too little contrast with their background.": "Einige Wörter hier heben sich zu wenig vom Hintergrund ab.",
+    "Some words here are smaller than 12 px.": "Einige Wörter hier sind kleiner als 12 px.",
+})
+
+DE.update({"Nothing left to do": "Nichts mehr zu tun"})
+
+DE.update({
+    "Other ways": "Andere Möglichkeiten",
+    "The AI could not rewrite the sentence. Write it yourself.": "Die KI konnte den Satz nicht umformulieren. Ändere ihn selbst.",
+    "The AI is not sure. Check it before applying.": "Die KI ist nicht sicher. Prüfe es vor dem Übernehmen.",
+})

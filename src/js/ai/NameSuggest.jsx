@@ -6,6 +6,7 @@ import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import AiButton from "./AiButton";
 import AiStatus from "./AiStatus";
+import AiNotFound from "./AiNotFound";
 import { useAiTask } from "./useAiTask";
 import { isAiAvailable } from "../core/settings";
 
@@ -31,13 +32,11 @@ const NameSuggest = ({ payload, onSuggestion, describe, isVague }) => {
       >
         {__("Suggest a name with AI", "bears-accessibility")}
       </AiButton>
-      {unknown && (
-        <p className="bears-ai-reason" role="status">
-          {__("The AI could not tell where this leads. Write the name yourself.", "bears-accessibility")}
-        </p>
+      {unknown && ai.status === "done" && (
+        <AiNotFound>{__("The AI could not tell where this leads. Write the name yourself.", "bears-accessibility")}</AiNotFound>
       )}
       {ai.result?.reason && <p className="bears-ai-reason">{ai.result.reason}</p>}
-      <AiStatus loadingText={__("Writing a name…", "bears-accessibility")} {...ai} onRetry={() => suggest(true)} />
+      <AiStatus loadingText={__("Writing a name…", "bears-accessibility")} {...ai} empty={unknown} onRetry={() => suggest(true)} />
     </>
   );
 };

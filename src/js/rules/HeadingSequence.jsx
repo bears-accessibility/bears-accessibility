@@ -1,14 +1,14 @@
 import { __, sprintf } from "@wordpress/i18n";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
 import HeadingPreview from "../HeadingPreview";
 import { toPlainText } from "../core/text";
 import { HeadingLevelsMore } from "../core/headingLevels";
+import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody, correctHeading, previous }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const text = block.attributes.content;
   const from = block.attributes.level;
   const name = toPlainText(text);

@@ -3,6 +3,7 @@
  * blocks belong to it.
  */
 import { settings } from "./settings";
+import { expandHtmlBlock } from "./htmlSource";
 
 const TEMPLATE_TYPES = /^wp_(template|template_part|navigation|block)$/;
 
@@ -27,8 +28,12 @@ export const readBlocks = (select, postType) => {
       const outside = template
         ? block.name === "core/template-part" || block.name === "core/navigation"
         : block.name === "core/post-content";
-      const children = outside ? editor.getBlocks(block.clientId) || [] : block.innerBlocks;
-      if (outside) outsideChildren.set(block, children);
+      const html = block.name === "core/html";
+      let children = block.innerBlocks;
+      if (outside) children = editor.getBlocks(block.clientId) || [];
+      else if (html) children = expandHtmlBlock(block);
+      if (outside || html) outsideChildren.set(block, children);
+      if (html) return [block, ...children];
       return [block, ...walk(children)];
     });
   const all = walk(editor.getBlocks());

@@ -7,13 +7,13 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import OptionButton from "../OptionButton";
 import { SEVERITY } from "../core/settings";
 import { getRichTextLocations, rawBlockHtml, setAtPath, toHtml, toPlainText } from "../core/text";
 import { findDeadLinks, findUntitledIframes, setIframeTitle, setLinkHref, unwrapLink } from "../core/contentChecks";
+import { useBlockActions } from "../core/blockActions";
 
 /** "example.com/page" → "https://example.com/page"; keeps /path, #anchor, mailto:, tel:. */
 export const normalizeUrl = (value) => {
@@ -27,7 +27,7 @@ const isUsableUrl = (v) => !!v && v !== "#" && !/^javascript:/i.test(v);
 
 const LinkDestinationFix = ({ block, iframeBody, link }) => {
   const [url, setUrl] = useState("");
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const target = normalizeUrl(url);
 
   const update = (transform) => {
@@ -110,7 +110,7 @@ const hostOf = (src) => {
 
 const EmbedTitleFix = ({ block, iframeBody, frame }) => {
   const [title, setTitle] = useState("");
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   const host = hostOf(frame.src);
   return (
     <div>

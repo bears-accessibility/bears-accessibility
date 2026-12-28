@@ -5,7 +5,6 @@
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import { escapeHTML } from "@wordpress/escape-html";
 import ApplyButton from "../ApplyButton";
 import ReviewedButton from "../ReviewedButton";
@@ -19,6 +18,7 @@ import { isReviewed } from "../core/reviewed";
 import { SEVERITY } from "../core/settings";
 import { menuLinkProblems } from "../core/templateChecks";
 import { toPlainText } from "../core/text";
+import { useBlockActions } from "../core/blockActions";
 
 const ITEMS = ["core/navigation-link", "core/navigation-submenu"];
 
@@ -35,7 +35,7 @@ const FixComponent = ({ block, iframeBody, aiResult, ctx, problem }) => {
     return suggested && problemWith(suggested) ? "" : suggested;
   });
   const still = text.trim() ? problemWith(text) : null;
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div>
       {aiResult?.reason && <p className="bears-ai-reason">{aiResult.reason}</p>}

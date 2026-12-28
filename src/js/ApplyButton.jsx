@@ -12,6 +12,7 @@ import { __ } from "@wordpress/i18n";
 import { check } from "@wordpress/icons";
 import { requestRecheck } from "./core/recheck";
 import { InBar } from "./ActionBar";
+import { errorIcon } from "./ai/statusIcons";
 
 const ApplyButton = ({ onClick, disabled = false, hint, label }) => {
   const [showHint, setShowHint] = useState(false);
@@ -24,8 +25,8 @@ const ApplyButton = ({ onClick, disabled = false, hint, label }) => {
       {showHint && disabled && (
         <InBar name="status">
           <p className="bears-apply-hint bears-ai-line is-error" role="alert">
-            <span className="bears-ai-line__icon" aria-hidden="true">!</span>
-            {hint || __("Complete the fix above first.", "bears-accessibility")}
+            <span className="bears-ai-line__icon" aria-hidden="true">{errorIcon}</span>
+            <span>{hint || __("Complete the fix above first.", "bears-accessibility")}</span>
           </p>
         </InBar>
       )}

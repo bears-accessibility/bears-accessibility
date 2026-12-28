@@ -3,12 +3,12 @@
  * (WCAG 1.3.1 / 2.4.1, A). Checked in templates only.
  */
 import { __ } from "@wordpress/i18n";
-import { useDispatch } from "@wordpress/data";
 import ApplyButton from "../ApplyButton";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
 import { hasMainTag } from "../core/templateChecks";
 import { rawBlockHtml } from "../core/text";
+import { useBlockActions } from "../core/blockActions";
 
 const isMain = (block) =>
   block.attributes?.tagName === "main" || (block.name === "core/html" && hasMainTag(rawBlockHtml(block)));
@@ -30,7 +30,7 @@ const mainCandidate = (doc) => {
 };
 
 const FixComponent = ({ block, iframeBody, extra }) => {
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
   return (
     <div>
       <p>

@@ -12,7 +12,11 @@ const AllClear = ({ fixed, dismissed }) => (
       <SeverityIcon severity="done" size={32} />
     </span>
     <h3 className="bears-all-clear__title">
-      {fixed > 0 ? __("Great work!", "bears-accessibility") : __("No issues found", "bears-accessibility")}
+      {fixed > 0
+        ? __("Great work!", "bears-accessibility")
+        : dismissed > 0
+          ? __("Nothing left to do", "bears-accessibility")
+          : __("No issues found", "bears-accessibility")}
     </h3>
     <p className="bears-all-clear__lead">
       {fixed > 0 || dismissed > 0

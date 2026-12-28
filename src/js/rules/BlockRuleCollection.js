@@ -30,6 +30,7 @@ export { default as TableCaption } from "./TableCaption"; // + AI caption
 export { default as NormalTextContrast } from "./NormalTextContrast";
 export { default as LargeTextContrast } from "./LargeTextContrast";
 export { default as SmallFontSize } from "./SmallFontSize";
+export { InlineContrast, InlineFontSize } from "./InlineText"; // single words and phrases
 
 // Text structure and formatting – WCAG 1.3.1 / 1.4.8 (1.3)
 export { PossibleList, UnderlinedText, EmptyParagraph, JustifiedText } from "./TextStructure";

@@ -1,7 +1,6 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, TextControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
@@ -17,6 +16,7 @@ import { getFreshResult } from "../audit/store";
 import { tableHash } from "../audit/collectors";
 import ReviewedButton from "../ReviewedButton";
 import { isReviewed } from "../core/reviewed";
+import { useBlockActions } from "../core/blockActions";
 
 const tableRows = (block) =>
   ["head", "body"].flatMap((section) =>
@@ -34,7 +34,7 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
   const heading = prev?.name === "core/heading" && ctx.doc.parentOf(prev) === ctx.doc.parentOf(block) ? ctx.doc.textOf(prev) : "";
   const [caption, setCaption] = useState("");
   const ai = useAiTask("table-caption");
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
 
   const generate = async (force = false) => {
     const result = await ai.run(

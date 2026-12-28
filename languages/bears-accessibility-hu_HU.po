@@ -68,7 +68,7 @@ msgid "The provider is overloaded right now. This is usually temporary: try agai
 msgstr "A szolgáltató most túlterhelt. Ez általában átmeneti: próbáld újra néhány perc múlva."
 
 msgid "The provider rejected the API key. Check it under Settings → Connectors."
-msgstr "A szolgáltató elutasította az API-kulcsot. Ellenőrizd a Beállítások → Kapcsolatok oldalon."
+msgstr "A szolgáltató elutasította az API-kulcsot. Ellenőrizd a Beállítások → Csatlakozók oldalon."
 
 msgid "The provider does not offer this model (any more). Refresh the model list and choose another one."
 msgstr "A szolgáltató ezt a modellt (már) nem kínálja. Frissítsd a modellistát, és válassz másikat."
@@ -104,7 +104,7 @@ msgid "AI provider: connected."
 msgstr "MI-szolgáltató: csatlakoztatva."
 
 msgid "AI provider: none connected. Add an API key under Settings → Connectors."
-msgstr "MI-szolgáltató: nincs csatlakoztatva. Adj meg egy API-kulcsot a Beállítások → Kapcsolatok oldalon."
+msgstr "MI-szolgáltató: nincs csatlakoztatva. Adj meg egy API-kulcsot a Beállítások → Csatlakozók oldalon."
 
 msgid "WordPress AI plugin: active (BEARS uses its preferred models)."
 msgstr "WordPress AI bővítmény: aktív (a BEARS az általa ajánlott modelleket használja)."
@@ -391,9 +391,6 @@ msgstr "Javaslatok nyelve: %s"
 msgid "Moved to Fix later. It stays on the to-do list."
 msgstr "Áthelyezve a „Később javítom” közé. A tennivalók között marad."
 
-msgid "BEARS does not check the content of Custom HTML blocks yet, apart from embedded frames."
-msgstr "Az egyéni HTML-blokkok tartalmát a BEARS még nem ellenőrzi, csak a beágyazott kereteket."
-
 msgid "Automated checks cannot detect every accessibility issue."
 msgstr "Az automatikus ellenőrzés nem talál meg minden akadálymentességi problémát."
 
@@ -554,8 +551,8 @@ msgstr "Írd be a nyelv kódját:"
 msgid "For example: la = Latin, eo = Esperanto, ja = Japanese."
 msgstr "Például: la = latin, eo = eszperantó, ja = japán."
 
-msgid "Other ways:"
-msgstr "Más megoldások:"
+msgid "Other ways"
+msgstr "Más megoldás"
 
 msgid "Accessibility (BEARS)"
 msgstr "Akadálymentesség (BEARS)"
@@ -612,8 +609,11 @@ msgstr "Előbb válassz elég kontrasztos színt."
 msgid "Great work!"
 msgstr "Szép munka!"
 
+msgid "Nothing left to do"
+msgstr "Nincs több teendő"
+
 msgid "No issues found"
-msgstr "Nem talált problémát"
+msgstr "Nem találtam problémát"
 
 msgid "All detected issues are addressed."
 msgstr "Minden talált problémát kezeltél."
@@ -671,7 +671,7 @@ msgid "Suggest a name with AI"
 msgstr "Név javaslata MI-vel"
 
 msgid "The AI could not tell where this leads. Write the name yourself."
-msgstr "Az MI nem tudta megállapítani, hova vezet. Írd be a nevet magad."
+msgstr "Az MI nem talált nevet. Írd be te a mezőbe."
 
 msgid "Writing a name…"
 msgstr "Név írása…"
@@ -827,7 +827,10 @@ msgid "Looking for the name…"
 msgstr "A név keresése…"
 
 msgid "The AI could not tell the name from the text. Write it yourself."
-msgstr "Az MI a szövegből nem tudta kitalálni a nevet. Írd be te."
+msgstr "Az MI nem talált nevet. Írd be te a mezőbe."
+
+msgid "The AI could not rewrite the sentence. Write it yourself."
+msgstr "Az MI nem tudta átfogalmazni a mondatot. Írd át te."
 
 msgid "Type the text that is written on it:"
 msgstr "Írd be, mi áll rajta:"
@@ -854,7 +857,7 @@ msgid "Change the sentence first."
 msgstr "Előbb módosítsd a mondatot."
 
 msgid "Rewrite the whole sentence instead"
-msgstr "Inkább az egész mondatot írom át"
+msgstr "Az egész mondatot írom át"
 
 msgid "Just add the name instead"
 msgstr "Inkább csak a nevet adom meg"
@@ -863,7 +866,7 @@ msgid "Phrase"
 msgstr "Kifejezés"
 
 msgid "Blind visitors don't see colors or shapes, color-blind visitors may not tell the colors apart, and on a phone things “on the right” are often below. Name the thing by its text or label too."
-msgstr "A vak látogatók nem látják a színeket és formákat, a színtévesztők nem mindig tudják megkülönböztetni a színeket, telefonon pedig a „jobb oldalon” lévő dolgok gyakran lent vannak. Nevezd meg feliratával vagy nevével is."
+msgstr "A vak látogatók nem látják a színeket és formákat, a színtévesztők nem mindig tudják megkülönböztetni a színeket, telefonon pedig a „jobb oldalon” lévő dolgok gyakran lent vannak. Nevezd meg a feliratával vagy a nevével is."
 
 msgid "Suggested headings"
 msgstr "Javasolt címsorok"
@@ -1313,6 +1316,12 @@ msgstr "Jelenlegi szöveg"
 msgid "The logo usually links to the home page, and screen readers announce the link by the logo's text. It should be the name of the site."
 msgstr "A logó általában a kezdőlapra mutat, és a képernyőolvasó a logó szövegével olvassa fel a linket. Ez a webhely neve legyen."
 
+msgid "Turn these lines into a numbered list."
+msgstr "Alakítsd ezeket a sorokat számozott listává."
+
+msgid "Turn these lines into a bulleted list."
+msgstr "Alakítsd ezeket a sorokat felsorolásjeles listává."
+
 msgid "Turn these lines into a numbered List block."
 msgstr "Alakítsd ezeket a sorokat számozott Lista blokká."
 
@@ -1321,6 +1330,9 @@ msgstr "Alakítsd ezeket a sorokat felsorolásjeles Lista blokká."
 
 msgid "Make it a list"
 msgstr "Legyen belőle lista"
+
+msgid "This text looks like a list, but it is not marked up as one."
+msgstr "Ez a szöveg listának látszik, de nincs listaként jelölve."
 
 msgid "This text looks like a list, but it is not a List block."
 msgstr "Ez a szöveg listának látszik, de nem Lista blokk."
@@ -1356,10 +1368,10 @@ msgid "On the web, underlined text usually means a link. Visitors may try to cli
 msgstr "Weboldalon az aláhúzás általában linket jelent. A látogatók megpróbálhatnak rákattintani, a kognitív nehézséggel élőket pedig összezavarhatja."
 
 msgid "Remove them; for more space, use a Spacer block (screen readers skip it)."
-msgstr "Töröld őket; ha több hely kell, használj Térköz blokkot (a képernyőolvasó átugorja)."
+msgstr "Töröld őket; ha több hely kell, használj Helykitöltő blokkot (a képernyőolvasó átugorja)."
 
 msgid "Keep the space: use a Spacer block instead"
-msgstr "A hely maradjon: inkább Térköz blokkot használok"
+msgstr "A hely maradjon: inkább Helykitöltő blokkot használok"
 
 msgid "Empty paragraphs are used as spacing."
 msgstr "Üres bekezdések szolgálnak térközként."
@@ -1674,7 +1686,7 @@ msgid "Add “%s”"
 msgstr "„%s” hozzáadása"
 
 msgid "Write a new link text instead"
-msgstr "Inkább új linkszöveget írok"
+msgstr "Új linkszöveget írok"
 
 msgid "This sentence has other formatting, so BEARS keeps the sentence and makes the words that already name the destination the link:"
 msgstr "Ebben a mondatban más formázás is van, ezért a BEARS megtartja a mondatot, és azokból a szavakból készít linket, amelyek már megnevezik a célt:"
@@ -1824,7 +1836,7 @@ msgid "No AI transcript: the audio is not in the Media Library."
 msgstr "Nincs MI-átirat: a hanganyag nincs a Médiatárban."
 
 msgid "Upload the file to the Media Library and swap it in the Audio block (Replace button). Or write the transcript yourself."
-msgstr "Töltsd fel a fájlt a Médiatárba, és cseréld ki a Hang blokkban (Csere gomb). Vagy írd meg magad az átiratot."
+msgstr "Töltsd fel a fájlt a Médiatárba, és cseréld ki a Audió blokkban (Csere gomb). Vagy írd meg magad az átiratot."
 
 msgid "No AI transcript: no connected model can listen to audio."
 msgstr "Nincs MI-átirat: egyik bekötött modell sem tud hangot hallgatni."
@@ -1928,6 +1940,9 @@ msgstr "A siket és nagyothalló látogatók nem tudják követni a felvételt. 
 msgid "AI looks for the full form in the page and in common usage."
 msgstr "Az MI az oldalon és a szokásos használatban keresi a teljes alakot."
 
+msgid "The AI is not sure. Check it before applying."
+msgstr "Az MI nem biztos benne. Ellenőrizd, mielőtt alkalmazod."
+
 msgid "Check the suggested full form before applying it."
 msgstr "Ellenőrizd a javasolt teljes alakot, mielőtt alkalmazod."
 
@@ -1936,9 +1951,6 @@ msgstr "Teljes alak keresése MI-vel"
 
 msgid "Looking for the full form…"
 msgstr "A teljes alak keresése…"
-
-msgid "The AI is not sure about this one: check it before applying."
-msgstr "Az MI ebben nem biztos: ellenőrizd, mielőtt alkalmazod."
 
 msgid "Type what %s stands for:"
 msgstr "Írd be, mit jelent ez a rövidítés: %s"
@@ -1983,7 +1995,7 @@ msgid "This button does not lead anywhere"
 msgstr "Ez a gomb nem vezet sehová"
 
 msgid "This link does not lead anywhere"
-msgstr "Ez a link nem vezet sehova"
+msgstr "Ez a link nem vezet sehová"
 
 msgid "Link without an address."
 msgstr "Link cím nélkül."
@@ -2031,10 +2043,10 @@ msgid "Mark the content as %s"
 msgstr "Jelölés %s nyelvűként"
 
 msgid "Is the whole website in %s?"
-msgstr "Az egész honlap %s nyelvű?"
+msgstr "Az egész webhely %s nyelvű?"
 
 msgid "Then change the site language instead."
-msgstr "Akkor inkább a honlap nyelvét állítsd át."
+msgstr "Akkor inkább a webhely nyelvét állítsd át."
 
 msgid "Open site language settings"
 msgstr "Webhely nyelvének beállítása"
@@ -2137,6 +2149,12 @@ msgstr "Egyetlen szöveg se legyen kisebb 9 pontnál (12 px), a törzsszöveg pe
 
 msgid "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content."
 msgstr "A látássérült felhasználók nehezen olvassák a nagyon kicsi szöveget. A minimális betűméret biztosítja, hogy a tartalom mindenki számára olvasható legyen."
+
+msgid "Some words here have too little contrast with their background."
+msgstr "Néhány szó itt túl kevéssé üt el a háttértől."
+
+msgid "Some words here are smaller than 12 px."
+msgstr "Néhány szó itt 12 px-nél kisebb."
 
 msgid "possible split"
 msgstr "itt kettévágható"
@@ -2401,8 +2419,17 @@ msgstr "Ez a szöveg nehezen olvasható"
 msgid "This large text is hard to read"
 msgstr "Ez a nagy szöveg nehezen olvasható"
 
+msgid "Part of this text is hard to read"
+msgstr "A szöveg egy része nehezen olvasható"
+
+msgid "Part of this text is very small"
+msgstr "A szöveg egy része nagyon apró"
+
+msgid "Small text is hard to read, especially on phones."
+msgstr "A kis szöveg nehezen olvasható, főleg telefonon."
+
 msgid "This looks like a list"
-msgstr "Ez egy listának látszik"
+msgstr "Ez listának látszik"
 
 msgid "Screen reader users won't know it is a list or how many items it has."
 msgstr "A képernyőolvasót használók nem tudják meg, hogy ez lista, és hány eleme van."
@@ -2526,6 +2553,3 @@ msgstr "A képernyőolvasót használók nem tudnak odaugrani."
 
 msgid "This text is very small"
 msgstr "Ez a szöveg nagyon kicsi"
-
-msgid "Small text is hard to read, especially on phones."
-msgstr "A kis szöveg nehezen olvasható, főleg telefonon."

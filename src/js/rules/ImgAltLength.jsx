@@ -1,7 +1,6 @@
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { Notice, TextareaControl } from "@wordpress/components";
-import { useDispatch } from "@wordpress/data";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import { AltLengthHint } from "../AltLengthHint";
@@ -14,6 +13,7 @@ import { IMAGE_BLOCKS } from "../core/registerExtensions";
 import { altKeyOf, imageRefOf } from "./image/imageContext";
 import ReviewedButton from "../ReviewedButton";
 import { isReviewed } from "../core/reviewed";
+import { useBlockActions } from "../core/blockActions";
 
 const MAX = 125;
 
@@ -21,7 +21,7 @@ const FixComponent = ({ block, iframeBody }) => {
   const altKey = altKeyOf(block);
   const [alt, setAlt] = useState(block.attributes[altKey] || "");
   const ai = useAiTask("alt-shorten");
-  const { updateBlockAttributes } = useDispatch("core/block-editor");
+  const { updateBlockAttributes } = useBlockActions();
 
   const shorten = async (force = false) => {
     const result = await ai.run(
