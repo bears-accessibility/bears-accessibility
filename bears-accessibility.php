@@ -6,7 +6,7 @@ Author:            Kristóf Varga, Balázs Csontos
 Author URI:        https://github.com/bears-accessibility
 Tags:              accessibility, a11y, wcag, alt text, block editor
 Requires at least: 6.6
-Version:           1.7.0
+Version:           1.8.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain:       bears-accessibility
@@ -29,12 +29,16 @@ require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/class-model-catalog.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-probe-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-alt-text-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-short-text-tasks.php';
+require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-audit-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-link-audit-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-heading-audit-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-language-audit-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-table-audit-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-content-tasks.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-short-name-task.php';
+require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-alt-audit-task.php';
+require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-pdf-content-task.php';
+require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/tasks/class-captions-task.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/ai/class-rest-controller.php';
 require_once BEARS_ACCESSIBILITY_DIR . 'includes/admin/class-settings-page.php';
 

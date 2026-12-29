@@ -68,15 +68,19 @@ const FixComponent = ({ block, iframeBody, abbr, ctx }) => {
   };
 
   const apply = () => {
+    const expansion = `${full.trim()} (${abbr})`;
+    // Never insert the same explanation twice.
+    if (getRichTextLocations(block).some((l) => toPlainText(l.html).includes(expansion))) return false;
     for (const location of getRichTextLocations(block)) {
-      const html = replaceTextOnce(location.html, abbr, `${full.trim()} (${abbr})`, { matchWord: true });
+      const html = replaceTextOnce(location.html, abbr, expansion, { matchWord: true });
       if (html !== null) {
         updateBlockAttributes(block.clientId, setAtPath(block.attributes, location.path, html));
         HighlightBlock(block, iframeBody, false);
-        return;
+        return true;
       }
     }
     setFailed(true);
+    return false;
   };
 
   return (
@@ -142,6 +146,5 @@ const Abbreviations = (block, iframeBody, ctx) => {
   }
   return problems.slice(0, 3); // at most three per block, the rest after these are fixed
 };
-Abbreviations.usesContext = true;
 
 export default Abbreviations;

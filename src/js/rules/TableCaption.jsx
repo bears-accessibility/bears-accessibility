@@ -113,6 +113,5 @@ const TableCaption = (block, iframeBody, ctx) => {
     block,
   };
 };
-TableCaption.usesContext = true;
 
 export default TableCaption;

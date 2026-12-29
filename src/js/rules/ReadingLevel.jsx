@@ -11,12 +11,13 @@ import { useState } from "@wordpress/element";
 import { __, _n, sprintf } from "@wordpress/i18n";
 import { useSelect } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
-import { Button, TextareaControl } from "@wordpress/components";
+import { TextareaControl } from "@wordpress/components";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import ReviewedButton from "../ReviewedButton";
-import BeforeAfter from "../BeforeAfter";
+import WayButtons from "../WayButtons";
+import AfterFix from "../BeforeAfter";
 import AiButton from "../ai/AiButton";
 import AiStatus from "../ai/AiStatus";
 import More from "../More";
@@ -165,7 +166,7 @@ const RewritePath = ({ block, iframeBody, lang, text, page }) => {
       )}
       {simpler && (
         <>
-          <BeforeAfter rows={[{ before: text, after: simpler }]} />
+          <AfterFix>{simpler}</AfterFix>
           <p className="bears-muted">{__("Only the wording changes; numbers, names and dates stay.", "bears-accessibility")}</p>
           {plain ? (
             <ApplyButton
@@ -196,16 +197,17 @@ const FixComponent = (props) => {
   const [path, setPath] = useState("rewrite");
   return (
     <div>
-      <fieldset className="bears-choice">
-        <legend>{__("May the wording be changed?", "bears-accessibility")}</legend>
-        <Button variant="secondary" size="compact" aria-pressed={path === "rewrite"} onClick={() => setPath("rewrite")}>
-          {__("Yes, make it easier", "bears-accessibility")}
-        </Button>
-        <Button variant="secondary" size="compact" aria-pressed={path === "summary"} onClick={() => setPath("summary")}>
-          {__("No, it is an official text", "bears-accessibility")}
-        </Button>
-      </fieldset>
-      {path === "rewrite" ? <RewritePath {...props} /> : <SummaryPath {...props} />}
+      <div className="bears-way-current" tabIndex={-1}>
+        {path === "rewrite" ? <RewritePath {...props} /> : <SummaryPath {...props} />}
+      </div>
+      <WayButtons
+        ways={[
+          { value: "rewrite", label: __("Make the wording easier", "bears-accessibility") },
+          { value: "summary", label: __("Official text: add a summary", "bears-accessibility") },
+        ]}
+        current={path}
+        onChange={setPath}
+      />
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="ReadingLevel" />
     </div>
   );
@@ -261,6 +263,5 @@ const ReadingLevel = (block, iframeBody, ctx) => {
     block,
   };
 };
-ReadingLevel.usesContext = true;
 
 export default ReadingLevel;

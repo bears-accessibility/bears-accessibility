@@ -8,14 +8,14 @@
  */
 import { useState } from "@wordpress/element";
 import { __, _n, sprintf } from "@wordpress/i18n";
-import * as components from "@wordpress/components";
 import { alignLeft, alignCenter, alignRight } from "@wordpress/icons";
-import BeforeAfter from "../BeforeAfter";
+import AfterFix from "../BeforeAfter";
 
 import { select } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import WayButtons from "../WayButtons";
 import OptionButton from "../OptionButton";
 import ReviewedButton from "../ReviewedButton";
 import { SEVERITY } from "../core/settings";
@@ -36,7 +36,6 @@ import { isReviewed } from "../core/reviewed";
 import { useBlockActions } from "../core/blockActions";
 import { isVirtualId, refOf } from "../core/htmlSource";
 
-const { Button, RadioControl } = components;
 
 /** Following siblings of a block (same parent), starting with the block itself. */
 const siblingsFrom = (clientId) => {
@@ -60,14 +59,13 @@ const isMarkerParagraph = (block) =>
 const ListPreview = ({ ordered, items }) => {
   const Tag = ordered ? "ol" : "ul";
   return (
-    <div className="bears-preview">
-      <span className="bears-preview__label">{__("After the fix", "bears-accessibility")}</span>
+    <AfterFix>
       <Tag>
         {items.map((html, i) => (
           <li key={i}>{toPlainText(html)}</li>
         ))}
       </Tag>
-    </div>
+    </AfterFix>
   );
 };
 
@@ -136,7 +134,6 @@ export const PossibleList = (block, iframeBody) => {
     block,
   };
 };
-PossibleList.usesContext = true;
 
 /* ---------------- UnderlinedText (1.3.1) ---------------- */
 
@@ -164,25 +161,26 @@ const UnderlineFix = ({ block, iframeBody, texts }) => {
     HighlightBlock(block, iframeBody, false);
   };
   const sample = texts[0] || "";
-  const show = (text) => (style === "bold" ? <strong>{text}</strong> : style === "italic" ? <em>{text}</em> : text);
   return (
     <div>
-      <RadioControl
-        label={__("Underlined text looks like a link. If you want to emphasize it, choose another style:", "bears-accessibility")}
-        selected={style}
-        onChange={setStyle}
-        options={[
-          { value: "bold", label: <span>{__("Bold:", "bears-accessibility")} <strong>{sample}</strong></span> },
-          { value: "italic", label: <span>{__("Italic:", "bears-accessibility")} <em>{sample}</em></span> },
-          { value: "none", label: <span>{__("No emphasis:", "bears-accessibility")} {sample}</span> },
-        ]}
-      />
-      {texts.length > 1 && <BeforeAfter rows={texts.slice(0, 3).map((t) => ({ before: <u>{t}</u>, after: show(t) }))} />}
+      <div className="bears-way-current" tabIndex={-1}>
+        <p>{__("Underlined text looks like a link. Other emphasis does not.", "bears-accessibility")}</p>
+        <AfterFix>{style === "bold" ? <strong>{sample}</strong> : style === "italic" ? <em>{sample}</em> : sample}</AfterFix>
+      </div>
       <ApplyButton
         label={
           { bold: __("Change to bold", "bears-accessibility"), italic: __("Change to italic", "bears-accessibility"), none: __("Remove the underline", "bears-accessibility") }[style]
         }
         onClick={apply}
+      />
+      <WayButtons
+        ways={[
+          { value: "bold", label: __("Bold", "bears-accessibility") },
+          { value: "italic", label: __("Italic", "bears-accessibility") },
+          { value: "none", label: __("No emphasis", "bears-accessibility") },
+        ]}
+        current={style}
+        onChange={setStyle}
       />
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="UnderlinedText" />
     </div>
@@ -207,7 +205,6 @@ export const UnderlinedText = (block, iframeBody) => {
     mark: blockLevel ? "" : texts[0],
   };
 };
-UnderlinedText.usesContext = true;
 
 /* ---------------- EmptyParagraph ---------------- */
 
@@ -274,7 +271,6 @@ export const EmptyParagraph = (block, iframeBody, ctx) => {
   if (!editor.getNextBlockClientId(last.clientId)) return null;
   return emptyRunProblem(block, iframeBody, run);
 };
-EmptyParagraph.usesContext = true;
 
 const emptyRunProblem = (block, iframeBody, run) => {
   if (!run.length) return null;
@@ -307,22 +303,12 @@ const JustifiedFix = ({ block, iframeBody }) => {
   ];
   return (
     <div>
-      <fieldset className="bears-choice bears-choice--icons">
-        <legend>{__("Choose how the text should be aligned:", "bears-accessibility")}</legend>
-        {options.map((o) => (
-          <Button
-            key={o.value}
-            variant="secondary"
-            icon={o.icon}
-            aria-pressed={target === o.value}
-            onClick={() => setTarget(o.value)}
-          >
-            {o.label}
-          </Button>
-        ))}
-      </fieldset>
-      <p className="bears-muted bears-help">
-        {__("Left alignment is recommended for longer text.", "bears-accessibility")}
+      <p className="bears-way-current" tabIndex={-1}>
+        {{
+          left: __("Left alignment is recommended for longer text.", "bears-accessibility"),
+          center: __("The text will be centered.", "bears-accessibility"),
+          right: __("The text will be aligned to the right.", "bears-accessibility"),
+        }[target]}
       </p>
       <ApplyButton
         label={
@@ -337,6 +323,7 @@ const JustifiedFix = ({ block, iframeBody }) => {
           HighlightBlock(block, iframeBody, false);
         }}
       />
+      <WayButtons ways={options} current={target} onChange={setTarget} />
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="JustifiedText" />
     </div>
   );
@@ -365,4 +352,3 @@ export const JustifiedText = (block, iframeBody) => {
     block,
   };
 };
-JustifiedText.usesContext = true;

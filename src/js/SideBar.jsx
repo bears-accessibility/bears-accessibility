@@ -4,7 +4,7 @@ import { describeProblem } from "./core/ruleMeta";
 import { countPhrase } from "./core/countPhrase";
 import { useState, useEffect, useMemo, useRef } from "@wordpress/element";
 import { useProblems } from "./useProblems";
-import { useSelect, useDispatch } from "@wordpress/data";
+import { useSelect } from "@wordpress/data";
 import HighlightBlock, { markText, clearHighlights } from "./HighlightBlock";
 import "../index.scss";
 import IssueCard, { IssueNav } from "./IssueCard";
@@ -22,8 +22,6 @@ import AuditPanel, { MeaningUnavailable } from "./audit/AuditPanel";
 import { buildDocumentContext } from "./core/context";
 import { contentLanguageInfo, languageName } from "./core/language";
 import { isAiAvailable, settings, SEVERITY, sortBySeverity } from "./core/settings";
-import { coreDecorativeAttr, DECORATIVE_ATTR, IMAGE_BLOCKS } from "./core/registerExtensions";
-import { legacyDecorativeFix } from "./core/legacyDecorative";
 
 
 /**
@@ -111,19 +109,6 @@ const SideBar = ({ iframeBody }) => {
   const postponed = new Set(postponedItems.map((p) => p.key));
   // Marks are not pruned here: some issues appear only later (GIF timing,
   // AI results). A mark whose content changed simply never matches again.
-
-  // BEARS 1.0.x decorative flag → core's own attribute (silently, once per block).
-  const blockEditor = useDispatch("core/block-editor");
-  useEffect(() => {
-    for (const block of allBlocks || []) {
-      if (!IMAGE_BLOCKS.includes(block.name)) continue;
-      const attrs = legacyDecorativeFix(block, coreDecorativeAttr(block.name), DECORATIVE_ATTR);
-      if (!attrs) continue;
-      blockEditor.__unstableMarkNextChangeAsNotPersistent?.();
-      blockEditor.updateBlockAttributes(block.clientId, attrs);
-    }
-  }, [allBlocks]);
-
 
   const auditDoc = useMemo(
     () => buildDocumentContext(allBlocks || [], { postTitle }),

@@ -5,7 +5,8 @@
  *
  * Tasks: alt-text, alt-shorten, table-caption, header-cells, page-title,
  *        section-headings, abbreviation, sensory-rewrite, simplify, short-name (on demand, one item)
- *        audit-links, audit-headings, audit-language, audit-tables (batch)
+ *        transcript, captions, pdf-content (on demand, files)
+ *        audit-links, audit-headings, audit-language, audit-tables, audit-alts (batch)
  *
  * @package Bears\Accessibility
  */
@@ -45,6 +46,9 @@ final class Rest_Controller {
 			new Tasks\Plain_Summary_Task(),
 			new Tasks\Transcript_Task(),
 			new Tasks\Short_Name_Task(),
+			new Tasks\Alt_Audit_Task(),
+			new Tasks\Pdf_Content_Task(),
+			new Tasks\Captions_Task(),
 		);
 
 		/**

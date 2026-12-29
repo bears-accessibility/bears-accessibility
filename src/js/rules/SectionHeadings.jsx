@@ -93,6 +93,8 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
               // From the end, so earlier insertions do not shift later positions.
               [...aiPicks].filter((p) => p.on).sort((a, b) => b.before - a.before)
                 .forEach((p) => insertHeading(stretch.blocks[p.before].clientId, p.text));
+              // Used up: a card that stays must not add the same headings again.
+              setAiPicks([]);
               HighlightBlock(block, iframeBody, false);
             }}
           />
@@ -169,6 +171,5 @@ const SectionHeadings = (block, iframeBody, ctx) => {
     blocks: stretch.blocks,
   };
 };
-SectionHeadings.usesContext = true;
 
 export default SectionHeadings;

@@ -15,7 +15,7 @@ import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import OptionButton from "../OptionButton";
 import ReviewedButton from "../ReviewedButton";
-import BeforeAfter from "../BeforeAfter";
+import AfterFix from "../BeforeAfter";
 import AiButton from "../ai/AiButton";
 import AiStatus from "../ai/AiStatus";
 import AiNotFound from "../ai/AiNotFound";
@@ -121,7 +121,7 @@ const FixComponent = ({ block, iframeBody, sentence, phrase, lang, ctx }) => {
         </>
       )}
 
-      {preview && preview !== sentence && <BeforeAfter rows={[{ before: sentence, after: preview }]} />}
+      {preview && preview !== sentence && <AfterFix>{preview}</AfterFix>}
       {failed && (
         <p className="bears-error">
           {__("The sentence contains links or formatting, so it could not be replaced automatically. Change it in the editor.", "bears-accessibility")}
@@ -168,6 +168,5 @@ const SensoryInstructions = (block, iframeBody, ctx) => {
     key: `SensoryInstructions:${block.clientId}:${phrase}`,
   };
 };
-SensoryInstructions.usesContext = true;
 
 export default SensoryInstructions;

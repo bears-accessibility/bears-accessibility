@@ -170,6 +170,5 @@ const EmptyHeaderCell = (block, iframeBody, ctx) => {
     block,
   };
 };
-EmptyHeaderCell.usesContext = true;
 
 export default EmptyHeaderCell;

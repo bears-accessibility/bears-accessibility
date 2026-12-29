@@ -8,18 +8,20 @@ import { useState } from "@wordpress/element";
 import { isGenericAlt } from "../core/genericWords";
 import { __, sprintf } from "@wordpress/i18n";
 import {
+  Button,
   CheckboxControl,
   Notice,
-  RadioControl,
   TextareaControl,
 } from "@wordpress/components";
 import { select, useDispatch, useSelect } from "@wordpress/data";
 import { getImageResult, STORE } from "../audit/store";
+import { toBlock } from "../core/toBlock";
 import { createBlock } from "@wordpress/blocks";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import { AltLengthHint } from "../AltLengthHint";
 import ApplyButton from "../ApplyButton";
+import WayButtons from "../WayButtons";
 import More from "../More";
 import ReviewedButton from "../ReviewedButton";
 import { isReviewed, markReviewed } from "../core/reviewed";
@@ -34,10 +36,9 @@ import {
   isMarkedDecorative,
 } from "../core/registerExtensions";
 import { altKeyOf, buildImagePayload, imageKey, imageRefOf } from "./image/imageContext";
-import { structureLines, structureText, textBlockSpecs } from "./image/textBlocks";
+import { structureLines, structureText, textBlockSpecs } from "../core/structureBlocks";
 import { useBlockActions } from "../core/blockActions";
 
-const toBlock = ({ name, attributes, innerBlocks }) => createBlock(name, attributes, innerBlocks.map(toBlock));
 
 /** Image of text: how to give its text to everyone. */
 /** Wrap every number (times, dates, phone numbers, prices) in <mark>. */
@@ -216,6 +217,27 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
   // "Real text on the page" makes the image decorative: alt field and checkbox don't apply.
   const textOnPage = r?.role === "text" && (textMode === "page" || textMode === "replace");
 
+  const textWays = r?.role === "text" ? [
+              ...(r.text_structure
+                ? [
+                    {
+                      value: "page",
+                      label:
+                        r.text_structure.kind === "table"
+                          ? __("As a table on the page; the image becomes decorative (recommended)", "bears-accessibility")
+                          : __("As text on the page; the image becomes decorative (recommended)", "bears-accessibility"),
+                    },
+                  ]
+                : []),
+              ...(r.text_structure
+                ? [{ value: "replace", label: __("Replace the image with the text (the image is removed)", "bears-accessibility") }]
+                : []),
+              { value: "below", label: __("Short alt text, full text in a details box below the image", "bears-accessibility") },
+              ...(structureText(r.text_structure).length <= 125 && (r.long_description || "").length <= 125
+                ? [{ value: "alt", label: __("All the text in the alt text (short text only)", "bears-accessibility") }]
+                : []),
+            ] : [];
+
   return (
     <div className="bears-fix bears-fix--alt">
       {!textOnPage && (
@@ -278,26 +300,25 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
           <span className={`bears-role bears-role--${r.role}`}>{ROLE_LABELS[r.role]}</span>
           {r.reason && <p className="bears-ai-reason">{r.reason}</p>}
           {r.uncertain_role && (
-            <RadioControl
-              className="bears-role-choice"
-              label={__("The AI is not sure. How is this image used on the page?", "bears-accessibility")}
-              selected={isDecor ? "decorative" : "informative"}
-              onChange={(value) => {
-                const decorative = value === "decorative";
-                setIsDecor(decorative);
-                if (!decorative && !alt.trim()) setAlt(r.alt || r.alt_if_informative || "");
-              }}
-              options={[
-                {
-                  value: "informative",
-                  label: __("Informative – it shows something the text does not say", "bears-accessibility"),
-                },
-                {
-                  value: "decorative",
-                  label: __("Decorative – it only decorates; screen readers skip it", "bears-accessibility"),
-                },
-              ]}
-            />
+            <div className="bears-role-choice">
+              <p>
+                {isDecor
+                  ? __("The AI is not sure. Now: the image only decorates, screen readers skip it.", "bears-accessibility")
+                  : __("The AI is not sure. Now: the image shows something the text does not say.", "bears-accessibility")}
+              </p>
+              <Button
+                variant="secondary"
+                className="bears-option"
+                __next40pxDefaultSize
+                onClick={() => {
+                  const decorative = !isDecor;
+                  setIsDecor(decorative);
+                  if (!decorative && !alt.trim()) setAlt(r.alt || r.alt_if_informative || "");
+                }}
+              >
+                {isDecor ? __("It gives information", "bears-accessibility") : __("It is only decoration", "bears-accessibility")}
+              </Button>
+            </div>
           )}
           {mismatch && (
             <Notice spokenMessage="" status="warning" isDismissible={false} className="bears-lang-notice">
@@ -342,31 +363,9 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
               "bears-accessibility",
             )}
           </Notice>
-          <RadioControl
-            label={__("How should readers get the text of this image?", "bears-accessibility")}
-            selected={textMode}
-            onChange={setTextMode}
-            options={[
-              ...(r.text_structure
-                ? [
-                    {
-                      value: "page",
-                      label:
-                        r.text_structure.kind === "table"
-                          ? __("As a table on the page; the image becomes decorative (recommended)", "bears-accessibility")
-                          : __("As text on the page; the image becomes decorative (recommended)", "bears-accessibility"),
-                    },
-                  ]
-                : []),
-              ...(r.text_structure
-                ? [{ value: "replace", label: __("Replace the image with the text (the image is removed)", "bears-accessibility") }]
-                : []),
-              { value: "below", label: __("Short alt text, full text in a details box below the image", "bears-accessibility") },
-              ...(structureText(r.text_structure).length <= 125 && (r.long_description || "").length <= 125
-                ? [{ value: "alt", label: __("All the text in the alt text (short text only)", "bears-accessibility") }]
-                : []),
-            ]}
-          />
+          <p className="bears-way-current" tabIndex={-1}>
+            {textWays.find((w) => w.value === textMode)?.label}
+          </p>
           {(textMode === "page" || textMode === "replace") && r.text_structure && (
             <TextPreview structure={r.text_structure} />
           )}
@@ -418,6 +417,8 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
         />
       )}
 
+      {!isDecor && r?.role === "text" && <WayButtons ways={textWays} current={textMode} onChange={setTextMode} />}
+
       <ApplyButton
         label={
           textOnPage
@@ -452,22 +453,24 @@ const ImgAlt = (block, iframeBody, ctx) => {
   if (alt === null || alt.trim() !== "" || isMarkedDecorative(block)) return null;
 
   const linked = !!block.attributes?.href;
+  // A Cover picture is often only decoration behind the text: a person has to
+  // decide. A linked picture without a name is a certain failure.
+  const background = block.name === "core/cover" && !linked;
   return {
-    severity: SEVERITY.ERROR,
+    severity: background ? SEVERITY.WARNING : SEVERITY.ERROR,
     thumbnail: imageRefOf(block).url,
     title: linked ? __("This linked image has no text alternative", "bears-accessibility") : undefined,
-    impact: linked ? __("Screen reader users won't know where the link goes.", "bears-accessibility") : undefined,
     what: linked
       ? __("This linked image has no alternative text, so the link has no accessible name.", "bears-accessibility")
       : __("Images should include an alt attribute describing the image content.", "bears-accessibility"),
     why: linked
       ? __("For an image that is the only content of a link, the alternative text must say where the link goes or what it does.", "bears-accessibility")
       : __("Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image.", "bears-accessibility"),
+    impact: background ? __("If the background picture carries information, describe it. If it is only decoration, mark it as decorative.", "bears-accessibility") : linked ? __("Screen reader users won't know where the link goes.", "bears-accessibility") : undefined,
     fixComponent: <AltFixComponent block={block} iframeBody={iframeBody} ctx={ctx} />,
     block,
   };
 };
-ImgAlt.usesContext = true;
 
 
 
@@ -513,7 +516,6 @@ export const ImgAltQuality = (block, iframeBody, ctx) => {
     block,
   };
 };
-ImgAltQuality.usesContext = true;
 
 /* ---------------- Image of text, without AI (1.4.5) ---------------- */
 
@@ -552,17 +554,21 @@ const TextImageFix = ({ block, iframeBody }) => {
     markReviewed(block, "ImgTextSuspect");
     HighlightBlock(block, iframeBody, false);
   };
+  const answers = [
+    { value: "yes", label: __("Yes, it has text", "bears-accessibility") },
+    { value: "no", label: __("No, it is a photo or a drawing", "bears-accessibility") },
+  ];
   return (
     <div>
-      <RadioControl
-        label={__("Is there readable text on this image (dates, times, prices, a programme)?", "bears-accessibility")}
-        selected={answer}
-        onChange={setAnswer}
-        options={[
-          { value: "yes", label: __("Yes, it has text", "bears-accessibility") },
-          { value: "no", label: __("No, it is a photo or a drawing", "bears-accessibility") },
-        ]}
-      />
+      <p className="bears-way-current" tabIndex={-1}>
+        {__("Is there readable text on this image (dates, times, prices, a programme)?", "bears-accessibility")}
+      </p>
+      {!answer &&
+        answers.map(({ value, label }) => (
+          <Button key={value} variant="secondary" className="bears-option" __next40pxDefaultSize onClick={() => setAnswer(value)}>
+            {label}
+          </Button>
+        ))}
       {answer === "yes" && (
         <>
           <TextareaControl
@@ -589,6 +595,7 @@ const TextImageFix = ({ block, iframeBody }) => {
           onClick={() => {}}
         />
       )}
+      {answer && <WayButtons ways={answers} current={answer} onChange={setAnswer} />}
       {answer === "no" && <ReviewedButton block={block} iframeBody={iframeBody} ruleId="ImgTextSuspect" />}
     </div>
   );

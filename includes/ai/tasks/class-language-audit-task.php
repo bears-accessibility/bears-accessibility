@@ -12,14 +12,17 @@
 
 namespace Bears\Accessibility\AI\Tasks;
 
-use Bears\Accessibility\AI\Task;
 use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Language_Audit_Task extends Task {
+final class Language_Audit_Task extends Audit_Task {
+
+	protected function max_items(): int {
+		return 60;
+	}
 
 	public function id(): string {
 		return 'audit-language';
@@ -70,7 +73,7 @@ TXT;
 
 	public function prepare( array $input ) {
 		$items = array();
-		foreach ( self::items( $input, 60 ) as $item ) {
+		foreach ( self::items( $input, $this->max_items() ) as $item ) {
 			$hints = array();
 			foreach ( (array) ( $item['hints'] ?? array() ) as $hint ) {
 				$hints[] = array(
@@ -100,7 +103,7 @@ TXT;
 	public function validate( array $output, array $input ) {
 		$page  = self::primary_lang( self::lang( $input['lang'] ?? '' ) );
 		$texts = array();
-		foreach ( self::items( $input, 60 ) as $item ) {
+		foreach ( self::items( $input, $this->max_items() ) as $item ) {
 			$texts[ (string) ( $item['id'] ?? '' ) ] = self::text( $item['text'] ?? '', 1500 );
 		}
 

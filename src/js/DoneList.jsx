@@ -22,6 +22,7 @@ const AI_KINDS = {
   headings: __("Heading", "bears-accessibility"),
   language: __("Text in another language", "bears-accessibility"),
   "page-language": __("Site language", "bears-accessibility"),
+  alts: __("Text alternative", "bears-accessibility"),
 };
 
 const snippet = (block) => {

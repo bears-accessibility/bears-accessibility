@@ -1,0 +1,79 @@
+<!-- wp:paragraph -->
+<p>Test page for BEARS 1.8. Paste it into the code editor. Expected findings are written above each block. Images, videos, PDF and GIF have to be added from your own Media Library.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected: "Styled letters that screen readers cannot read".</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Join our 𝗴𝗿𝗲𝗮𝘁 𝘴𝘱𝘳𝘪𝘯𝘨 party.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected: "A link leads nowhere on this page" (and none for the second link).</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>Jump to <a href="#no-such-place">the price list</a> or to <a href="#opening-hours">the opening hours</a>.</p>
+<!-- /wp:paragraph -->
+<!-- wp:heading -->
+<h2 class="wp-block-heading" id="opening-hours">Opening hours</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Expected: "Only color marks some words".</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>The <mark style="background-color:rgba(0, 0, 0, 0);color:#b00000" class="has-inline-color">red dates</mark> are already full.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected: "This accordion section has no title".</p>
+<!-- /wp:paragraph -->
+<!-- wp:accordion -->
+<div role="group" class="wp-block-accordion"><!-- wp:accordion-item -->
+<div class="wp-block-accordion-item"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button type="button" class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title"></span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>Bring gloves.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item --></div>
+<!-- /wp:accordion -->
+
+<!-- wp:paragraph -->
+<p>Expected: no contrast error (white text on a dark Cover).</p>
+<!-- /wp:paragraph -->
+<!-- wp:cover {"dimRatio":100,"overlayColor":"black","isUserOverlayColor":true} -->
+<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-black-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"textColor":"white"} -->
+<p class="has-white-color has-text-color">White text on black.</p>
+<!-- /wp:paragraph --></div></div>
+<!-- /wp:cover -->
+
+<!-- wp:paragraph -->
+<p>Add by hand:</p>
+<!-- /wp:paragraph -->
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Cover with a light picture, weak overlay and white text: "The text on this picture is hard to read".</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Social Icons with small size and three icons: "These icons are hard to hit" (only if the theme makes them smaller than 24 px).</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>An animated GIF that flashes quickly: "This animated image flashes".</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>A video with speech: the video description question, and "Make captions with AI" in the captions card.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>A link to a short PDF of the Media Library: "This PDF could be text on the page".</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>An image with a wrong alternative text, then the AI check: "The text alternative does not match the image".</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>An audio playlist without a transcript; a tab with an empty title.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->

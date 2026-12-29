@@ -16,7 +16,7 @@ import { createBlock } from "@wordpress/blocks";
 import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
-import HeadingPreview from "../HeadingPreview";
+import AfterFix from "../BeforeAfter";
 import { dismissKey, dismissLabel, getFreshResult, STORE } from "../audit/store";
 import { headingHash, looksLikeHeading } from "../audit/collectors";
 import { isAiAvailable, SEVERITY } from "../core/settings";
@@ -62,10 +62,7 @@ const RewriteFix = ({ block, iframeBody, result, hash, excerpt }) => {
         onChange={setText}
       />
       {text.trim() && (
-        <HeadingPreview
-          from={{ level: block.attributes.level, text: block.attributes.content }}
-          to={{ level: block.attributes.level, text: escapeHTML(text.trim()) }}
-        />
+        <AfterFix>{text.trim()}</AfterFix>
       )}
       <ApplyButton
         label={__("Replace the heading", "bears-accessibility")}
@@ -93,12 +90,7 @@ const ToParagraphFix = ({ block, iframeBody, result, hash, remove = false }) => 
             "bears-accessibility",
           )}
         </p>
-      ) : (
-        <HeadingPreview
-          from={{ level: block.attributes.level, text: block.attributes.content }}
-          to={{ level: 0, text: block.attributes.content }}
-        />
-      )}
+      ) : null}
       <ApplyButton
         label={
           remove
@@ -152,11 +144,6 @@ const ToHeadingFix = ({ block, iframeBody, result, hash, previous }) => {
         value={level}
         options={options}
         onChange={setLevel}
-      />
-      <HeadingPreview
-        from={{ level: 0, text: block.attributes.content }}
-        to={{ level: Number(level), text: block.attributes.content }}
-        previous={previous}
       />
       <HeadingLevelsMore />
       <ApplyButton
@@ -248,7 +235,6 @@ const HeadingContent = (block, iframeBody, ctx) => {
     block,
   };
 };
-HeadingContent.usesContext = true;
 
 /** Paragraph that is visually a heading (Equalize Digital: possible_heading). */
 export const PossibleHeading = (block, iframeBody, ctx) => {
@@ -270,6 +256,5 @@ export const PossibleHeading = (block, iframeBody, ctx) => {
     block,
   };
 };
-PossibleHeading.usesContext = true;
 
 export default HeadingContent;

@@ -11,14 +11,16 @@
 
 namespace Bears\Accessibility\AI\Tasks;
 
-use Bears\Accessibility\AI\Task;
-use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Table_Audit_Task extends Task {
+final class Table_Audit_Task extends Audit_Task {
+
+	protected function max_items(): int {
+		return 30;
+	}
 
 	public function id(): string {
 		return 'audit-tables';
@@ -73,7 +75,7 @@ TXT;
 
 	public function prepare( array $input ) {
 		$items = array();
-		foreach ( self::items( $input, 30 ) as $item ) {
+		foreach ( self::items( $input, $this->max_items() ) as $item ) {
 			$rows = array();
 			foreach ( array_slice( (array) ( $item['rows'] ?? array() ), 0, 5 ) as $row ) {
 				$rows[] = array_map(
@@ -90,7 +92,7 @@ TXT;
 			);
 		}
 		if ( ! $items ) {
-			return new WP_Error( 'bears_no_items', 'No items', array( 'status' => 400 ) );
+			return $this->no_items();
 		}
 		$lang = self::lang( $input['lang'] ?? '' );
 		return array(
@@ -104,10 +106,7 @@ TXT;
 	}
 
 	public function validate( array $output, array $input ) {
-		$known = array();
-		foreach ( self::items( $input, 30 ) as $item ) {
-			$known[ (string) ( $item['id'] ?? '' ) ] = true;
-		}
+		$known = $this->known_items( $input );
 		$items = array();
 		foreach ( (array) ( $output['items'] ?? array() ) as $row ) {
 			$id = (string) ( $row['id'] ?? '' );

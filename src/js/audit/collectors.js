@@ -168,18 +168,3 @@ export const collectTableItems = (doc) => {
   }
   return { items, hashes };
 };
-
-/* ---------- registry used by the audit panel ---------- */
-
-export const AUDITS = {
-  links: { task: "audit-links", collect: collectLinkItems },
-  headings: { task: "audit-headings", collect: collectHeadingItems },
-  language: { task: "audit-language", collect: collectLanguageItems },
-  tables: { task: "audit-tables", collect: collectTableItems },
-};
-
-export const auditPayload = (doc, items) => ({
-  items,
-  lang: contentLanguage(doc.docText()),
-  post_title: doc.postTitle,
-});

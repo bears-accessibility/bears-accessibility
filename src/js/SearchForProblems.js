@@ -11,10 +11,7 @@ const TITLE_BLOCKS = new Set(["core/site-title", "core/post-title", "core/query-
 /**
  * Runs every rule on every block.
  *
- * Rule contract:
- *   legacy rules  (block, iframeBody[, editorSettings]) => problem | null
- *   context rules (block, iframeBody, ctx)               => problem | problem[] | null
- *                 marked with `Rule.usesContext = true`
+ * Rule contract: (block, iframeBody, ctx) => problem | problem[] | null
  *
  * problem = { what, why, fixComponent, block, severity?, ruleId?, key? }
  * `Rule.scope` limits where a rule runs: ["content"] (posts and pages) or
@@ -26,14 +23,16 @@ const TITLE_BLOCKS = new Set(["core/site-title", "core/post-title", "core/query-
 const SearchForProblems = (blocks, iframeBody, editorSettings, extra = {}) => {
   const problems = [];
   const editorContext = isTemplateType(extra.postType) ? "template" : "content";
-  // In a template the heading above the first one is not known.
-  const legacyContext = { lastHeading: editorContext === "template" ? null : 1 };
+  // Running state of the heading order check. In a template the heading above
+  // the first one is not known.
+  const headings = { lastHeading: editorContext === "template" ? null : 1 };
   const ctx = {
     doc: buildDocumentContext(blocks || [], { postTitle: extra.postTitle || "" }),
     audit: extra.auditState || { runs: {}, results: {}, dismissed: {} },
     editorSettings,
     iframeBody,
     editorContext,
+    headings,
     postType: extra.postType || "",
     site: extra.site || { name: "", logo: null, menus: {}, areas: {} },
   };
@@ -41,23 +40,17 @@ const SearchForProblems = (blocks, iframeBody, editorSettings, extra = {}) => {
   for (const block of blocks || []) {
     if (editorContext === "template") {
       const level = block.attributes?.level ?? (block.name === "core/site-title" ? 1 : 2);
-      if (UNKNOWN_CONTENT.has(block.name)) legacyContext.lastHeading = null;
+      if (UNKNOWN_CONTENT.has(block.name)) headings.lastHeading = null;
       else if (TITLE_BLOCKS.has(block.name) && level > 0) {
-        legacyContext.lastHeading = level;
-        legacyContext.lastHeadingText = "…"; // the title is filled in by WordPress
+        headings.lastHeading = level;
+        headings.lastHeadingText = "…"; // the title is filled in by WordPress
       }
     }
     for (const ruleName of Object.keys(blockRules)) {
       const ruleFunction = blockRules[ruleName];
       if (ruleFunction.scope && !ruleFunction.scope.includes(editorContext)) continue;
 
-      let value = null;
-      if (ruleFunction.usesContext) value = ruleFunction(block, iframeBody, ctx);
-      else if (ruleName === "HeadingSequence")
-        value = ruleFunction(block, iframeBody, legacyContext);
-      else if (ruleFunction.length === 3)
-        value = ruleFunction(block, iframeBody, editorSettings);
-      else value = ruleFunction(block, iframeBody);
+      const value = ruleFunction(block, iframeBody, ctx);
 
       for (const problem of [].concat(value || [])) {
         problems.push({

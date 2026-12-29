@@ -111,14 +111,21 @@ export const abbreviationsIn = (text) => {
 export const isExplained = (abbr, docText, docHtml = "") => {
   const a = abbr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (new RegExp(`<abbr[^>]*title=[^>]*>\\s*${a}\\s*</abbr>`, "i").test(docHtml)) return true;
-  // "Full form (ABC)" – at least two words before the bracket
-  if (new RegExp(`\\p{L}+[\\s-]+\\p{L}+\\s*\\(\\s*${a}\\s*\\)`, "u").test(docText)) return true;
+  // "Full form (ABC)" – a word before the bracket is enough ("euro (EUR)")
+  if (new RegExp(`\\p{L}{2,}\\s*\\(\\s*${a}\\s*\\)`, "u").test(docText)) return true;
   // "ABC (full form)" or "ABC – full form"
   if (new RegExp(`(?<![\\p{L}\\p{N}])${a}\\s*(?:\\(\\s*\\p{Ll}|[–—-]\\s+\\p{L}+\\s+\\p{L}+)`, "u").test(docText)) return true;
   return false;
 };
 
+/** The tracks of an audio playlist. */
+export const playlistTracks = (block) =>
+  block.name === "core/playlist" && block.attributes?.type !== "video"
+    ? (block.innerBlocks || []).filter((b) => b.name === "core/playlist-track" && (b.attributes?.src || b.attributes?.id))
+    : [];
+
 export const isAudioBlock = (block) =>
+  playlistTracks(block).length > 0 ||
   (block.name === "core/audio" && !!block.attributes?.src) ||
   (block.name === "core/embed" && AUDIO_EMBEDS.includes(block.attributes?.providerNameSlug));
 
@@ -144,6 +151,8 @@ export const transcriptNear = (allBlocks, index, textOf, lang, caption = "") => 
   for (let j = index + 1; j < end; j++) {
     const b = allBlocks[j];
     const attrs = b.attributes || {};
+    // What follows the next recording belongs to that one, not to this one.
+    if (b.name === "core/video" || isAudioBlock(b)) break;
     if (b.name === "core/details" && mentionsTranscript(toPlainText(attrs.summary), lang)) {
       const inner = [];
       const walk = (blocks) => blocks.forEach((x) => { inner.push(textOf(x)); walk(x.innerBlocks || []); });

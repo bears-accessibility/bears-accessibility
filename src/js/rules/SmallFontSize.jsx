@@ -143,9 +143,9 @@ export const FontSizeFix = ({ block, iframeBody, presetFontSizes, element, onApp
   );
 };
 
-const SmallFontSize = (block, iframeBody, editorSettings) => {
+const SmallFontSize = (block, iframeBody, ctx) => {
   let fontSize;
-  const presetFontSizes = editorSettings.fontSizes;
+  const presetFontSizes = ctx.editorSettings.fontSizes;
   if (!presetFontSizes) return;
 
   const virtual = isVirtualId(block.clientId);

@@ -77,7 +77,7 @@ describe("checks see through a language span", () => {
 });
 
 describe("text of an image: intro and outro around the list", () => {
-  const { textBlockSpecs, structureLines } = require("../rules/image/textBlocks");
+  const { textBlockSpecs, structureLines } = require("../core/structureBlocks");
   const poster = {
     title: "Frühlingsfest im Gemeinschaftsgarten Riedwiesen",
     kind: "list",

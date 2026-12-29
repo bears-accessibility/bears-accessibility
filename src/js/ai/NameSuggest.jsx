@@ -10,7 +10,7 @@ import AiNotFound from "./AiNotFound";
 import { useAiTask } from "./useAiTask";
 import { isAiAvailable } from "../core/settings";
 
-const NameSuggest = ({ payload, onSuggestion, describe, isVague }) => {
+const NameSuggest = ({ payload, onSuggestion, describe, isVague, label, notFound, loading }) => {
   const [unknown, setUnknown] = useState(false);
   const ai = useAiTask("short-name");
   if (!isAiAvailable()) return null;
@@ -30,13 +30,13 @@ const NameSuggest = ({ payload, onSuggestion, describe, isVague }) => {
         busy={ai.status === "loading"}
         done={!!ai.result && !unknown}
       >
-        {__("Suggest a name with AI", "bears-accessibility")}
+        {label || __("Suggest a name with AI", "bears-accessibility")}
       </AiButton>
       {unknown && ai.status === "done" && (
-        <AiNotFound>{__("The AI could not tell where this leads. Write the name yourself.", "bears-accessibility")}</AiNotFound>
+        <AiNotFound>{notFound || __("The AI could not tell where this leads. Write the name yourself.", "bears-accessibility")}</AiNotFound>
       )}
       {ai.result?.reason && <p className="bears-ai-reason">{ai.result.reason}</p>}
-      <AiStatus loadingText={__("Writing a name…", "bears-accessibility")} {...ai} empty={unknown} onRetry={() => suggest(true)} />
+      <AiStatus loadingText={loading || __("Writing a name…", "bears-accessibility")} {...ai} empty={unknown} onRetry={() => suggest(true)} />
     </>
   );
 };

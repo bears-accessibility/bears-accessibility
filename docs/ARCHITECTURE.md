@@ -36,10 +36,10 @@ Rule-based checks run entirely in the browser. AI is optional (WordPress 7.0+) a
 
 `SearchForProblems.js` runs every rule of `rules/BlockRuleCollection.js` on every block. `useProblems.js` gives the same list to the sidebar and to the pre-publish check.
 
-- A context rule (`Rule.usesContext = true`) gets `(block, iframeBody, ctx)`: `ctx.doc` (document context: text, surrounding text, headings), `ctx.audit` (AI check results), `ctx.editorContext`, `ctx.postType`, `ctx.site` (logo, menu titles, template part areas).
+- Every rule has the same signature, `(block, iframeBody, ctx)`, and returns a problem, a list of problems or nothing. `ctx.doc` is the document context (text, surrounding text, headings), `ctx.audit` the AI check results, `ctx.headings` the previous heading; also `ctx.editorSettings`, `ctx.editorContext`, `ctx.postType`, `ctx.site` (logo, menu titles, template part areas).
 - `Rule.scope = ["content"]` or `["template"]` limits where it runs; no scope means both.
 - Rules are synchronous and cheap. AI results arrive through `ctx.audit`, or on demand inside a fix component.
-- Detection logic lives in pure, unit-tested helpers in `core/` (`checks14.js`, `contentChecks.js`, `templateChecks.js`, `wordlists.js`, `links.js`, `genericWords.js`, `readability.js`, `gifCheck.js`, `textedit.js`).
+- Detection logic lives in pure, unit-tested helpers in `core/` (`checks14.js`, `contentChecks.js`, `templateChecks.js`, `wordlists.js`, `links.js`, `genericWords.js`, `readability.js`, `gifCheck.js`, `textedit.js`, `checks18.js`, `structureBlocks.js`, `captions.js`, `textSize.js`).
 - Checks that finish later or read the rendered canvas ask for a new scan (`core/recheck.js`).
 
 ### Adding a rule
@@ -51,15 +51,14 @@ Rule-based checks run entirely in the browser. AI is optional (WordPress 7.0+) a
      return { severity: SEVERITY.WARNING, what, why, fixComponent: <Fix … />, block };
      // or several problems: return [ {...}, {...} ]  (give each a unique `key`)
    };
-   MyRule.usesContext = true;
    export default MyRule;
    ```
 2. Register it in `src/js/rules/BlockRuleCollection.js`.
 3. Add its category, WCAG reference, title and impact sentence to `core/ruleMeta.js`.
 4. In the fix component, change content with `useBlockActions()`, so that it works in Custom HTML too.
-5. **If AI is needed:** add a task in `includes/ai/tasks/` (extend `Task`: `id()`, `system_instruction()`, `schema()`, `prepare()`, `validate()`), require it in the main plugin file, and register it in the `Rest_Controller` constructor or through the `bears_accessibility_ai_tasks` filter.
+5. **If AI is needed:** add a task in `includes/ai/tasks/` (extend `Task`, or `Audit_Task` for a part of the AI check: `id()`, `system_instruction()`, `schema()`, `prepare()`, `validate()`), require it in the main plugin file, and register it in the `Rest_Controller` constructor or through the `bears_accessibility_ai_tasks` filter.
    - One item: call `useAiTask("my-task")` in the fix component.
-   - Many items: add a collector to `audit/collectors.js` and an entry to `AUDITS`.
+   - Many items: add a collector to `audit/collectors.js` and an entry to `AUDITS` in `audit/audits.js` (with `batch` if the items carry files).
 6. Add tests in `src/js/__tests__/`, strings to both dictionaries (see Translations), and a row to the rule catalog.
 
 ### Severities
@@ -72,6 +71,21 @@ Rule-based checks run entirely in the browser. AI is optional (WordPress 7.0+) a
 
 The AI can never produce an `error`; an AI result may raise a suggestion to a warning. **Saving is never blocked**: `PublishCheck.jsx` names the remaining issues before publishing and after updating a published post.
 
+## Fragile points
+
+Places that rely on something WordPress does not promise to keep. Check them with `tools/test-page-1.8.html` on each new WordPress version.
+
+| What | Where | If it changes |
+|---|---|---|
+| Blocks are found in the editor canvas by `data-block` | highlighting, color and size measurement, `ImageTextContrast`, `SmallTargets` | measured checks stay silent |
+| Class names of the Cover block (`wp-block-cover__background`, `has-background-dim-N`, `__image-background`) | `core/coverLayer.js` | contrast on covers is skipped or wrong |
+| Attribute names of core blocks (accordion, tabs, playlist, social links, video tracks) | `core/textFields.js`, `core/headingBlocks.js`, `core/checks14.js`, rules | the check for that block stops finding problems |
+| The core attribute of a decorative image, recognized by a name containing "decorativ" | `core/registerExtensions.js` | BEARS falls back to its own flag |
+| Overrides of `components-` CSS classes | `src/index.scss` | sidebar spacing |
+| Measurement of Custom HTML in the canvas | `core/htmlMeasure.js` | no color or size checks in HTML |
+| `ImageDecoder` (not in every browser) | `core/gifCheck.js` | flashing is not measured |
+| WordPress AI Client and the provider plugins | `includes/ai/` | AI features are unavailable or a model rejects a file type |
+
 ## Sidebar UI
 
 The panel shows **what is left** and **what is done** (fixed or dismissed).
@@ -81,8 +95,9 @@ The panel shows **what is left** and **what is done** (fixed or dismissed).
   - `audit/AuditPanel.jsx`: one AI row (not checked, checking, complete, changed since, failed).
   - `IssueNav` (in `IssueCard.jsx`): severity, position and category, previous/next and "Fix later".
 - **Scrolling area:** the issue card, then "More to do", "Fix later" and "Done". With nothing left: `AllClear.jsx`.
-- **One card structure** (`IssueCard.jsx`): scrolling content plus a fixed action bar (`ActionBar.jsx`). Content: title and facts, impact, "Why it matters", "Recommended fix", a question where there is one, the preview, the fields, "Other ways" (`OptionButton.jsx`), and last "This is not a problem here" with the sentence that says when it applies (`ReviewedButton.jsx`, `notProblemWhen.jsx`). The bar holds the status line and the AI and primary buttons; `ApplyButton`, `AiButton` and `AiStatus` render into it through portals.
-- **Button levels** (as in WordPress): primary for the suggested fix, secondary (outlined) for another way, tertiary or gray for leaving it as it is. A button that is not ready stays focusable and says what is missing when clicked.
+- **One card structure** (`IssueCard.jsx`): scrolling content plus a fixed action bar (`ActionBar.jsx`). Content: title and facts, impact, "Why it matters", "Recommended fix" (one sentence, the preview, the fields), "Other ways", and last "This is not a problem here" with the sentence that says when it applies and the icon of the "Dismissed" list (`ReviewedButton.jsx`, `notProblemWhen.jsx`). The bar holds the status line and the AI and primary buttons; `ApplyButton`, `AiButton` and `AiStatus` render into it through portals. The primary button is always the last button of the card.
+- **More than one way to fix** (`WayButtons.jsx`): one way is shown, the others are "Other ways" buttons (`OptionButton.jsx`). Nothing looks selected; a click shows that way, moves focus to its text and announces it. Content changes only with the primary button, whose label says what it does. Cards use no radio buttons; long lists use a select or combobox, colors use swatches.
+- **Button levels** (as in WordPress): primary for the fix, secondary (outlined) for another way, gray for leaving it as it is. A button that is not ready stays focusable and says what is missing when clicked.
 - **While AI works** the card's text fields are read-only; new values are briefly marked. When AI finds no name, `ai/AiNotFound.jsx` says so and moves focus to the field.
 - **Counting:** "Fixed" counts only issues that disappeared because they were fixed in this session; "not a problem" counts as dismissed (`core/markEvents.js`). Postponed issues stay in "To do".
 - **Screen readers:** the navigation stays mounted while paging, so focus stays on the arrow and the position is announced (`core/countPhrase.js` adds the Hungarian article and suffix); after a fix the next title is focused; AI progress is announced by `AiStatus`.
@@ -100,13 +115,13 @@ A separate AI call for every heading, link and passage does not scale (cost, lat
 | Level | What runs | Cost | When |
 |---|---|---|---|
 | 1. Local pre-filter | rules and `audit/collectors.js` | 0 requests | on every edit |
-| 2. AI check | `audit-links`, `audit-headings`, `audit-language`, `audit-tables` | at most 4 requests, candidates only | started by the editor |
-| 3. Re-check | only items whose content hash changed | 0–4 requests | later runs |
-| 4. Single suggestion | the other tasks, e.g. `alt-text`, `table-caption`, `page-title`, `header-cells`, `section-headings`, `abbreviation`, `sensory-rewrite`, `simplify`, `plain-summary`, `short-name`, `transcript` | 1 request per click | inside a fix form |
+| 2. AI check | `audit-links`, `audit-headings`, `audit-language`, `audit-tables`, `audit-alts` | one request each (images: one per 6), candidates only | started by the editor |
+| 3. Re-check | only items whose content hash changed | only what changed | later runs |
+| 4. Single suggestion | the other tasks, e.g. `alt-text`, `table-caption`, `page-title`, `header-cells`, `section-headings`, `abbreviation`, `sensory-rewrite`, `simplify`, `plain-summary`, `short-name`, `transcript`, `pdf-content`, `captions` (one per 2 minutes of sound) | 1 request per click | inside a fix form |
 
 A batch answer holds both the verdict and the suggestion, so there is no separate "detect" and "repair" round.
 
-`transcript` sends a Media Library recording (at most 20 MB, about 15 minutes) and runs only on models that accept audio. `simplify` must keep every number of the original; a suggested name that would leave the problem in place is rejected.
+`transcript` sends a Media Library recording (at most 20 MB, about 15 minutes) and runs only on models that accept audio. `pdf-content` reads a PDF of at most 5 pages and 10 MB. Captions: the browser takes the sound out of the video (`core/captions.js`), cuts it at quiet points and sends 16 kHz WAV pieces. `simplify` must keep every number of the original; a suggested name that would leave the problem in place is rejected.
 
 ### Reliability
 

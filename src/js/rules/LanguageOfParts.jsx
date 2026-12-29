@@ -130,7 +130,6 @@ const LanguageOfParts = (block, iframeBody, ctx) => {
   }
   return problems;
 };
-LanguageOfParts.usesContext = true;
 
 /**
  * Reported once (on the first block): the configured site/post language
@@ -150,6 +149,16 @@ const PageLanguageFix = ({ detectedName, detected, pageName, hash, blocks }) => 
           detectedName,
         )}
       </p>
+      {isAiAvailable() && (
+        <p className="bears-lang-note">
+          {aiIcon}
+          {sprintf(
+            /* translators: %s: language name, e.g. Hungarian */
+            __("This content is in %s, so the AI suggests in that language too: the suggestion goes into the page.", "bears-accessibility"),
+            detectedName,
+          )}
+        </p>
+      )}
       <ApplyButton
         label={sprintf(/* translators: %s: language name */ __("Mark the content as %s", "bears-accessibility"), detectedName)}
         onClick={() => {
@@ -181,16 +190,6 @@ const PageLanguageFix = ({ detectedName, detected, pageName, hash, blocks }) => 
         {__("A multilingual plugin (e.g. Polylang) can also set the language per post.", "bears-accessibility")}
       </p>
       </More>
-      {isAiAvailable() && (
-        <p className="bears-fix-foot">
-          {aiIcon}
-          {sprintf(
-            /* translators: %s: language name, e.g. Hungarian */
-            __("BEARS writes its suggestions in %s.", "bears-accessibility"),
-            detectedName,
-          )}
-        </p>
-      )}
       <NotProblem kind="language:page" onClick={() => dismiss(dismissKey("page-language", "page", hash), detectedName)} />
     </div>
   );
@@ -236,7 +235,6 @@ export const PageLanguage = (block, iframeBody, ctx) => {
     block,
   };
 };
-PageLanguage.usesContext = true;
 PageLanguage.scope = ["content"];
 
 export default LanguageOfParts;

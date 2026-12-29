@@ -55,6 +55,5 @@ const SearchLabel = (block, iframeBody, ctx) => {
     block,
   };
 };
-SearchLabel.usesContext = true;
 
 export default SearchLabel;

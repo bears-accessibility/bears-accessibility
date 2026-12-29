@@ -93,7 +93,6 @@ const MainLandmark = (block, iframeBody, ctx) => {
     block,
   };
 };
-MainLandmark.usesContext = true;
 MainLandmark.scope = ["template"];
 
 export default MainLandmark;

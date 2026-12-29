@@ -25,11 +25,20 @@ msgstr "Die KI-Anfrage ist fehlgeschlagen."
 msgid "The image could not be read (unsupported type, e.g. SVG, or not reachable)."
 msgstr "Das Bild konnte nicht gelesen werden (nicht unterstütztes Format, z. B. SVG, oder nicht erreichbar)."
 
-msgid "An AI transcript can only be made of an audio file in the Media Library."
-msgstr "Ein KI-Transkript lässt sich nur aus einer Audiodatei in der Mediathek erstellen."
+msgid "This PDF is too long to be put on the page (at most 5 pages and 10 MB)."
+msgstr "Dieses PDF ist zu lang, um auf die Seite gesetzt zu werden (höchstens 5 Seiten und 10 MB)."
+
+msgid "Only a PDF in the Media Library can be read."
+msgstr "Nur ein PDF aus der Mediathek kann gelesen werden."
 
 msgid "You cannot use this file."
 msgstr "Du darfst diese Datei nicht verwenden."
+
+msgid "The PDF could not be read."
+msgstr "Das PDF konnte nicht gelesen werden."
+
+msgid "An AI transcript can only be made of an audio file in the Media Library."
+msgstr "Ein KI-Transkript lässt sich nur aus einer Audiodatei in der Mediathek erstellen."
 
 msgid "This audio format cannot be sent to the AI. MP3, WAV, OGG, FLAC, M4A and AAC files work."
 msgstr "Dieses Audioformat kann nicht an die KI gesendet werden. MP3-, WAV-, OGG-, FLAC-, M4A- und AAC-Dateien funktionieren."
@@ -39,6 +48,9 @@ msgstr "Die Audiodatei konnte nicht gelesen werden."
 
 msgid "This recording is too long for an AI transcript (at most about 15 minutes)."
 msgstr "Diese Aufnahme ist für ein KI-Transkript zu lang (höchstens etwa 15 Minuten)."
+
+msgid "The sound of the video could not be sent."
+msgstr "Der Ton des Videos konnte nicht gesendet werden."
 
 msgid "Settings"
 msgstr "Einstellungen"
@@ -274,6 +286,24 @@ msgstr "Wenn die Unterstreichung hier üblich ist, zum Beispiel bei einem Buchti
 msgid "If the text is short and has to match a printed version:"
 msgstr "Wenn der Text kurz ist und einer gedruckten Fassung entsprechen muss:"
 
+msgid "If the PDF is accessible, or it is a form or a print version of text that is already here:"
+msgstr "Wenn das PDF barrierefrei ist oder ein Formular bzw. die Druckfassung eines Textes ist, der schon hier steht:"
+
+msgid "If the theme or a plugin creates this place on the published page:"
+msgstr "Wenn das Theme oder ein Plugin diese Stelle erst auf der veröffentlichten Seite erzeugt:"
+
+msgid "If the color is only decoration:"
+msgstr "Wenn die Farbe nur Dekoration ist:"
+
+msgid "If the text is large and readable where it actually lies on the picture:"
+msgstr "Wenn der Text groß und dort, wo er auf dem Bild liegt, gut lesbar ist:"
+
+msgid "If the icons have enough space around them:"
+msgstr "Wenn um die Symbole genug Platz ist:"
+
+msgid "If everything important in the picture is also said aloud:"
+msgstr "Wenn alles Wichtige im Bild auch gesprochen wird:"
+
 msgid "If the movement stops within 5 seconds or visitors can pause it in another way:"
 msgstr "Wenn die Bewegung innerhalb von 5 Sekunden endet oder Besucher sie auf andere Weise anhalten können:"
 
@@ -352,6 +382,9 @@ msgstr "Text in einer anderen Sprache"
 msgid "Site language"
 msgstr "Website-Sprache"
 
+msgid "Text alternative"
+msgstr "Alternativtext"
+
 msgid "“%s”"
 msgstr "„%s“"
 
@@ -409,11 +442,8 @@ msgstr "Weniger anzeigen"
 msgid "Show all of it"
 msgstr "Alles anzeigen"
 
-msgid "Before"
-msgstr "Vorher"
-
-msgid "After the fix"
-msgstr "Nach der Korrektur"
+msgid "After the fix:"
+msgstr "Nach der Korrektur:"
 
 msgid "Fixed: %s"
 msgstr "Behoben: %s"
@@ -631,20 +661,38 @@ msgid_plural "%d issues were marked as not a problem."
 msgstr[0] "%d Problem wurde als kein Problem markiert."
 msgstr[1] "%d Probleme wurden als kein Problem markiert."
 
-msgid "Paragraph"
-msgstr "Absatz"
+msgid "Black"
+msgstr "Schwarz"
 
-msgid "After the fix:"
-msgstr "Nach der Korrektur:"
+msgid "White"
+msgstr "Weiß"
 
-msgid "Previous heading:"
-msgstr "Vorherige Überschrift:"
+msgid "Background behind the text:"
+msgstr "Hintergrund hinter dem Text:"
 
-msgid "becomes"
-msgstr "wird zu"
+msgid "Text color: %s – change"
+msgstr "Textfarbe: %s – ändern"
 
-msgid "(removed)"
-msgstr "(entfernt)"
+msgid "Text color:"
+msgstr "Textfarbe:"
+
+msgid "Add the background"
+msgstr "Hintergrund hinzufügen"
+
+msgid "Text color (share of the picture where it is readable):"
+msgstr "Textfarbe (Anteil des Bildes, auf dem sie lesbar ist):"
+
+msgid "No ready color is readable on this picture. Try your own, or put a background behind the text."
+msgstr "Keine der Farben ist auf diesem Bild lesbar. Wähle eine eigene oder lege einen Hintergrund hinter den Text."
+
+msgid "The chosen color is readable on %s of the picture."
+msgstr "Die gewählte Farbe ist auf %s des Bildes lesbar."
+
+msgid "Change the text color"
+msgstr "Textfarbe ändern"
+
+msgid "Pick a color that is readable on at least 90% of the picture."
+msgstr "Wähle eine Farbe, die auf mindestens 90 % des Bildes lesbar ist."
 
 msgid "Tried: %s"
 msgstr "Versucht: %s"
@@ -700,8 +748,8 @@ msgstr "Was macht die KI-Prüfung?"
 msgid "The AI check reads the whole page once and looks for what the built-in rules can't judge: headings that don't describe their section, unclear link texts, image descriptions that don't fit, table structure and passages in another language."
 msgstr "Die KI-Prüfung liest die ganze Seite einmal und sucht, was die eingebauten Regeln nicht beurteilen können: Überschriften, die ihren Abschnitt nicht beschreiben, unklare Linktexte, unpassende Bildbeschreibungen, den Aufbau von Tabellen und Abschnitte in einer anderen Sprache."
 
-msgid "It sends the page's text to the AI service set up in Settings. What it finds appears as cards marked “AI”. After you edit the page, it checks only the changed parts."
-msgstr "Dazu sendet sie den Text der Seite an den KI-Dienst aus den Einstellungen. Was sie findet, erscheint als Karten mit der Markierung „KI“. Nach Änderungen an der Seite prüft sie nur die geänderten Teile."
+msgid "It sends the page's text and images to the AI service set up in Settings. What it finds appears as cards marked “AI”. After you edit the page, it checks only the changed parts."
+msgstr "Text und Bilder der Seite werden an den in den Einstellungen eingerichteten KI-Dienst gesendet. Was er findet, erscheint als mit „KI“ markierte Karten. Nach dem Bearbeiten werden nur die geänderten Teile geprüft."
 
 msgid "The AI button on a card is different: it only fills in that one fix."
 msgstr "Der KI-Button auf einer Karte ist etwas anderes: Er füllt nur diese eine Korrektur aus."
@@ -937,6 +985,63 @@ msgstr "Die Überschrift passt nicht zum Inhalt darunter."
 msgid "This paragraph looks like a heading but is not marked up as one."
 msgstr "Dieser Absatz sieht wie eine Überschrift aus, ist aber nicht als solche ausgezeichnet."
 
+msgid "The video file is too large (at most 250 MB)."
+msgstr "Die Videodatei ist zu groß (höchstens 250 MB)."
+
+msgid "The video is longer than about 15 minutes."
+msgstr "Das Video ist länger als etwa 15 Minuten."
+
+msgid "The sound of this video could not be read in the browser."
+msgstr "Der Ton dieses Videos konnte im Browser nicht gelesen werden."
+
+msgid "Reading the sound of the video…"
+msgstr "Der Ton des Videos wird gelesen…"
+
+msgid "Listening: part %1$d of %2$d…"
+msgstr "Zuhören: Teil %1$d von %2$d…"
+
+msgid "No speech was heard in this video."
+msgstr "In diesem Video wurde keine Sprache gehört."
+
+msgid "The captions file could not be saved to the Media Library."
+msgstr "Die Untertiteldatei konnte nicht in der Mediathek gespeichert werden."
+
+msgid "AI listens to the video and writes timed captions."
+msgstr "Die KI hört das Video an und schreibt Untertitel mit Zeitangaben."
+
+msgid "Check the captions while watching the video."
+msgstr "Prüfe die Untertitel, während du das Video ansiehst."
+
+msgid "New captions with AI"
+msgstr "Neue Untertitel mit KI"
+
+msgid "Make captions with AI"
+msgstr "Untertitel mit KI erstellen"
+
+msgid "Machine captions. Check the words, names, numbers and the timing before adding them."
+msgstr "Maschinelle Untertitel. Prüfe Wörter, Namen, Zahlen und Zeiten, bevor du sie hinzufügst."
+
+msgid "Captions (WebVTT):"
+msgstr "Untertitel (WebVTT):"
+
+msgid "Add captions"
+msgstr "Untertitel hinzufügen"
+
+msgid "The text must start with WEBVTT."
+msgstr "Der Text muss mit WEBVTT beginnen."
+
+msgid "If the color says something (for example required, new, sold out), add a second sign: bold, or a word that says it."
+msgstr "Wenn die Farbe etwas bedeutet (zum Beispiel Pflicht, neu, ausverkauft), ergänze ein zweites Zeichen: Fettdruck oder ein Wort, das es sagt."
+
+msgid "Make them bold too"
+msgstr "Auch fett machen"
+
+msgid "Colored words"
+msgstr "Farbige Wörter"
+
+msgid "Color-blind and blind visitors don't notice a difference that is only a color."
+msgstr "Farbenblinde und blinde Menschen bemerken einen Unterschied nicht, der nur aus Farbe besteht."
+
 msgid "Your color"
 msgstr "Deine Farbe"
 
@@ -964,9 +1069,6 @@ msgstr "Der Button hebt sich nur mit einem Kontrast von %s von der Seite ab (nö
 msgid "People with low vision may not notice where the button is or that it can be clicked."
 msgstr "Menschen mit Sehbehinderung bemerken eventuell nicht, wo der Button ist oder dass man ihn anklicken kann."
 
-msgid "the page title"
-msgstr "der Seitentitel"
-
 msgid "Change to H2"
 msgstr "Zu H2 ändern"
 
@@ -976,11 +1078,62 @@ msgstr "Die erste Überschrift einer Seite sollte eine H2 sein."
 msgid "Webpages should only have a single H1, which is automatically used by the page's Title. The first heading in your content should be an H2."
 msgstr "Eine Webseite sollte nur eine einzige H1 haben, die automatisch der Seitentitel ist. Die erste Überschrift in deinem Inhalt sollte eine H2 sein."
 
+msgid "Suggested text alternative:"
+msgstr "Vorgeschlagener Alternativtext:"
+
+msgid "Use this text"
+msgstr "Diesen Text verwenden"
+
+msgid "Write the text first."
+msgstr "Gib zuerst den Text ein."
+
+msgid "Current text kept"
+msgstr "Der jetzige Text bleibt"
+
+msgid "Keep the current text"
+msgstr "Den jetzigen Text behalten"
+
+msgid "The text alternative does not match the image"
+msgstr "Der Alternativtext passt nicht zum Bild"
+
+msgid "The text alternative says nothing about the image"
+msgstr "Der Alternativtext sagt nichts über das Bild"
+
+msgid "Screen reader users hear this text instead of seeing the image."
+msgstr "Wer einen Screenreader nutzt, hört diesen Text statt das Bild zu sehen."
+
+msgid "Current text"
+msgstr "Aktueller Text"
+
 msgid "Text larger than 18pt (or bold 14pt) should display a minimum contrast ratio of 3:1."
 msgstr "Text größer als 18 pt (oder fett 14 pt) sollte ein Kontrastverhältnis von mindestens 3:1 haben."
 
 msgid "Text is difficult to read without sufficient contrast between the text and the background, especially for those with low vision."
 msgstr "Ohne ausreichenden Kontrast zwischen Text und Hintergrund ist Text schwer zu lesen, besonders für Menschen mit Sehbehinderung."
+
+msgid "A %d%% dark layer over the picture makes the text readable. The picture stays."
+msgstr "Eine dunkle Ebene mit %d%% über dem Bild macht den Text lesbar. Das Bild bleibt."
+
+msgid "A %d%% light layer over the picture makes the text readable. The picture stays."
+msgstr "Eine helle Ebene mit %d%% über dem Bild macht den Text lesbar. Das Bild bleibt."
+
+msgid "Darken the picture"
+msgstr "Bild abdunkeln"
+
+msgid "Lighten the picture"
+msgstr "Bild aufhellen"
+
+msgid "Layer on the picture"
+msgstr "Ebene über dem Bild"
+
+msgid "Background behind the text"
+msgstr "Hintergrund hinter dem Text"
+
+msgid "Another text color"
+msgstr "Andere Textfarbe"
+
+msgid "Parts of the picture are too close to the color of the text. People with low vision may not be able to read it there."
+msgstr "Teile des Bildes sind der Textfarbe zu ähnlich. Menschen mit Sehschwäche können ihn dort vielleicht nicht lesen."
 
 msgid "Text smaller than 18pt (or bold 14pt) should display a minimum contrast ratio of 4.5:1."
 msgstr "Text kleiner als 18 pt (oder fett 14 pt) sollte ein Kontrastverhältnis von mindestens 4,5:1 haben."
@@ -1045,6 +1198,21 @@ msgstr "Der Vorschlag sieht wie ein Dateiname aus."
 msgid "Detailed description of the image"
 msgstr "Ausführliche Beschreibung des Bildes"
 
+msgid "As a table on the page; the image becomes decorative (recommended)"
+msgstr "Als Tabelle auf der Seite; das Bild wird dekorativ (empfohlen)"
+
+msgid "As text on the page; the image becomes decorative (recommended)"
+msgstr "Als Text auf der Seite; das Bild wird dekorativ (empfohlen)"
+
+msgid "Replace the image with the text (the image is removed)"
+msgstr "Das Bild durch den Text ersetzen (das Bild wird entfernt)"
+
+msgid "Short alt text, full text in a details box below the image"
+msgstr "Kurzer Alternativtext, vollständiger Text in einem Details-Block unter dem Bild"
+
+msgid "All the text in the alt text (short text only)"
+msgstr "Der ganze Text im Alternativtext (nur bei kurzem Text)"
+
 msgid "Briefly describe where the link goes or what it does:"
 msgstr "Beschreibe kurz, wohin der Link führt oder was er tut:"
 
@@ -1078,14 +1246,17 @@ msgstr "Mit KI schreiben"
 msgid "Looking at the image and writing a description…"
 msgstr "Bild wird angesehen und eine Beschreibung geschrieben …"
 
-msgid "The AI is not sure. How is this image used on the page?"
-msgstr "Die KI ist unsicher. Wie wird dieses Bild auf der Seite verwendet?"
+msgid "The AI is not sure. Now: the image only decorates, screen readers skip it."
+msgstr "Die KI ist nicht sicher. Aktuell: Das Bild ist nur Schmuck, Screenreader überspringen es."
 
-msgid "Informative – it shows something the text does not say"
-msgstr "Informativ – es zeigt etwas, das der Text nicht sagt"
+msgid "The AI is not sure. Now: the image shows something the text does not say."
+msgstr "Die KI ist nicht sicher. Aktuell: Das Bild zeigt etwas, das der Text nicht sagt."
 
-msgid "Decorative – it only decorates; screen readers skip it"
-msgstr "Dekorativ – es schmückt nur; Screenreader überspringen es"
+msgid "It gives information"
+msgstr "Das Bild informiert"
+
+msgid "It is only decoration"
+msgstr "Das ist nur Schmuck"
 
 msgid "The site language is %1$s, but the text around the image is in %2$s. The suggestion was written in %1$s."
 msgstr "Die Website-Sprache ist %1$s, aber der Text um das Bild ist auf %2$s. Der Vorschlag wurde auf %1$s geschrieben."
@@ -1104,24 +1275,6 @@ msgstr "Die Inhaltssprache konnte nicht sicher bestimmt werden."
 
 msgid "Text in an image cannot be resized, translated or found by search, and screen readers cannot step through it. Real text on the page is best (WCAG 1.4.5)."
 msgstr "Text in einem Bild lässt sich nicht vergrößern, übersetzen oder durchsuchen, und Screenreader können ihn nicht Schritt für Schritt lesen. Echter Text auf der Seite ist am besten (WCAG 1.4.5)."
-
-msgid "How should readers get the text of this image?"
-msgstr "Wie sollen Leser den Text dieses Bildes bekommen?"
-
-msgid "As a table on the page; the image becomes decorative (recommended)"
-msgstr "Als Tabelle auf der Seite; das Bild wird dekorativ (empfohlen)"
-
-msgid "As text on the page; the image becomes decorative (recommended)"
-msgstr "Als Text auf der Seite; das Bild wird dekorativ (empfohlen)"
-
-msgid "Replace the image with the text (the image is removed)"
-msgstr "Das Bild durch den Text ersetzen (das Bild wird entfernt)"
-
-msgid "Short alt text, full text in a details box below the image"
-msgstr "Kurzer Alternativtext, vollständiger Text in einem Details-Block unter dem Bild"
-
-msgid "All the text in the alt text (short text only)"
-msgstr "Der ganze Text im Alternativtext (nur bei kurzem Text)"
 
 msgid "Insert the data as a table below the image (in a details box)"
 msgstr "Die Daten als Tabelle unter dem Bild einfügen (in einem Details-Block)"
@@ -1153,9 +1306,6 @@ msgstr "Schreibe einen Alternativtext, lass ihn von der KI schreiben oder markie
 msgid "This linked image has no text alternative"
 msgstr "Dieses verlinkte Bild hat keine Textalternative"
 
-msgid "Screen reader users won't know where the link goes."
-msgstr "Screenreader-Nutzer erfahren nicht, wohin der Link führt."
-
 msgid "This linked image has no alternative text, so the link has no accessible name."
 msgstr "Dieses verlinkte Bild hat keinen Alternativtext, daher hat der Link keinen zugänglichen Namen."
 
@@ -1167,6 +1317,12 @@ msgstr "Wenn ein Bild der einzige Inhalt eines Links ist, muss der Alternativtex
 
 msgid "Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image."
 msgstr "Screenreader können ohne Alternativtext nicht erkennen, was ein Bild zeigt; er beschreibt Inhalt und Bedeutung des Bildes."
+
+msgid "If the background picture carries information, describe it. If it is only decoration, mark it as decorative."
+msgstr "Wenn das Hintergrundbild Informationen enthält, beschreibe es. Wenn es nur Schmuck ist, markiere es als dekorativ."
+
+msgid "Screen reader users won't know where the link goes."
+msgstr "Screenreader-Nutzer erfahren nicht, wohin der Link führt."
 
 msgid "This image is marked decorative but has a text alternative"
 msgstr "Dieses Bild ist als dekorativ markiert, hat aber eine Textalternative"
@@ -1192,14 +1348,14 @@ msgstr "Der Alternativtext wiederholt die Bildunterschrift."
 msgid "Screen reader users hear the alternative text instead of seeing the image; it must convey the image's purpose without repeating nearby text."
 msgstr "Screenreader-Nutzer hören den Alternativtext, statt das Bild zu sehen; er muss den Zweck des Bildes vermitteln, ohne den Text daneben zu wiederholen."
 
-msgid "Is there readable text on this image (dates, times, prices, a programme)?"
-msgstr "Steht auf diesem Bild lesbarer Text (Daten, Uhrzeiten, Preise, ein Programm)?"
-
 msgid "Yes, it has text"
 msgstr "Ja, es enthält Text"
 
 msgid "No, it is a photo or a drawing"
 msgstr "Nein, es ist ein Foto oder eine Zeichnung"
+
+msgid "Is there readable text on this image (dates, times, prices, a programme)?"
+msgstr "Steht auf diesem Bild lesbarer Text (Daten, Uhrzeiten, Preise, ein Programm)?"
 
 msgid "Type the text that is on the image:"
 msgstr "Gib den Text ein, der auf dem Bild steht:"
@@ -1228,6 +1384,12 @@ msgstr "Hinweis"
 msgid "the name contains “%s”"
 msgstr "der Name enthält „%s“"
 
+msgid "This heading is H%1$d, but after an H%2$d comes H%3$d."
+msgstr "Diese Überschrift ist H%1$d, aber nach H%2$d folgt H%3$d."
+
+msgid "This heading is H%1$d, but under the page title comes H%2$d."
+msgstr "Diese Überschrift ist H%1$d, aber unter dem Seitentitel folgt H%2$d."
+
 msgid "Change to H%d"
 msgstr "Zu H%d ändern"
 
@@ -1236,6 +1398,15 @@ msgstr "Überschriftenebenen sollten nicht übersprungen werden."
 
 msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should use the proper structure, skipping levels can cause confusion."
 msgstr "Sehende Nutzer überfliegen Webseiten und achten auf große oder fette Überschriften. Screenreader-Nutzer brauchen Überschriften, um den Zusammenhang zu verstehen. Überschriften sollten richtig gegliedert sein; übersprungene Ebenen können verwirren."
+
+msgid "Does the picture show something that is not said aloud (text on screen, actions, places)? Write it here:"
+msgstr "Zeigt das Bild etwas, das nicht gesagt wird (eingeblendeter Text, Handlungen, Orte)? Schreib es hier auf:"
+
+msgid "Add the description"
+msgstr "Beschreibung hinzufügen"
+
+msgid "Blind visitors hear the sound but miss what only the picture shows."
+msgstr "Blinde Menschen hören den Ton, verpassen aber, was nur das Bild zeigt."
 
 msgid "Type a header for column %d:"
 msgstr "Gib eine Überschrift für Spalte %d ein:"
@@ -1301,20 +1472,29 @@ msgstr "Logo-Text speichern"
 msgid "The logo text could not be saved."
 msgstr "Der Logo-Text konnte nicht gespeichert werden."
 
-msgid "Write the text first."
-msgstr "Gib zuerst den Text ein."
-
 msgid "The site logo has no text alternative"
 msgstr "Das Website-Logo hat keinen Alternativtext"
 
 msgid "The logo text does not name your site"
 msgstr "Der Logo-Text nennt deine Website nicht"
 
-msgid "Current text"
-msgstr "Aktueller Text"
-
 msgid "The logo usually links to the home page, and screen readers announce the link by the logo's text. It should be the name of the site."
 msgstr "Das Logo verlinkt meist auf die Startseite, und Screenreader sagen den Link mit dem Text des Logos an. Das sollte der Name der Website sein."
+
+msgid "“%s” only looks like styled text: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters."
+msgstr "„%s“ sieht nur wie gestalteter Text aus: Es sind Sonderzeichen, keine Buchstaben, deshalb können Screenreader es nicht als Wort vorlesen. Die Schaltfläche ersetzt sie durch echte Buchstaben."
+
+msgid "“%s” only looks bold: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters and keeps the bold look."
+msgstr "„%s“ sieht nur fett aus: Es sind Sonderzeichen, keine Buchstaben, deshalb können Screenreader es nicht als Wort vorlesen. Die Schaltfläche ersetzt sie durch echte Buchstaben und behält die fette Hervorhebung."
+
+msgid "“%s” only looks italic: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters and keeps the italic look."
+msgstr "„%s“ sieht nur kursiv aus: Es sind Sonderzeichen, keine Buchstaben, deshalb können Screenreader es nicht als Wort vorlesen. Die Schaltfläche ersetzt sie durch echte Buchstaben und behält die kursive Hervorhebung."
+
+msgid "Change to plain letters"
+msgstr "In normale Buchstaben umwandeln"
+
+msgid "These look like styled letters but are symbols. Some screen readers spell them out or skip them, and search does not find the word. For emphasis use the Bold or Italic buttons."
+msgstr "Das sieht nach verzierten Buchstaben aus, sind aber Symbole. Manche Screenreader buchstabieren sie oder überspringen sie, und die Suche findet das Wort nicht. Zum Hervorheben nutze Fett oder Kursiv."
 
 msgid "Turn these lines into a numbered list."
 msgstr "Wandle diese Zeilen in eine nummerierte Liste um."
@@ -1340,17 +1520,8 @@ msgstr "Dieser Text sieht wie eine Liste aus, ist aber kein Listen-Block."
 msgid "Screen readers announce a real list and how many items it has, so users know what to expect. Typed dashes or numbers are read as plain text."
 msgstr "Screenreader kündigen eine echte Liste und die Zahl ihrer Einträge an, damit Nutzer wissen, was sie erwartet. Getippte Striche oder Zahlen werden als normaler Text gelesen."
 
-msgid "Underlined text looks like a link. If you want to emphasize it, choose another style:"
-msgstr "Unterstrichener Text sieht wie ein Link aus. Wenn du ihn hervorheben willst, wähle eine andere Hervorhebung:"
-
-msgid "Bold:"
-msgstr "Fett:"
-
-msgid "Italic:"
-msgstr "Kursiv:"
-
-msgid "No emphasis:"
-msgstr "Ohne Hervorhebung:"
+msgid "Underlined text looks like a link. Other emphasis does not."
+msgstr "Unterstrichener Text sieht wie ein Link aus. Andere Hervorhebungen nicht."
 
 msgid "Change to bold"
 msgstr "In Fett ändern"
@@ -1360,6 +1531,15 @@ msgstr "In Kursiv ändern"
 
 msgid "Remove the underline"
 msgstr "Unterstreichung entfernen"
+
+msgid "Bold"
+msgstr "Fett"
+
+msgid "Italic"
+msgstr "Kursiv"
+
+msgid "No emphasis"
+msgstr "Ohne Hervorhebung"
 
 msgid "Underlined text that is not a link."
 msgstr "Unterstrichener Text, der kein Link ist."
@@ -1388,11 +1568,14 @@ msgstr "Zentriert"
 msgid "Right"
 msgstr "Rechts"
 
-msgid "Choose how the text should be aligned:"
-msgstr "Wähle, wie der Text ausgerichtet sein soll:"
-
 msgid "Left alignment is recommended for longer text."
 msgstr "Bei längerem Text wird linksbündig empfohlen."
+
+msgid "The text will be centered."
+msgstr "Der Text wird zentriert."
+
+msgid "The text will be aligned to the right."
+msgstr "Der Text wird rechtsbündig ausgerichtet."
 
 msgid "Align left"
 msgstr "Linksbündig ausrichten"
@@ -1500,35 +1683,50 @@ msgstr "Etwa %d Minuten"
 msgid "About %d seconds"
 msgstr "Etwa %d Sekunden"
 
-msgid "Click the button below to select the image."
-msgstr "Klicke auf den Button unten, um das Bild auszuwählen."
+msgid "Choose another image"
+msgstr "Anderes Bild wählen"
 
-msgid "In the toolbar above the image, choose Replace and pick a new image or video."
-msgstr "Wähle in der Werkzeugleiste über dem Bild „Ersetzen“ und dann ein neues Bild oder Video."
+msgid "BEARS puts this still picture in place of the animation:"
+msgstr "Dieses Standbild ersetzt die Animation:"
 
-msgid "Select the image"
-msgstr "Bild auswählen"
+msgid "Previous frame"
+msgstr "Vorheriges Bild"
 
-msgid "BEARS puts its first frame in its place as a still image."
-msgstr "BEARS setzt das erste Einzelbild als Standbild an seine Stelle."
+msgid "Frame %1$d of %2$d"
+msgstr "Einzelbild %1$d von %2$d"
 
-msgid "BEARS could not make a still image of this file. Replace it by hand as described below."
-msgstr "BEARS konnte aus dieser Datei kein Standbild erstellen. Ersetze sie wie unten beschrieben von Hand."
+msgid "Next frame"
+msgstr "Nächstes Bild"
+
+msgid "BEARS could not make a still image of this file. Choose another image instead."
+msgstr "BEARS konnte aus dieser Datei kein Standbild erzeugen. Wählen Sie stattdessen ein anderes Bild."
 
 msgid "Replace with a still image"
 msgstr "Durch ein Standbild ersetzen"
 
-msgid "Use another image or a video instead"
-msgstr "Stattdessen ein anderes Bild oder ein Video verwenden"
-
-msgid "Replace it with a still image, or with a video that has player controls:"
-msgstr "Ersetze es durch ein Standbild oder durch ein Video mit Bedienelementen:"
+msgid "Replace it with a still image:"
+msgstr "Ersetzen Sie es durch ein Standbild:"
 
 msgid "This video plays by itself and cannot be paused."
 msgstr "Dieses Video startet von selbst und lässt sich nicht anhalten."
 
 msgid "Moving content that cannot be paused distracts people with attention or reading difficulties and can make some people feel unwell."
 msgstr "Bewegte Inhalte, die sich nicht anhalten lassen, lenken Menschen mit Aufmerksamkeits- oder Leseschwierigkeiten ab und können manchen Menschen Unwohlsein bereiten."
+
+msgid "This animated image flashes"
+msgstr "Dieses animierte Bild blinkt"
+
+msgid "Fast flashing can trigger seizures."
+msgstr "Schnelles Blinken kann Anfälle auslösen."
+
+msgid "Animated GIF that flashes more than three times a second."
+msgstr "Animiertes GIF, das mehr als dreimal pro Sekunde blinkt."
+
+msgid "Content must not flash more than three times within one second."
+msgstr "Inhalte dürfen nicht mehr als dreimal pro Sekunde blinken."
+
+msgid "Flashes per second"
+msgstr "Blinken pro Sekunde"
 
 msgid "This animated image cannot be paused"
 msgstr "Dieses animierte Bild lässt sich nicht anhalten"
@@ -1565,9 +1763,6 @@ msgstr "Untertiteldatei wählen"
 
 msgid "%1$s will be added as %2$s captions."
 msgstr "%1$s wird als Untertitel (%2$s) hinzugefügt."
-
-msgid "Add captions"
-msgstr "Untertitel hinzufügen"
 
 msgid "Choose a captions file first."
 msgstr "Wähle zuerst eine Untertiteldatei."
@@ -1850,6 +2045,9 @@ msgstr "Kein KI-Transkript: Die Aufnahme ist länger als etwa 15 Minuten."
 msgid "Write the transcript yourself, or split the recording."
 msgstr "Schreib das Transkript selbst oder teile die Aufnahme."
 
+msgid "Which recording should the AI write down?"
+msgstr "Welche Aufnahme soll die KI aufschreiben?"
+
 msgid "What can I do?"
 msgstr "Was kann ich tun?"
 
@@ -2039,6 +2237,9 @@ msgstr "Diese Textstelle scheint in einer anderen Sprache zu sein (%2$s): „%1$
 msgid "If only this post is in %s, mark its content: screen readers then use the right pronunciation."
 msgstr "Wenn nur dieser Beitrag auf %s ist, markiere seinen Inhalt: Screenreader nutzen dann die richtige Aussprache."
 
+msgid "This content is in %s, so the AI suggests in that language too: the suggestion goes into the page."
+msgstr "Dieser Inhalt ist auf %s, deshalb schlägt die KI auch in dieser Sprache vor: Der Vorschlag kommt in die Seite."
+
 msgid "Mark the content as %s"
 msgstr "Inhalt als %s markieren"
 
@@ -2059,9 +2260,6 @@ msgstr "Bitte deinen Website-Administrator, die Website-Sprache zu ändern."
 
 msgid "A multilingual plugin (e.g. Polylang) can also set the language per post."
 msgstr "Ein Mehrsprachigkeits-Plugin (z. B. Polylang) kann die Sprache auch pro Beitrag festlegen."
-
-msgid "BEARS writes its suggestions in %s."
-msgstr "BEARS schreibt seine Vorschläge auf %s."
 
 msgid "Site and content languages differ"
 msgstr "Website- und Inhaltssprache unterscheiden sich"
@@ -2114,20 +2312,74 @@ msgstr "Neue Kopfzeile hinzufügen"
 msgid "Layout only, not a data table (no header needed)"
 msgstr "Nur Layout, keine Datentabelle (keine Kopfzeile nötig)"
 
-msgid "Choose what kind of table this is:"
-msgstr "Wähle, was für eine Tabelle das ist:"
-
 msgid "Column %d"
 msgstr "Spalte %d"
 
+msgid "Make the first row the header"
+msgstr "Erste Zeile als Kopfzeile"
+
+msgid "Make the first column the header"
+msgstr "Erste Spalte als Kopfspalte"
+
+msgid "Add the header row"
+msgstr "Kopfzeile einfügen"
+
+msgid "Mark as a layout table"
+msgstr "Als Layouttabelle kennzeichnen"
+
 msgid "Give every column a name first."
 msgstr "Gib zuerst jeder Spalte einen Namen."
+
+msgid "The first row is the header"
+msgstr "Die erste Zeile ist die Kopfzeile"
+
+msgid "The first column is the header"
+msgstr "Die erste Spalte ist die Kopfspalte"
+
+msgid "Layout table, not data"
+msgstr "Layouttabelle, keine Daten"
 
 msgid "Tables should include at least one header."
 msgstr "Tabellen sollten mindestens eine Kopfzeile haben."
 
 msgid "Screen readers cannot interpret tables without the proper structure. Table headers provide direction and overview of the content."
 msgstr "Screenreader können Tabellen ohne die richtige Struktur nicht erfassen. Kopfzellen geben Orientierung und einen Überblick über den Inhalt."
+
+msgid "The content of the PDF can go below the link as text. The link stays."
+msgstr "Der Inhalt der PDF-Datei kann als Text unter dem Link stehen. Der Link bleibt erhalten."
+
+msgid "AI reads the PDF and prepares its content as headings, text, lists and tables."
+msgstr "Die KI liest das PDF und bereitet den Inhalt als Überschriften, Text, Listen und Tabellen auf."
+
+msgid "Compare it with the PDF before adding it."
+msgstr "Vergleiche es mit dem PDF, bevor du es hinzufügst."
+
+msgid "Read it again with AI"
+msgstr "Erneut mit KI lesen"
+
+msgid "Read the PDF with AI"
+msgstr "PDF mit KI lesen"
+
+msgid "Reading the PDF…"
+msgstr "Das PDF wird gelesen…"
+
+msgid "Not read: %s"
+msgstr "Nicht gelesen: %s"
+
+msgid "I compared the text and the highlighted numbers with the PDF"
+msgstr "Ich habe den Text und die markierten Zahlen mit dem PDF verglichen"
+
+msgid "Put the content below the link"
+msgstr "Inhalt unter den Link setzen"
+
+msgid "Compare it with the PDF first."
+msgstr "Vergleiche es zuerst mit dem PDF."
+
+msgid "Let AI read the PDF first."
+msgstr "Lassen Sie zuerst die KI das PDF lesen."
+
+msgid "PDFs are often hard to use with a screen reader and on a phone. Text on the page works for everyone."
+msgstr "PDFs sind mit Screenreader und am Handy oft schwer zu nutzen. Text auf der Seite funktioniert für alle."
 
 msgid "Choose a readable size:"
 msgstr "Wähle eine gut lesbare Größe:"
@@ -2150,11 +2402,65 @@ msgstr "Kein Text sollte kleiner als 9 pt (12 px) sein, und Fließtext sollte mi
 msgid "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content."
 msgstr "Menschen mit Sehbehinderung können sehr kleinen Text oft schwer lesen; eine Mindestschriftgröße sorgt dafür, dass alle, auch Menschen mit Behinderungen, den Inhalt nutzen können."
 
+msgid "Where should the link lead?"
+msgstr "Wohin soll der Link führen?"
+
+msgid "Choose a place on this page, or type to search."
+msgstr "Wählen Sie eine Stelle auf dieser Seite, oder tippen Sie zum Suchen."
+
+msgid "Point the link there"
+msgstr "Link dorthin führen lassen"
+
+msgid "Choose a place first."
+msgstr "Wähle zuerst eine Stelle."
+
+msgid "Add the missing section with a heading, or remove the link."
+msgstr "Ergänze den fehlenden Abschnitt mit einer Überschrift oder entferne den Link."
+
+msgid "Remove the link (the text stays)"
+msgstr "Link entfernen (der Text bleibt)"
+
+msgid "Target"
+msgstr "Ziel"
+
+msgid "Nothing on this page has the name the link “%s” points to, so activating it does nothing."
+msgstr "Nichts auf dieser Seite trägt den Namen, auf den der Link „%s“ verweist, deshalb passiert beim Anklicken nichts."
+
 msgid "Some words here have too little contrast with their background."
 msgstr "Einige Wörter hier heben sich zu wenig vom Hintergrund ab."
 
 msgid "Some words here are smaller than 12 px."
 msgstr "Einige Wörter hier sind kleiner als 12 px."
+
+msgid "Write a short title that says what is inside:"
+msgstr "Schreib einen kurzen Titel, der sagt, was darin steht:"
+
+msgid "The content begins:"
+msgstr "Der Inhalt beginnt so:"
+
+msgid "AI reads what is inside and suggests a short title."
+msgstr "Die KI liest den Inhalt und schlägt einen kurzen Titel vor."
+
+msgid "Suggest a title with AI"
+msgstr "Titel mit KI vorschlagen"
+
+msgid "Writing a title…"
+msgstr "Titel wird geschrieben…"
+
+msgid "The AI could not tell what this is about. Write the title yourself."
+msgstr "Die KI konnte nicht erkennen, worum es geht. Schreibe den Titel selbst."
+
+msgid "Add the title"
+msgstr "Titel hinzufügen"
+
+msgid "This tab has no title"
+msgstr "Dieser Tab hat keinen Titel"
+
+msgid "This accordion section has no title"
+msgstr "Dieser Akkordeon-Abschnitt hat keinen Titel"
+
+msgid "Screen readers announce it only as “button”, so visitors don't know what it opens."
+msgstr "Screenreader sagen nur „Schaltfläche“, sodass man nicht weiß, was sie öffnet."
 
 msgid "possible split"
 msgstr "hier teilbar"
@@ -2219,14 +2525,11 @@ msgstr "Kopiert"
 msgid "Copy the rewritten text"
 msgstr "Den umgeschriebenen Text kopieren"
 
-msgid "May the wording be changed?"
-msgstr "Darf der Wortlaut geändert werden?"
+msgid "Make the wording easier"
+msgstr "Text verständlicher machen"
 
-msgid "Yes, make it easier"
-msgstr "Ja, einfacher machen"
-
-msgid "No, it is an official text"
-msgstr "Nein, es ist ein amtlicher Text"
+msgid "Official text: add a summary"
+msgstr "Offizieller Text: Zusammenfassung ergänzen"
 
 msgid "very hard to read"
 msgstr "sehr schwer lesbar"
@@ -2266,9 +2569,6 @@ msgstr "Die KI schlägt einen Titel aus dem Seiteninhalt vor."
 msgid "Review or edit the suggested title before using it."
 msgstr "Prüfe oder bearbeite den vorgeschlagenen Titel, bevor du ihn verwendest."
 
-msgid "Suggest a title with AI"
-msgstr "Titel mit KI vorschlagen"
-
 msgid "Reading the page and writing a title…"
 msgstr "Seite wird gelesen und ein Titel geschrieben …"
 
@@ -2295,6 +2595,15 @@ msgstr "Aktueller Titel"
 
 msgid "The title is shown in the browser tab, in bookmarks and in search results, and screen readers announce it first. A clear title tells visitors where they are."
 msgstr "Der Titel erscheint im Browser-Tab, in Lesezeichen und in Suchergebnissen, und Screenreader lesen ihn zuerst vor. Ein klarer Titel sagt Besuchern, wo sie sind."
+
+msgid "The button sets the icons to the normal size, so they are easier to hit."
+msgstr "Die Schaltfläche stellt die Symbole auf die normale Größe, dann trifft man sie leichter."
+
+msgid "Make the icons normal size"
+msgstr "Symbole auf normale Größe setzen"
+
+msgid "Icons smaller than 24 × 24 px that sit close together are hard to hit, especially with shaky hands or on a phone."
+msgstr "Symbole unter 24 × 24 px, die dicht beieinander liegen, sind schwer zu treffen, besonders mit zittrigen Händen oder am Handy."
 
 msgid "The outlined area is the header of the page."
 msgstr "Der umrandete Bereich ist der Kopfbereich der Seite."
@@ -2550,6 +2859,48 @@ msgstr "Wer Tastatur oder Screenreader nutzt, kann nicht direkt zum Inhalt sprin
 
 msgid "Screen reader users can't jump to it."
 msgstr "Screenreader-Nutzer können nicht dorthin springen."
+
+msgid "This PDF could be text on the page"
+msgstr "Dieses PDF könnte Text auf der Seite sein"
+
+msgid "Some visitors cannot read the file."
+msgstr "Manche Menschen können die Datei nicht lesen."
+
+msgid "Styled letters that not every screen reader can read"
+msgstr "Verzierte Buchstaben, die nicht jeder Screenreader lesen kann"
+
+msgid "Some screen reader users hear symbols instead of words."
+msgstr "Manche Screenreader-Nutzer hören Symbole statt Wörter."
+
+msgid "This link goes nowhere on this page"
+msgstr "Dieser Link führt auf dieser Seite nirgendwohin"
+
+msgid "Visitors activate it and nothing happens."
+msgstr "Man klickt darauf und nichts passiert."
+
+msgid "Only color marks some words"
+msgstr "Manche Wörter sind nur durch Farbe gekennzeichnet"
+
+msgid "Color-blind and blind visitors miss the difference."
+msgstr "Farbenblinde und blinde Menschen erkennen den Unterschied nicht."
+
+msgid "Screen reader users can't tell what it opens."
+msgstr "Wer einen Screenreader nutzt, weiß nicht, was sie öffnet."
+
+msgid "The text on this picture is hard to read"
+msgstr "Der Text auf diesem Bild ist schwer zu lesen"
+
+msgid "These icons are hard to hit"
+msgstr "Diese Symbole sind schwer zu treffen"
+
+msgid "People with limited hand control may miss them."
+msgstr "Menschen mit eingeschränkter Handmotorik verfehlen sie leicht."
+
+msgid "Does this video show something that is not said?"
+msgstr "Zeigt dieses Video etwas, das nicht gesagt wird?"
+
+msgid "Blind visitors miss what only the picture shows."
+msgstr "Blinde Menschen verpassen, was nur das Bild zeigt."
 
 msgid "This text is very small"
 msgstr "Dieser Text ist sehr klein"

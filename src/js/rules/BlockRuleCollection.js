@@ -1,7 +1,7 @@
 /**
  * Rule registry. One rule = one file in src/js/rules/.
- * Rules with `usesContext = true` receive (block, iframeBody, ctx) and may
- * return several problems; legacy rules keep their original signature.
+ * Every rule receives (block, iframeBody, ctx) and returns one problem, a list
+ * of problems or null.
  *
  * The rules and their WCAG success criteria are listed in docs/rule-catalog.md.
  */
@@ -62,3 +62,14 @@ export { default as SearchLabel } from "./SearchLabel"; // WCAG 4.1.2
 export { default as SocialLinkLabel } from "./SocialLinkLabel"; // WCAG 4.1.2
 export { default as MainLandmark } from "./MainLandmark"; // WCAG 2.4.1
 export { default as TemplatePartArea } from "./TemplatePartArea"; // WCAG 1.3.1
+
+// 1.8
+export { default as ImgAltMismatch } from "./ImgAltMismatch"; // WCAG 1.1.1 (AI check)
+export { default as PdfContent } from "./PdfContent"; // AI
+export { default as UnicodeLetters } from "./UnicodeLetters"; // WCAG 1.3.1
+export { default as BrokenAnchor } from "./BrokenAnchor"; // WCAG 2.4.4
+export { default as ColorOnly } from "./ColorOnly"; // WCAG 1.4.1
+export { default as UnnamedToggle } from "./UnnamedToggle"; // WCAG 4.1.2
+export { default as ImageTextContrast } from "./ImageTextContrast"; // WCAG 1.4.3
+export { default as SmallTargets } from "./SmallTargets"; // WCAG 2.5.8
+export { default as VideoDescription } from "./VideoDescription"; // WCAG 1.2.5

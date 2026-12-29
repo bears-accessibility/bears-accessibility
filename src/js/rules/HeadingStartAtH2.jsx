@@ -4,18 +4,13 @@ import { HeadingLevelsMore } from "../core/headingLevels";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
-import HeadingPreview from "../HeadingPreview";
+import { isHeadingBlock } from "../core/headingBlocks";
 import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody }) => {
   const { updateBlockAttributes } = useBlockActions();
   return (
     <div className="bears-link-fix">
-      <HeadingPreview
-        from={{ level: 1, text: block.attributes.content }}
-        to={{ level: 2, text: block.attributes.content }}
-        previous={{ level: 1, text: __("the page title", "bears-accessibility") }}
-      />
       <HeadingLevelsMore />
       <ApplyButton
         label={__("Change to H2", "bears-accessibility")}
@@ -33,7 +28,7 @@ const FixComponent = ({ block, iframeBody }) => {
 
 const HeadingStartAtH2 = (block, iframeBody) => {
   const isValid = () =>
-    block.name === "core/heading" && block.attributes.level === 1;
+    isHeadingBlock(block) && block.attributes.level === 1;
 
   if (!isValid()) {
     return null;

@@ -162,6 +162,5 @@ const NavigationLinkText = (block, iframeBody, ctx) => {
     mark: text,
   };
 };
-NavigationLinkText.usesContext = true;
 
 export default NavigationLinkText;

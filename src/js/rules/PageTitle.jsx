@@ -96,7 +96,6 @@ const PageTitle = (block, iframeBody, ctx) => {
     block,
   };
 };
-PageTitle.usesContext = true;
 PageTitle.scope = ["content"];
 
 export default PageTitle;

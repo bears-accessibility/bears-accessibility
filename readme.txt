@@ -4,7 +4,7 @@ Tags: accessibility, wcag, alt text, block editor, ai
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ BEARS helps you make your posts, pages and site templates accessible **while you
 
 * **Finds problems as you write** – missing alternative texts, low contrast, empty table headers, unclear link texts, skipped headings and more, each mapped to WCAG 2.2.
 * **Checks Custom HTML too** – images, headings, links, buttons, text (including its color and size), lists, tables and media written in Custom HTML blocks are checked like other blocks, and fixes are made in the HTML.
-* **Fixes them in the content** – every fix shows a preview and is applied with one click; it is saved with your content, and BEARS adds no script or overlay to the published page.
+* **Fixes them in the content** – every fix says what it will change and is applied with one click; it is saved with your content, and BEARS adds no script or overlay to the published page.
 * **Helps with the hard parts using AI** – alternative texts, link texts, headings, captions, transcripts of recordings and clearer wording. BEARS checks the suggestions with its rules (for example, a clearer version keeps every number), and you approve them.
 * **Works without AI too** – all rule-based checks run in your browser without sending anything anywhere; no account, payment or external service is needed. AI (WordPress 7.0+) uses the provider you connect in WordPress.
 
@@ -24,13 +24,13 @@ BEARS supports accessibility work; it does not replace an expert review or testi
 
 = What BEARS checks (rule-based, always on) =
 
-* **Images** – missing, too long, file-name-like or generic alternative text; decorative images; linked images without a description.
-* **Links** – empty links, "click here" and "Read more" texts, URLs as link text, the same text leading to different pages, file links, links opening a new tab.
-* **Headings and structure** – empty or too long headings, a second H1, skipped heading levels, vague headings, paragraphs that look like headings, long text without headings, an empty or generic page title.
+* **Images** – missing, too long, file-name-like or generic alternative text; decorative images; linked images without a description; text on a Cover picture that is hard to read.
+* **Links** – empty links, "click here" and "Read more" texts, URLs as link text, the same text leading to different pages, file links, links opening a new tab, links to a place on the page that does not exist.
+* **Headings and structure** – empty or too long headings, a second H1, skipped heading levels, vague headings, paragraphs that look like headings, accordion and tab titles that are empty, long text without headings, an empty or generic page title.
 * **Tables** – missing header row or column, empty header cells, missing caption, layout tables.
-* **Text** – too small font size, too low color contrast for normal and large-scale text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing, instructions that rely only on color or position ("click the green button"), unexplained abbreviations, text that is hard to read.
-* **Buttons and links** – buttons that are hard to see against the page, links and buttons without an address.
-* **Media** – audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs, autoplaying videos), videos without captions, audio without a transcript, embedded content without a title.
+* **Text** – too small font size, too low color contrast for normal and large-scale text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing, instructions that rely only on color or position ("click the green button"), unexplained abbreviations, text that is hard to read, styled Unicode letters that not every screen reader can read, words marked only by color.
+* **Buttons and links** – buttons that are hard to see against the page, links and buttons without an address, small social icons close to each other.
+* **Media** – audio or video that plays sound by itself, moving content that cannot be paused (animated GIFs, autoplaying videos), videos without captions or a description of what only the picture shows, animated images that flash, audio and audio playlists without a transcript, embedded content without a title.
 * **Language** – passages in another language without language markup, page language mismatch.
 * **Site editor** – in templates, template parts, menus and patterns: unclear menu items, menus without names of their own, the site logo's text, the search button, social icons, the main content area, header and footer.
 
@@ -42,7 +42,7 @@ Each check is mapped to a WCAG 2.2 success criterion, which you can read in the 
 * Issues are shown as cards, most important first: **errors**, **warnings** and **suggestions**. On a phone, each card also shows where the issue is in the post.
 * You can save at any time; your fixes are kept. Before publishing, and after updating a published post, BEARS reminds you if errors are left.
 * If a warning does not apply to your content, mark it with "This is not a problem here". If it is a real issue that you will fix later, choose "Fix later": it leaves the queue but stays on the to-do list. Both can be undone at any time.
-* Every fix shows what the content will look like afterwards. The change happens only in the editor; the post is updated when you save it.
+* Every fix says what it will change, and changed text is shown in a preview. Where there is more than one way, one is recommended and the others are offered as buttons. The change happens only in the editor; the post is updated when you save it.
 * Dismissed issues and AI results are remembered for each post, so you can continue where you left off.
 
 = Where AI helps (WordPress 7.0+) =
@@ -56,6 +56,9 @@ If an AI provider is set up in WordPress under **Settings → Connectors**, BEAR
 * **Structure and wording** – a page title, headings for a long text, the full form of an abbreviation, the name of a button or box that a sentence points at only by color or position, a clearer version of a hard paragraph (every number, name and date is kept).
 * **Language** – finding passages in another language.
 * **Transcripts** – a draft transcript of a recording in the Media Library (up to about 15 minutes), with a model that can listen to audio, such as Gemini. You check and correct it before adding it.
+* **Video captions** – timed captions from the sound of a video (up to about 15 minutes), with a model that can listen to audio. You correct them, then they are saved to the Media Library and added to the video.
+* **PDF files** – the content of a short PDF (at most 5 pages) linked from the page can be placed below the link as headings, text, lists and tables. You compare it with the PDF first; the link stays.
+* **Written alternative texts** – the AI check of the page points out a text that does not match its image or says nothing about it.
 
 AI runs only when you click an AI button, its suggestions are checked by the rules where possible, and you approve every one. Without AI, all rule-based checks keep working.
 
@@ -125,7 +128,7 @@ Yes. Open the post in the block editor and BEARS checks it right away.
 
 When an AI feature is used, BEARS sends the data needed for that single check to the AI provider the site administrator set up in WordPress (Settings → Connectors), through the WordPress AI Client. BEARS does not contact any service by itself and does not choose the provider.
 
-Data sent, depending on the check: the image (a resized copy) with its caption, media library title and description and nearby text (alternative text); link texts, link targets and the paragraph around them (link texts); headings and a short excerpt of the text below them (headings); paragraphs that may contain foreign-language passages (language markup); the first rows of a table (table header and caption); the values of a column with an empty header cell (header text); the beginning of the post text (page title); the paragraphs of a long text without headings (headings); the paragraph with an abbreviation (full form); the sentence with an instruction relying on color or position and its paragraph (name of the thing); a hard-to-read paragraph (clearer version); for a menu item, social icon or menu name: its current text, address, the title of the linked page on this site, the other menu items and nearby text; the audio file from the Media Library with its caption (transcript, only with a model that accepts audio).
+Data sent, depending on the check: the image (a resized copy) with its caption, media library title and description and nearby text (alternative text); link texts, link targets and the paragraph around them (link texts); headings and a short excerpt of the text below them (headings); paragraphs that may contain foreign-language passages (language markup); the first rows of a table (table header and caption); the values of a column with an empty header cell (header text); the beginning of the post text (page title); the paragraphs of a long text without headings (headings); the paragraph with an abbreviation (full form); the sentence with an instruction relying on color or position and its paragraph (name of the thing); a hard-to-read paragraph (clearer version); for a menu item, social icon or menu name: its current text, address, the title of the linked page on this site, the other menu items and nearby text; for an accordion section or tab without a title (only when you ask): the texts inside it; the audio file from the Media Library with its caption (transcript, only with a model that accepts audio); for the AI check of the page, images that have an alternative text (resized copies) with that text, their caption and the heading above them; the PDF file from the Media Library (only when you ask for its content); the sound of a video, taken out in your browser and sent in short parts (captions; the picture is not sent).
 
 The provider's terms of use and privacy policy apply, for example for Google Gemini: https://ai.google.dev/gemini-api/terms and https://policies.google.com/privacy , for OpenAI: https://openai.com/policies/terms-of-use and https://openai.com/policies/privacy-policy , for Anthropic: https://www.anthropic.com/legal/commercial-terms and https://www.anthropic.com/legal/privacy
 
@@ -140,6 +143,17 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.8.0 =
+* New checks with fixes: styled Unicode letters, links to a missing place on the page, words marked only by color, empty accordion and tab titles, small social icons, flashing animated images, videos where the picture may carry information, and text on a Cover picture.
+* AI: title suggestions for accordion sections and tabs without a title.
+* AI: captions for videos, the content of a short PDF as blocks, and the AI check points out alternative texts that do not match their image.
+* Accordion titles are part of the heading checks, and audio playlists of the transcript check.
+* The same card layout for every fix: the recommended way, other ways as buttons, and the main button last.
+* An animated image is replaced by a still picture that you see first: one of its frames, or another image.
+* A link to a missing place on the page is repointed from a searchable list.
+* Fixed: a false contrast error for light text on a dark Cover picture.
+* Fixed: text of exactly 24 px counts as large text for contrast.
 
 = 1.7.0 =
 * The content of Custom HTML blocks is checked: images, headings, links, buttons, text (including its color and size), lists, tables and media. Fixes are made in the HTML itself.

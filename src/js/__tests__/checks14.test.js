@@ -146,6 +146,12 @@ describe("transcriptNear (1.2.1)", () => {
     const full = details("Átirat", [para("Ez egy hosszabb átirat, amely több mint tizenöt szóból áll, hogy a szakasz kitöltöttnek számítson a ellenőrzés szerint is.")]);
     expect(c.transcriptNear([audio, full, full.innerBlocks[0]], 0, textOf, "hu").state).toBe("ok");
   });
+  test("a transcript after the next recording is not ours", () => {
+    const video = { name: "core/video", attributes: { src: "v.mp4" } };
+    const full = details("Transcript", [para("Words of the audio.")]);
+    expect(c.transcriptNear([video, audio, full, full.innerBlocks[0]], 0, textOf, "en").state).toBe("missing");
+    expect(c.transcriptNear([video, audio, full, full.innerBlocks[0]], 1, textOf, "en").state).toBe("ok");
+  });
   test("caption, link and file count", () => {
     expect(c.transcriptNear([audio], 0, textOf, "en", "Full transcript below").state).toBe("ok");
     expect(c.transcriptNear([audio, para("Read the transcript")], 0, textOf, "en").state).toBe("ok");

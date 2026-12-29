@@ -70,6 +70,5 @@ const SocialLinkLabel = (block, iframeBody, ctx) => {
     block,
   };
 };
-SocialLinkLabel.usesContext = true;
 
 export default SocialLinkLabel;

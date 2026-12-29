@@ -58,7 +58,6 @@ const TemplatePartArea = (block, iframeBody, ctx) => {
     block,
   };
 };
-TemplatePartArea.usesContext = true;
 TemplatePartArea.scope = ["template"];
 
 export default TemplatePartArea;

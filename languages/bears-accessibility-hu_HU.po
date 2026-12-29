@@ -25,11 +25,20 @@ msgstr "Az MI-kérés nem sikerült."
 msgid "The image could not be read (unsupported type, e.g. SVG, or not reachable)."
 msgstr "A kép nem olvasható (nem támogatott típus, pl. SVG, vagy nem elérhető)."
 
-msgid "An AI transcript can only be made of an audio file in the Media Library."
-msgstr "MI-átirat csak a médiatárban lévő hangfájlhoz készíthető."
+msgid "This PDF is too long to be put on the page (at most 5 pages and 10 MB)."
+msgstr "Ez a PDF túl hosszú ahhoz, hogy az oldalra kerüljön (legfeljebb 5 oldal és 10 MB)."
+
+msgid "Only a PDF in the Media Library can be read."
+msgstr "Csak a Médiatárban lévő PDF olvasható be."
 
 msgid "You cannot use this file."
 msgstr "Ezt a fájlt nem használhatod."
+
+msgid "The PDF could not be read."
+msgstr "A PDF-et nem sikerült beolvasni."
+
+msgid "An AI transcript can only be made of an audio file in the Media Library."
+msgstr "MI-átirat csak a médiatárban lévő hangfájlhoz készíthető."
 
 msgid "This audio format cannot be sent to the AI. MP3, WAV, OGG, FLAC, M4A and AAC files work."
 msgstr "Ez a hangformátum nem küldhető el az MI-nek. MP3, WAV, OGG, FLAC, M4A és AAC fájl használható."
@@ -39,6 +48,9 @@ msgstr "A hangfájl nem olvasható."
 
 msgid "This recording is too long for an AI transcript (at most about 15 minutes)."
 msgstr "Ez a felvétel túl hosszú az MI-átirathoz (legfeljebb kb. 15 perc)."
+
+msgid "The sound of the video could not be sent."
+msgstr "A videó hangját nem sikerült elküldeni."
 
 msgid "Settings"
 msgstr "Beállítások"
@@ -274,6 +286,24 @@ msgstr "Ha az aláhúzás itt szokásos jelölés, például egy könyvcímnél:
 msgid "If the text is short and has to match a printed version:"
 msgstr "Ha a szöveg rövid, és egyeznie kell egy nyomtatott változattal:"
 
+msgid "If the PDF is accessible, or it is a form or a print version of text that is already here:"
+msgstr "Ha a PDF akadálymentes, vagy űrlap, esetleg a már itt lévő szöveg nyomtatható változata:"
+
+msgid "If the theme or a plugin creates this place on the published page:"
+msgstr "Ha ezt a helyet a téma vagy egy bővítmény hozza létre a kész oldalon:"
+
+msgid "If the color is only decoration:"
+msgstr "Ha a szín csak díszítés:"
+
+msgid "If the text is large and readable where it actually lies on the picture:"
+msgstr "Ha a szöveg nagy, és ott, ahol ténylegesen a képen fekszik, jól olvasható:"
+
+msgid "If the icons have enough space around them:"
+msgstr "Ha az ikonok körül elég hely van:"
+
+msgid "If everything important in the picture is also said aloud:"
+msgstr "Ha a képen látható minden fontos dolog el is hangzik:"
+
 msgid "If the movement stops within 5 seconds or visitors can pause it in another way:"
 msgstr "Ha a mozgás 5 másodpercen belül leáll, vagy a látogató más módon meg tudja állítani:"
 
@@ -352,6 +382,9 @@ msgstr "Idegen nyelvű szöveg"
 msgid "Site language"
 msgstr "A webhely nyelve"
 
+msgid "Text alternative"
+msgstr "Alternatív szöveg"
+
 msgid "“%s”"
 msgstr "„%s”"
 
@@ -409,11 +442,8 @@ msgstr "Kevesebb"
 msgid "Show all of it"
 msgstr "Teljes szöveg"
 
-msgid "Before"
-msgstr "Előtte"
-
-msgid "After the fix"
-msgstr "A javítás után"
+msgid "After the fix:"
+msgstr "A javítás után:"
 
 msgid "Fixed: %s"
 msgstr "Javítva: %s"
@@ -631,20 +661,38 @@ msgid_plural "%d issues were marked as not a problem."
 msgstr[0] "%d problémát jelöltél meg nem hibaként."
 msgstr[1] "%d problémát jelöltél meg nem hibaként."
 
-msgid "Paragraph"
-msgstr "Bekezdés"
+msgid "Black"
+msgstr "Fekete"
 
-msgid "After the fix:"
-msgstr "A javítás után:"
+msgid "White"
+msgstr "Fehér"
 
-msgid "Previous heading:"
-msgstr "Előző címsor:"
+msgid "Background behind the text:"
+msgstr "Háttér a szöveg mögött:"
 
-msgid "becomes"
-msgstr "ebből lesz"
+msgid "Text color: %s – change"
+msgstr "Betűszín: %s – módosítás"
 
-msgid "(removed)"
-msgstr "(törölve)"
+msgid "Text color:"
+msgstr "Betűszín:"
+
+msgid "Add the background"
+msgstr "Háttér hozzáadása"
+
+msgid "Text color (share of the picture where it is readable):"
+msgstr "Betűszín (a kép mekkora részén olvasható):"
+
+msgid "No ready color is readable on this picture. Try your own, or put a background behind the text."
+msgstr "Egyik kész szín sem olvasható ezen a képen. Próbálj saját színt, vagy tegyél hátteret a szöveg mögé."
+
+msgid "The chosen color is readable on %s of the picture."
+msgstr "A kiválasztott szín a kép %s-án olvasható."
+
+msgid "Change the text color"
+msgstr "Betűszín módosítása"
+
+msgid "Pick a color that is readable on at least 90% of the picture."
+msgstr "Válassz olyan színt, amely a kép legalább 90%-án olvasható."
 
 msgid "Tried: %s"
 msgstr "Kipróbált modellek: %s"
@@ -700,8 +748,8 @@ msgstr "Mit csinál az MI-ellenőrzés?"
 msgid "The AI check reads the whole page once and looks for what the built-in rules can't judge: headings that don't describe their section, unclear link texts, image descriptions that don't fit, table structure and passages in another language."
 msgstr "Az MI-ellenőrzés egyszer végigolvassa az egész oldalt, és azt keresi, amit a beépített szabályok nem tudnak megítélni: a szakaszukat nem leíró címsorokat, a nem egyértelmű linkszövegeket, a képhez nem illő leírásokat, a táblázatok szerkezetét és a más nyelvű részeket."
 
-msgid "It sends the page's text to the AI service set up in Settings. What it finds appears as cards marked “AI”. After you edit the page, it checks only the changed parts."
-msgstr "Ehhez elküldi az oldal szövegét a beállításokban megadott MI-szolgáltatásnak. Amit talál, „MI” jelölésű kártyaként jelenik meg. Ha módosítod az oldalt, csak a megváltozott részeket ellenőrzi újra."
+msgid "It sends the page's text and images to the AI service set up in Settings. What it finds appears as cards marked “AI”. After you edit the page, it checks only the changed parts."
+msgstr "Az oldal szövegét és képeit elküldi a Beállításokban megadott MI-szolgáltatásnak. Amit talál, „MI” jelölésű kártyákon jelenik meg. Az oldal szerkesztése után csak a módosult részeket ellenőrzi."
 
 msgid "The AI button on a card is different: it only fills in that one fix."
 msgstr "A kártyák MI gombja ettől eltér: az csak az adott javítást tölti ki."
@@ -800,7 +848,7 @@ msgid "For example: “Workshop prices”."
 msgstr "Például: „Workshopok árai”."
 
 msgid "Copy the heading right above the table: %s"
-msgstr "A táblázat előtti címsor átvétele: %s"
+msgstr "Táblázat előtti címsor átvétele: %s"
 
 msgid "Write a caption first."
 msgstr "Előbb írj feliratot."
@@ -937,6 +985,63 @@ msgstr "A címsor nem illik az alatta lévő tartalomhoz."
 msgid "This paragraph looks like a heading but is not marked up as one."
 msgstr "Ez a bekezdés címsornak látszik, de nincs címsorként jelölve."
 
+msgid "The video file is too large (at most 250 MB)."
+msgstr "A videófájl túl nagy (legfeljebb 250 MB lehet)."
+
+msgid "The video is longer than about 15 minutes."
+msgstr "A videó hosszabb kb. 15 percnél."
+
+msgid "The sound of this video could not be read in the browser."
+msgstr "A videó hangját a böngésző nem tudta beolvasni."
+
+msgid "Reading the sound of the video…"
+msgstr "A videó hangjának beolvasása…"
+
+msgid "Listening: part %1$d of %2$d…"
+msgstr "Meghallgatás: %1$d. rész, összesen %2$d…"
+
+msgid "No speech was heard in this video."
+msgstr "A videóban nem hallható beszéd."
+
+msgid "The captions file could not be saved to the Media Library."
+msgstr "A feliratfájlt nem sikerült a Médiatárba menteni."
+
+msgid "AI listens to the video and writes timed captions."
+msgstr "Az MI meghallgatja a videót, és időzített feliratot ír."
+
+msgid "Check the captions while watching the video."
+msgstr "Ellenőrizd a feliratot a videó megnézése közben."
+
+msgid "New captions with AI"
+msgstr "Új felirat MI-vel"
+
+msgid "Make captions with AI"
+msgstr "Felirat készítése MI-vel"
+
+msgid "Machine captions. Check the words, names, numbers and the timing before adding them."
+msgstr "Gépi felirat. Hozzáadás előtt ellenőrizd a szavakat, neveket, számokat és az időzítést."
+
+msgid "Captions (WebVTT):"
+msgstr "Felirat (WebVTT):"
+
+msgid "Add captions"
+msgstr "Felirat hozzáadása"
+
+msgid "The text must start with WEBVTT."
+msgstr "A szövegnek WEBVTT-vel kell kezdődnie."
+
+msgid "If the color says something (for example required, new, sold out), add a second sign: bold, or a word that says it."
+msgstr "Ha a szín jelent valamit (például kötelező, új, elfogyott), adj hozzá második jelzést: félkövér betűt vagy egy szót, amely kimondja."
+
+msgid "Make them bold too"
+msgstr "Legyen félkövér is"
+
+msgid "Colored words"
+msgstr "Színes szavak"
+
+msgid "Color-blind and blind visitors don't notice a difference that is only a color."
+msgstr "A színtévesztő és a vak látogatók nem veszik észre azt a különbséget, amely csak szín."
+
 msgid "Your color"
 msgstr "Saját szín"
 
@@ -964,9 +1069,6 @@ msgstr "A gomb csak %s kontraszttal válik el az oldaltól (szükséges: 3:1)."
 msgid "People with low vision may not notice where the button is or that it can be clicked."
 msgstr "Gyengénlátók nem biztos, hogy észreveszik, hol van a gomb, vagy hogy rá lehet kattintani."
 
-msgid "the page title"
-msgstr "az oldal címe"
-
 msgid "Change to H2"
 msgstr "Átállítás H2 szintre"
 
@@ -976,11 +1078,62 @@ msgstr "Az oldal első címsora H2 legyen."
 msgid "Webpages should only have a single H1, which is automatically used by the page's Title. The first heading in your content should be an H2."
 msgstr "Egy oldalon csak egy H1 lehet, ezt automatikusan az oldal címe kapja. A tartalom első címsora ezért H2 legyen."
 
+msgid "Suggested text alternative:"
+msgstr "Javasolt helyettesítő szöveg:"
+
+msgid "Use this text"
+msgstr "Ezt a szöveget használom"
+
+msgid "Write the text first."
+msgstr "Előbb írd be a szöveget."
+
+msgid "Current text kept"
+msgstr "A jelenlegi szöveg megmaradt"
+
+msgid "Keep the current text"
+msgstr "Maradjon a mostani szöveg"
+
+msgid "The text alternative does not match the image"
+msgstr "A helyettesítő szöveg nem illik a képhez"
+
+msgid "The text alternative says nothing about the image"
+msgstr "A helyettesítő szöveg semmit sem mond a képről"
+
+msgid "Screen reader users hear this text instead of seeing the image."
+msgstr "A képernyőolvasót használók ezt a szöveget hallják a kép helyett."
+
+msgid "Current text"
+msgstr "Jelenlegi szöveg"
+
 msgid "Text larger than 18pt (or bold 14pt) should display a minimum contrast ratio of 3:1."
 msgstr "A 18 pontnál (félkövéren 14 pontnál) nagyobb szövegnél a kontrasztarány legalább 3:1 legyen."
 
 msgid "Text is difficult to read without sufficient contrast between the text and the background, especially for those with low vision."
 msgstr "Elegendő kontraszt nélkül a szöveg nehezen olvasható, különösen gyengénlátók számára."
+
+msgid "A %d%% dark layer over the picture makes the text readable. The picture stays."
+msgstr "Egy %d%%-os sötét réteg a képen olvashatóvá teszi a szöveget. A kép megmarad."
+
+msgid "A %d%% light layer over the picture makes the text readable. The picture stays."
+msgstr "Egy %d%%-os világos réteg a képen olvashatóvá teszi a szöveget. A kép megmarad."
+
+msgid "Darken the picture"
+msgstr "Kép sötétítése"
+
+msgid "Lighten the picture"
+msgstr "Kép világosítása"
+
+msgid "Layer on the picture"
+msgstr "Réteg a képre"
+
+msgid "Background behind the text"
+msgstr "Háttér a szöveg mögé"
+
+msgid "Another text color"
+msgstr "Más betűszín"
+
+msgid "Parts of the picture are too close to the color of the text. People with low vision may not be able to read it there."
+msgstr "A kép egyes részei túl közel vannak a szöveg színéhez. Gyengénlátók ott talán nem tudják elolvasni."
 
 msgid "Text smaller than 18pt (or bold 14pt) should display a minimum contrast ratio of 4.5:1."
 msgstr "A 18 pontnál (félkövéren 14 pontnál) kisebb szövegnél a kontrasztarány legalább 4,5:1 legyen."
@@ -1045,6 +1198,21 @@ msgstr "A javaslat fájlnévnek tűnik."
 msgid "Detailed description of the image"
 msgstr "A kép részletes leírása"
 
+msgid "As a table on the page; the image becomes decorative (recommended)"
+msgstr "Táblázatként az oldalon, a kép dekoratív lesz (ajánlott)"
+
+msgid "As text on the page; the image becomes decorative (recommended)"
+msgstr "Szövegként az oldalon, a kép dekoratív lesz (ajánlott)"
+
+msgid "Replace the image with the text (the image is removed)"
+msgstr "Kép cseréje szövegre (a kép törlődik)"
+
+msgid "Short alt text, full text in a details box below the image"
+msgstr "Rövid alt szöveg, a teljes szöveg egy lenyitható dobozban a kép alatt"
+
+msgid "All the text in the alt text (short text only)"
+msgstr "A teljes szöveg az alt szövegben (csak rövid szövegnél)"
+
 msgid "Briefly describe where the link goes or what it does:"
 msgstr "Írd le röviden, hová visz a link, vagy mit csinál:"
 
@@ -1078,14 +1246,17 @@ msgstr "Írja meg az MI"
 msgid "Looking at the image and writing a description…"
 msgstr "A kép elemzése és a leírás megírása…"
 
-msgid "The AI is not sure. How is this image used on the page?"
-msgstr "Az MI nem biztos benne. Milyen szerepe van ennek a képnek az oldalon?"
+msgid "The AI is not sure. Now: the image only decorates, screen readers skip it."
+msgstr "Az MI nem biztos benne. Most így áll: a kép csak díszítés, a képernyőolvasó átugorja."
 
-msgid "Informative – it shows something the text does not say"
-msgstr "Informatív – olyat mutat, amit a szöveg nem mond el"
+msgid "The AI is not sure. Now: the image shows something the text does not say."
+msgstr "Az MI nem biztos benne. Most így áll: a kép olyat mutat, amit a szöveg nem mond el."
 
-msgid "Decorative – it only decorates; screen readers skip it"
-msgstr "Dekoratív – csak díszít, a képernyőolvasó átugorja"
+msgid "It gives information"
+msgstr "A kép információt ad"
+
+msgid "It is only decoration"
+msgstr "Ez csak díszítés"
 
 msgid "The site language is %1$s, but the text around the image is in %2$s. The suggestion was written in %1$s."
 msgstr "A webhely nyelve %1$s, de a kép körüli szöveg nyelve %2$s. A javaslat %1$s nyelven készült."
@@ -1105,24 +1276,6 @@ msgstr "A tartalom nyelve nem állapítható meg biztosan."
 msgid "Text in an image cannot be resized, translated or found by search, and screen readers cannot step through it. Real text on the page is best (WCAG 1.4.5)."
 msgstr "A képen lévő szöveget nem lehet nagyítani, lefordítani, a kereső sem találja meg, és a képernyőolvasóval sem lehet soronként végiglépkedni rajta. A legjobb, ha valódi szövegként szerepel az oldalon (WCAG 1.4.5)."
 
-msgid "How should readers get the text of this image?"
-msgstr "Hogyan kapják meg az olvasók a kép szövegét?"
-
-msgid "As a table on the page; the image becomes decorative (recommended)"
-msgstr "Táblázatként az oldalon, a kép dekoratív lesz (ajánlott)"
-
-msgid "As text on the page; the image becomes decorative (recommended)"
-msgstr "Szövegként az oldalon, a kép dekoratív lesz (ajánlott)"
-
-msgid "Replace the image with the text (the image is removed)"
-msgstr "A kép cseréje szövegre (a kép törlődik)"
-
-msgid "Short alt text, full text in a details box below the image"
-msgstr "Rövid alt szöveg, a teljes szöveg egy lenyitható dobozban a kép alatt"
-
-msgid "All the text in the alt text (short text only)"
-msgstr "A teljes szöveg az alt szövegben (csak rövid szövegnél)"
-
 msgid "Insert the data as a table below the image (in a details box)"
 msgstr "Az adatok beszúrása táblázatként a kép alá (lenyitható dobozban)"
 
@@ -1133,7 +1286,7 @@ msgid "Long description (text alternative for complex image)"
 msgstr "Részletes leírás (összetett kép szöveges megfelelője)"
 
 msgid "Insert the long description below the image"
-msgstr "A részletes leírás beszúrása a kép alá"
+msgstr "Részletes leírás beszúrása a kép alá"
 
 msgid "Replace the image with the text"
 msgstr "Kép cseréje szövegre"
@@ -1153,9 +1306,6 @@ msgstr "Írj alternatív szöveget, írasd meg az MI-vel, vagy jelöld a képet 
 msgid "This linked image has no text alternative"
 msgstr "Ennek a linkként működő képnek nincs alternatív szövege"
 
-msgid "Screen reader users won't know where the link goes."
-msgstr "Aki képernyőolvasót használ, nem tudja meg, hová visz a link."
-
 msgid "This linked image has no alternative text, so the link has no accessible name."
 msgstr "A linkként működő képnek nincs alternatív szövege, így a linknek nincs neve."
 
@@ -1167,6 +1317,12 @@ msgstr "Ha a kép egy link egyetlen tartalma, az alternatív szövegnek azt kell
 
 msgid "Screen readers cannot determine what is displayed in an image without alternative text, which describes the content and meaning of the image."
 msgstr "A képernyőolvasók alternatív szöveg nélkül nem tudják megállapítani, mi látható a képen. Az alternatív szöveg írja le a kép tartalmát és jelentését."
+
+msgid "If the background picture carries information, describe it. If it is only decoration, mark it as decorative."
+msgstr "Ha a háttérkép információt hordoz, írd le. Ha csak díszítés, jelöld dekoratívnak."
+
+msgid "Screen reader users won't know where the link goes."
+msgstr "Aki képernyőolvasót használ, nem tudja meg, hová visz a link."
 
 msgid "This image is marked decorative but has a text alternative"
 msgstr "A kép dekoratívnak van jelölve, mégis van alternatív szövege"
@@ -1192,14 +1348,14 @@ msgstr "Az alternatív szöveg megismétli a képaláírást."
 msgid "Screen reader users hear the alternative text instead of seeing the image; it must convey the image's purpose without repeating nearby text."
 msgstr "A képernyőolvasót használók a kép helyett az alternatív szöveget hallják, ezért annak a kép célját kell közvetítenie, a környező szöveg ismétlése nélkül."
 
-msgid "Is there readable text on this image (dates, times, prices, a programme)?"
-msgstr "Van olvasható szöveg ezen a képen (dátum, időpont, ár, program)?"
-
 msgid "Yes, it has text"
 msgstr "Igen, van rajta szöveg"
 
 msgid "No, it is a photo or a drawing"
 msgstr "Nem, ez fénykép vagy rajz"
+
+msgid "Is there readable text on this image (dates, times, prices, a programme)?"
+msgstr "Van olvasható szöveg ezen a képen (dátum, időpont, ár, program)?"
 
 msgid "Type the text that is on the image:"
 msgstr "Írd be a képen lévő szöveget:"
@@ -1228,6 +1384,12 @@ msgstr "Jel"
 msgid "the name contains “%s”"
 msgstr "a nevében szerepel: „%s”"
 
+msgid "This heading is H%1$d, but after an H%2$d comes H%3$d."
+msgstr "Ez a címsor H%1$d, de H%2$d után H%3$d következik."
+
+msgid "This heading is H%1$d, but under the page title comes H%2$d."
+msgstr "Ez a címsor H%1$d, de az oldal címe alatt H%2$d következik."
+
 msgid "Change to H%d"
 msgstr "Átállítás H%d szintre"
 
@@ -1236,6 +1398,15 @@ msgstr "A címsorszinteket nem szabad kihagyni."
 
 msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should use the proper structure, skipping levels can cause confusion."
 msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futják át az oldalt, a képernyőolvasót használók pedig a címsorokból értik meg a szerkezetet. A kihagyott szintek összezavarhatják őket."
+
+msgid "Does the picture show something that is not said aloud (text on screen, actions, places)? Write it here:"
+msgstr "Látszik-e a képen olyasmi, ami nem hangzik el (felirat, cselekmény, helyszín)? Írd le ide:"
+
+msgid "Add the description"
+msgstr "Leírás hozzáadása"
+
+msgid "Blind visitors hear the sound but miss what only the picture shows."
+msgstr "A vak látogatók hallják a hangot, de nem értesülnek arról, amit csak a kép mutat."
 
 msgid "Type a header for column %d:"
 msgstr "Írd be a fejlécet (%d. oszlop):"
@@ -1296,13 +1467,10 @@ msgid "Saved to the image in the Media Library at once."
 msgstr "Azonnal mentődik a médiatárban lévő képhez."
 
 msgid "Save the logo text"
-msgstr "A logó szövegének mentése"
+msgstr "Logó szövegének mentése"
 
 msgid "The logo text could not be saved."
 msgstr "A logó szövegét nem sikerült menteni."
-
-msgid "Write the text first."
-msgstr "Előbb írd be a szöveget."
 
 msgid "The site logo has no text alternative"
 msgstr "A webhely logójának nincs szöveges alternatívája"
@@ -1310,11 +1478,23 @@ msgstr "A webhely logójának nincs szöveges alternatívája"
 msgid "The logo text does not name your site"
 msgstr "A logó szövege nem nevezi meg a webhelyet"
 
-msgid "Current text"
-msgstr "Jelenlegi szöveg"
-
 msgid "The logo usually links to the home page, and screen readers announce the link by the logo's text. It should be the name of the site."
 msgstr "A logó általában a kezdőlapra mutat, és a képernyőolvasó a logó szövegével olvassa fel a linket. Ez a webhely neve legyen."
+
+msgid "“%s” only looks like styled text: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters."
+msgstr "A „%s” szó csak díszes betűknek látszik: nem betűkből, hanem különleges jelekből áll, ezeket a képernyőolvasó nem tudja szóként felolvasni. A gomb valódi betűkre cseréli."
+
+msgid "“%s” only looks bold: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters and keeps the bold look."
+msgstr "A „%s” szó csak félkövérnek látszik: nem betűkből, hanem különleges jelekből áll, ezeket a képernyőolvasó nem tudja szóként felolvasni. A gomb valódi betűkre cseréli, a félkövér kiemelés megmarad."
+
+msgid "“%s” only looks italic: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters and keeps the italic look."
+msgstr "A „%s” szó csak dőltnek látszik: nem betűkből, hanem különleges jelekből áll, ezeket a képernyőolvasó nem tudja szóként felolvasni. A gomb valódi betűkre cseréli, a dőlt kiemelés megmarad."
+
+msgid "Change to plain letters"
+msgstr "Átírás sima betűkre"
+
+msgid "These look like styled letters but are symbols. Some screen readers spell them out or skip them, and search does not find the word. For emphasis use the Bold or Italic buttons."
+msgstr "Ezek díszes betűknek látszanak, de valójában jelek. Egyes képernyőolvasók betűnként jeleket olvasnak fel vagy kihagyják a szót, és a keresés sem találja meg. Kiemeléshez használd a Félkövér vagy a Dőlt gombot."
 
 msgid "Turn these lines into a numbered list."
 msgstr "Alakítsd ezeket a sorokat számozott listává."
@@ -1340,17 +1520,8 @@ msgstr "Ez a szöveg listának látszik, de nem Lista blokk."
 msgid "Screen readers announce a real list and how many items it has, so users know what to expect. Typed dashes or numbers are read as plain text."
 msgstr "Ha a felsorolás valódi Lista blokk, a képernyőolvasó felolvassa, hogy listáról van szó, és hány eleme van, így a felhasználó tudja, mire számíthat. A kézzel begépelt kötőjeleket vagy számokat viszont csak sima szövegként olvassa fel."
 
-msgid "Underlined text looks like a link. If you want to emphasize it, choose another style:"
-msgstr "Az aláhúzott szöveg linknek látszik. Ha ki akarod emelni, válassz helyette más kiemelést:"
-
-msgid "Bold:"
-msgstr "Félkövér:"
-
-msgid "Italic:"
-msgstr "Dőlt:"
-
-msgid "No emphasis:"
-msgstr "Kiemelés nélkül:"
+msgid "Underlined text looks like a link. Other emphasis does not."
+msgstr "Az aláhúzott szöveg linknek látszik. A másféle kiemelés nem."
 
 msgid "Change to bold"
 msgstr "Csere félkövérre"
@@ -1360,6 +1531,15 @@ msgstr "Csere dőltre"
 
 msgid "Remove the underline"
 msgstr "Aláhúzás eltávolítása"
+
+msgid "Bold"
+msgstr "Félkövér"
+
+msgid "Italic"
+msgstr "Dőlt"
+
+msgid "No emphasis"
+msgstr "Kiemelés nélkül"
 
 msgid "Underlined text that is not a link."
 msgstr "Aláhúzott szöveg, amely nem link."
@@ -1388,11 +1568,14 @@ msgstr "Középre"
 msgid "Right"
 msgstr "Jobbra"
 
-msgid "Choose how the text should be aligned:"
-msgstr "Válaszd ki, hogyan legyen igazítva a szöveg:"
-
 msgid "Left alignment is recommended for longer text."
 msgstr "Hosszabb szövegnél a balra igazítás ajánlott."
+
+msgid "The text will be centered."
+msgstr "A szöveg középre kerül."
+
+msgid "The text will be aligned to the right."
+msgstr "A szöveg jobbra lesz igazítva."
 
 msgid "Align left"
 msgstr "Igazítás balra"
@@ -1500,35 +1683,50 @@ msgstr "Kb. %d perc"
 msgid "About %d seconds"
 msgstr "Kb. %d másodperc"
 
-msgid "Click the button below to select the image."
-msgstr "Kattints a lenti gombra, ez kijelöli a képet."
+msgid "Choose another image"
+msgstr "Másik kép választása"
 
-msgid "In the toolbar above the image, choose Replace and pick a new image or video."
-msgstr "A kép fölött megjelenő eszköztáron válaszd a Csere gombot, és válassz új képet vagy videót."
+msgid "BEARS puts this still picture in place of the animation:"
+msgstr "Ez az állókép kerül az animáció helyére:"
 
-msgid "Select the image"
-msgstr "Kép kijelölése"
+msgid "Previous frame"
+msgstr "Előző képkocka"
 
-msgid "BEARS puts its first frame in its place as a still image."
-msgstr "A BEARS az első képkockáját teszi a helyére állóképként."
+msgid "Frame %1$d of %2$d"
+msgstr "%1$d. képkocka / %2$d"
 
-msgid "BEARS could not make a still image of this file. Replace it by hand as described below."
-msgstr "A BEARS nem tudott állóképet készíteni ebből a fájlból. Cseréld le kézzel az alábbiak szerint."
+msgid "Next frame"
+msgstr "Következő képkocka"
+
+msgid "BEARS could not make a still image of this file. Choose another image instead."
+msgstr "A BEARS nem tudott állóképet készíteni ebből a fájlból. Válassz inkább másik képet."
 
 msgid "Replace with a still image"
 msgstr "Csere állóképre"
 
-msgid "Use another image or a video instead"
-msgstr "Inkább másik képet vagy videót használok"
-
-msgid "Replace it with a still image, or with a video that has player controls:"
-msgstr "Cseréld állóképre, vagy olyan videóra, amelynek van lejátszásvezérlője:"
+msgid "Replace it with a still image:"
+msgstr "Cseréld állóképre:"
 
 msgid "This video plays by itself and cannot be paused."
 msgstr "Ez a videó magától indul, és nem lehet megállítani."
 
 msgid "Moving content that cannot be paused distracts people with attention or reading difficulties and can make some people feel unwell."
 msgstr "A meg nem állítható mozgó tartalom elvonja a figyelem- vagy olvasási nehézséggel élők figyelmét, és egyeseknél rosszullétet is okozhat."
+
+msgid "This animated image flashes"
+msgstr "Ez az animált kép villog"
+
+msgid "Fast flashing can trigger seizures."
+msgstr "A gyors villogás rohamot válthat ki."
+
+msgid "Animated GIF that flashes more than three times a second."
+msgstr "Animált GIF, amely másodpercenként háromnál többször villan."
+
+msgid "Content must not flash more than three times within one second."
+msgstr "A tartalom nem villanhat fel háromnál többször egy másodpercen belül."
+
+msgid "Flashes per second"
+msgstr "Villanás másodpercenként"
 
 msgid "This animated image cannot be paused"
 msgstr "Ezt a mozgó képet nem lehet megállítani"
@@ -1566,9 +1764,6 @@ msgstr "Feliratfájl kiválasztása vagy feltöltése"
 msgid "%1$s will be added as %2$s captions."
 msgstr "A kiválasztott fájl (%1$s) %2$s feliratként kerül a videóhoz."
 
-msgid "Add captions"
-msgstr "Felirat hozzáadása"
-
 msgid "Choose a captions file first."
 msgstr "Előbb válassz feliratfájlt."
 
@@ -1600,7 +1795,7 @@ msgid "Before: %s"
 msgstr "Ez elé: %s"
 
 msgid "Add the chosen headings"
-msgstr "A kiválasztott címsorok hozzáadása"
+msgstr "Kiválasztott címsorok hozzáadása"
 
 msgid "Choose at least one heading."
 msgstr "Válassz legalább egy címsort."
@@ -1758,7 +1953,7 @@ msgid "Write the new link text first."
 msgstr "Előbb írd be az új linkszöveget."
 
 msgid "Use the words already in the sentence"
-msgstr "A mondat meglévő szavait használom"
+msgstr "Meglévő szavakat használok"
 
 msgid "Destination"
 msgstr "Cél"
@@ -1849,6 +2044,9 @@ msgstr "Nincs MI-átirat: a felvétel hosszabb kb. 15 percnél."
 
 msgid "Write the transcript yourself, or split the recording."
 msgstr "Írd meg magad az átiratot, vagy oszd részekre a felvételt."
+
+msgid "Which recording should the AI write down?"
+msgstr "Melyik felvételt írja le az MI?"
 
 msgid "What can I do?"
 msgstr "Mit tehetek?"
@@ -2039,6 +2237,9 @@ msgstr "Ez a szakasz más nyelvűnek tűnik (%2$s): „%1$s”"
 msgid "If only this post is in %s, mark its content: screen readers then use the right pronunciation."
 msgstr "Ha csak ez a bejegyzés %s nyelvű, jelöld meg a tartalmát: így a képernyőolvasó jó kiejtéssel olvassa."
 
+msgid "This content is in %s, so the AI suggests in that language too: the suggestion goes into the page."
+msgstr "Ez a tartalom %s nyelvű, ezért az MI is ezen a nyelven javasol: a javaslat az oldal szövegébe kerül."
+
 msgid "Mark the content as %s"
 msgstr "Jelölés %s nyelvűként"
 
@@ -2059,9 +2260,6 @@ msgstr "Kérd meg a webhely adminisztrátorát, hogy módosítsa a webhely nyelv
 
 msgid "A multilingual plugin (e.g. Polylang) can also set the language per post."
 msgstr "Egy többnyelvű bővítmény (pl. Polylang) bejegyzésenként is be tudja állítani a nyelvet."
-
-msgid "BEARS writes its suggestions in %s."
-msgstr "A BEARS a javaslatait %s nyelven írja."
 
 msgid "Site and content languages differ"
 msgstr "Eltér a webhely és a tartalom nyelve"
@@ -2114,20 +2312,74 @@ msgstr "Új fejlécsor hozzáadása"
 msgid "Layout only, not a data table (no header needed)"
 msgstr "Csak tördelésre szolgál, nem adattáblázat (nem kell fejléc)"
 
-msgid "Choose what kind of table this is:"
-msgstr "Válaszd ki, milyen táblázat ez:"
-
 msgid "Column %d"
 msgstr "%d. oszlop neve"
 
+msgid "Make the first row the header"
+msgstr "Első sor legyen fejléc"
+
+msgid "Make the first column the header"
+msgstr "Első oszlop legyen fejléc"
+
+msgid "Add the header row"
+msgstr "Fejlécsor beszúrása"
+
+msgid "Mark as a layout table"
+msgstr "Megjelölés tördelő táblázatként"
+
 msgid "Give every column a name first."
 msgstr "Előbb adj nevet minden oszlopnak."
+
+msgid "The first row is the header"
+msgstr "Az első sor a fejléc"
+
+msgid "The first column is the header"
+msgstr "Az első oszlop a fejléc"
+
+msgid "Layout table, not data"
+msgstr "Csak tördelő táblázat"
 
 msgid "Tables should include at least one header."
 msgstr "A táblázatoknak legalább egy fejlécet kell tartalmazniuk."
 
 msgid "Screen readers cannot interpret tables without the proper structure. Table headers provide direction and overview of the content."
 msgstr "Megfelelő szerkezet nélkül a képernyőolvasók nem tudják értelmezni a táblázatokat. A fejlécek adnak eligazítást és áttekintést a tartalomról."
+
+msgid "The content of the PDF can go below the link as text. The link stays."
+msgstr "A PDF tartalma szövegként a link alá kerülhet. A link megmarad."
+
+msgid "AI reads the PDF and prepares its content as headings, text, lists and tables."
+msgstr "Az MI elolvassa a PDF-fájlt, és a tartalmát címsorokká, szöveggé, listákká és táblázatokká alakítja át."
+
+msgid "Compare it with the PDF before adding it."
+msgstr "Hozzáadás előtt vesd össze a PDF-fel."
+
+msgid "Read it again with AI"
+msgstr "Újraolvasás MI-vel"
+
+msgid "Read the PDF with AI"
+msgstr "PDF beolvasása MI-vel"
+
+msgid "Reading the PDF…"
+msgstr "A PDF olvasása…"
+
+msgid "Not read: %s"
+msgstr "Nem olvasta be: %s"
+
+msgid "I compared the text and the highlighted numbers with the PDF"
+msgstr "Összevetettem a szöveget és a kiemelt számokat a PDF-fel"
+
+msgid "Put the content below the link"
+msgstr "Beszúrás a link alá"
+
+msgid "Compare it with the PDF first."
+msgstr "Előbb vesd össze a PDF-fel."
+
+msgid "Let AI read the PDF first."
+msgstr "Előbb olvastasd el a PDF-et az MI-vel."
+
+msgid "PDFs are often hard to use with a screen reader and on a phone. Text on the page works for everyone."
+msgstr "A PDF-ek sokszor nehezen használhatók képernyőolvasóval és telefonon. Az oldalon lévő szöveg mindenkinek működik."
 
 msgid "Choose a readable size:"
 msgstr "Válassz jól olvasható méretet:"
@@ -2150,11 +2402,65 @@ msgstr "Egyetlen szöveg se legyen kisebb 9 pontnál (12 px), a törzsszöveg pe
 msgid "Users with visual impairments may struggle to read very small text, so setting a minimum font size ensures that everyone, including those with disabilities, can access the content."
 msgstr "A látássérült felhasználók nehezen olvassák a nagyon kicsi szöveget. A minimális betűméret biztosítja, hogy a tartalom mindenki számára olvasható legyen."
 
+msgid "Where should the link lead?"
+msgstr "Hová vezessen a link?"
+
+msgid "Choose a place on this page, or type to search."
+msgstr "Válassz helyet ezen az oldalon, vagy írj be egy szót a kereséshez."
+
+msgid "Point the link there"
+msgstr "Link átállítása"
+
+msgid "Choose a place first."
+msgstr "Előbb válassz helyet."
+
+msgid "Add the missing section with a heading, or remove the link."
+msgstr "Add hozzá a hiányzó szakaszt címsorral, vagy vedd ki a linket."
+
+msgid "Remove the link (the text stays)"
+msgstr "Link eltávolítása (a szöveg marad)"
+
+msgid "Target"
+msgstr "Cél"
+
+msgid "Nothing on this page has the name the link “%s” points to, so activating it does nothing."
+msgstr "Ez a link olyan helyre mutat, amely nincs az oldalon, ezért a kattintásra nem történik semmi: „%s”."
+
 msgid "Some words here have too little contrast with their background."
 msgstr "Néhány szó itt túl kevéssé üt el a háttértől."
 
 msgid "Some words here are smaller than 12 px."
 msgstr "Néhány szó itt 12 px-nél kisebb."
+
+msgid "Write a short title that says what is inside:"
+msgstr "Írj rövid címet, amely megmondja, mi van benne:"
+
+msgid "The content begins:"
+msgstr "A tartalom eleje:"
+
+msgid "AI reads what is inside and suggests a short title."
+msgstr "Az MI elolvassa a tartalmát, és rövid címet javasol."
+
+msgid "Suggest a title with AI"
+msgstr "Cím javaslása MI-vel"
+
+msgid "Writing a title…"
+msgstr "A cím megírása…"
+
+msgid "The AI could not tell what this is about. Write the title yourself."
+msgstr "Az MI nem tudta megállapítani, miről szól. Írd be te a címet."
+
+msgid "Add the title"
+msgstr "Cím hozzáadása"
+
+msgid "This tab has no title"
+msgstr "Ennek a fülnek nincs címe"
+
+msgid "This accordion section has no title"
+msgstr "Ennek a lenyíló szakasznak nincs címe"
+
+msgid "Screen readers announce it only as “button”, so visitors don't know what it opens."
+msgstr "A képernyőolvasó csak annyit mond, hogy „gomb”, így a látogató nem tudja, mit nyit meg."
 
 msgid "possible split"
 msgstr "itt kettévágható"
@@ -2217,16 +2523,13 @@ msgid "Copied"
 msgstr "Másolva"
 
 msgid "Copy the rewritten text"
-msgstr "Az átírt szöveg másolása"
+msgstr "Átírt szöveg másolása"
 
-msgid "May the wording be changed?"
-msgstr "Átírható a szöveg?"
+msgid "Make the wording easier"
+msgstr "Legyen érthetőbb a szöveg"
 
-msgid "Yes, make it easier"
-msgstr "Igen, legyen érthetőbb"
-
-msgid "No, it is an official text"
-msgstr "Nem, hivatalos szöveg"
+msgid "Official text: add a summary"
+msgstr "Hivatalos szöveg: összefoglaló hozzáadása"
 
 msgid "very hard to read"
 msgstr "nagyon nehezen olvasható"
@@ -2266,9 +2569,6 @@ msgstr "Az MI az oldal tartalmából javasol címet."
 msgid "Review or edit the suggested title before using it."
 msgstr "Nézd át vagy javítsd a javasolt címet, mielőtt használod."
 
-msgid "Suggest a title with AI"
-msgstr "Cím javaslata MI-vel"
-
 msgid "Reading the page and writing a title…"
 msgstr "Az oldal olvasása és a cím megírása…"
 
@@ -2295,6 +2595,15 @@ msgstr "Jelenlegi cím"
 
 msgid "The title is shown in the browser tab, in bookmarks and in search results, and screen readers announce it first. A clear title tells visitors where they are."
 msgstr "A cím megjelenik a böngészőfülön, a könyvjelzőkben és a keresési találatokban, és a képernyőolvasó ezt mondja be először. Egy egyértelmű cím megmutatja a látogatóknak, hol vannak."
+
+msgid "The button sets the icons to the normal size, so they are easier to hit."
+msgstr "A gomb normál méretűre állítja az ikonokat, így könnyebb eltalálni őket."
+
+msgid "Make the icons normal size"
+msgstr "Normál méretű ikonok"
+
+msgid "Icons smaller than 24 × 24 px that sit close together are hard to hit, especially with shaky hands or on a phone."
+msgstr "A 24 × 24 képpontnál kisebb, egymáshoz közeli ikonokat nehéz eltalálni, különösen remegő kézzel vagy telefonon."
 
 msgid "The outlined area is the header of the page."
 msgstr "A bekeretezett terület az oldal fejléce."
@@ -2550,6 +2859,48 @@ msgstr "A billentyűzetet és képernyőolvasót használók nem tudnak egyenese
 
 msgid "Screen reader users can't jump to it."
 msgstr "A képernyőolvasót használók nem tudnak odaugrani."
+
+msgid "This PDF could be text on the page"
+msgstr "Ez a PDF lehetne szöveg az oldalon"
+
+msgid "Some visitors cannot read the file."
+msgstr "Egyes látogatók nem tudják elolvasni a fájlt."
+
+msgid "Styled letters that not every screen reader can read"
+msgstr "Díszes betűk, amelyeket nem minden képernyőolvasó tud felolvasni"
+
+msgid "Some screen reader users hear symbols instead of words."
+msgstr "Egyes képernyőolvasót használók szavak helyett jeleket hallanak."
+
+msgid "This link goes nowhere on this page"
+msgstr "Ez a link sehová sem vezet ezen az oldalon"
+
+msgid "Visitors activate it and nothing happens."
+msgstr "A látogató rákattint, és semmi sem történik."
+
+msgid "Only color marks some words"
+msgstr "Néhány szót csak a szín jelöl meg"
+
+msgid "Color-blind and blind visitors miss the difference."
+msgstr "A színtévesztő és a vak látogatók nem érzékelik a különbséget."
+
+msgid "Screen reader users can't tell what it opens."
+msgstr "A képernyőolvasót használók nem tudják, mit nyit meg."
+
+msgid "The text on this picture is hard to read"
+msgstr "A képen lévő szöveg nehezen olvasható"
+
+msgid "These icons are hard to hit"
+msgstr "Ezeket az ikonokat nehéz eltalálni"
+
+msgid "People with limited hand control may miss them."
+msgstr "A korlátozott kézmozgásúak elvéthetik őket."
+
+msgid "Does this video show something that is not said?"
+msgstr "Mutat-e ez a videó olyat, ami nem hangzik el?"
+
+msgid "Blind visitors miss what only the picture shows."
+msgstr "A vak látogatók nem értesülnek arról, amit csak a kép mutat."
 
 msgid "This text is very small"
 msgstr "Ez a szöveg nagyon kicsi"

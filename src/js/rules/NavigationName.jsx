@@ -109,6 +109,5 @@ const NavigationName = (block, iframeBody, ctx) => {
     block,
   };
 };
-NavigationName.usesContext = true;
 
 export default NavigationName;

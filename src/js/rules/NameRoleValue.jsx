@@ -96,7 +96,6 @@ export const LinkDestination = (block, iframeBody) => {
     mark: link.button ? "" : link.text,
   }));
 };
-LinkDestination.usesContext = true;
 
 /* ---------------- EmbedTitle ---------------- */
 
@@ -159,4 +158,3 @@ export const EmbedTitle = (block, iframeBody) => {
     block,
   }));
 };
-EmbedTitle.usesContext = true;

@@ -5,7 +5,8 @@
  *  MovingMedia    – WCAG 2.2.2: animated GIF; silent autoplay video without controls
  *  VideoCaptions  – WCAG 1.2.2: video block without a captions / subtitles track
  */
-import { useState } from "@wordpress/element";
+import { useEffect, useState } from "@wordpress/element";
+import { chevronLeft, chevronRight } from "@wordpress/icons";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, Notice } from "@wordpress/components";
 import { select } from "@wordpress/data";
@@ -14,9 +15,10 @@ import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import More from "../More";
 import ReviewedButton from "../ReviewedButton";
-import { SEVERITY } from "../core/settings";
+import { isAiAvailable, SEVERITY, settings } from "../core/settings";
+import AiCaptions from "./AiCaptions";
 import { hasCaptionTrack, playbackProblem } from "../core/contentChecks";
-import { animatedGif } from "../core/gifCheck";
+import { animatedGif, gifFrames } from "../core/gifCheck";
 import { isReviewed } from "../core/reviewed";
 import { contentLanguage, languageName } from "../core/language";
 import { useBlockActions } from "../core/blockActions";
@@ -62,7 +64,6 @@ export const MediaAutoplay = (block, iframeBody) => {
     block,
   };
 };
-MediaAutoplay.usesContext = true;
 
 /* ---------------- MovingMedia (2.2.2) ---------------- */
 
@@ -107,35 +108,77 @@ const gifDurationText = (timing) => {
   );
 };
 
-/** The first frame of a GIF as a PNG file (null if the browser cannot read the image). */
+const canvasFile = (canvas, url) =>
+  new Promise((resolve) => {
+    const base = (url.split("/").pop() || "image").replace(/\.gif.*$/i, "");
+    canvas.toBlob((blob) => resolve(blob ? new File([blob], `${base}-still.png`, { type: "image/png" }) : null), "image/png");
+  });
+
+/** The first frame as the browser draws it, where frames cannot be decoded. */
 const firstFrame = (url) =>
   new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        canvas.getContext("2d").drawImage(img, 0, 0);
-        const base = (url.split("/").pop() || "image").replace(/\.gif.*$/i, "");
-        canvas.toBlob((blob) => resolve(blob ? new File([blob], `${base}-still.png`, { type: "image/png" }) : null), "image/png");
-      } catch (e) {
-        resolve(null);
-      }
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      resolve(canvas);
     };
     img.onerror = () => resolve(null);
     img.src = url;
   });
 
+/** The frame that will replace the GIF, shown still; other frames by the arrows. */
+const useStill = (url) => {
+  const [frames, setFrames] = useState(null);
+  const [index, setIndex] = useState(0);
+  const [canvas, setCanvas] = useState(null);
+  useEffect(() => {
+    let live = true;
+    gifFrames(url)
+      .then((found) => {
+        if (!live || !found) return;
+        setFrames(found);
+        setIndex(found.start);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [url]);
+  useEffect(() => {
+    let live = true;
+    const drawn = frames ? frames.draw(index) : firstFrame(url);
+    drawn.then((c) => live && setCanvas(c)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [frames, index, url]);
+  let preview = "";
+  try {
+    preview = canvas ? canvas.toDataURL("image/png") : "";
+  } catch (e) {
+    preview = ""; // an image of another site cannot be read
+  }
+  return { canvas, preview, index, setIndex, count: frames?.count || 1 };
+};
+
 const GifFix = ({ block, iframeBody, timing }) => {
-  const { selectBlock, updateBlockAttributes } = useBlockActions();
+  const { updateBlockAttributes } = useBlockActions();
   const known = timing && typeof timing === "object";
   const [state, setState] = useState("idle"); // idle | busy | failed
+  const still = useStill(block.attributes.url);
+
+  const replace = (media) => {
+    updateBlockAttributes(block.clientId, { url: media.url, id: media.id });
+    HighlightBlock(block, iframeBody, false);
+  };
 
   const toStill = async () => {
     setState("busy");
-    const file = await firstFrame(block.attributes.url);
+    const file = still.preview ? await canvasFile(still.canvas, block.attributes.url) : null;
     const upload = select("core/block-editor").getSettings().mediaUpload;
     if (!file || !upload) {
       setState("failed");
@@ -146,48 +189,58 @@ const GifFix = ({ block, iframeBody, timing }) => {
       allowedTypes: ["image"],
       onFileChange: ([media]) => {
         if (!media?.id) return; // the first call is a local preview
-        updateBlockAttributes(block.clientId, { url: media.url, id: media.id });
-        HighlightBlock(block, iframeBody, false);
+        replace(media);
       },
       onError: () => setState("failed"),
     });
   };
 
-  const manual = (
-    <>
-      <ol className="bears-steps">
-        <li>{__("Click the button below to select the image.", "bears-accessibility")}</li>
-        <li>{__("In the toolbar above the image, choose Replace and pick a new image or video.", "bears-accessibility")}</li>
-      </ol>
-      <Button variant="secondary" onClick={() => selectBlock(block.clientId)}>
-        {__("Select the image", "bears-accessibility")}
-      </Button>
-    </>
+  // The Media Library opens at once: no steps to follow in the toolbar.
+  const chooser = (
+    <MediaUploadCheck>
+      <MediaUpload
+        allowedTypes={["image"]}
+        onSelect={replace}
+        render={({ open }) => (
+          <Button variant="secondary" className="bears-option" onClick={open} __next40pxDefaultSize>
+            {__("Choose another image", "bears-accessibility")}
+          </Button>
+        )}
+      />
+    </MediaUploadCheck>
   );
 
   return (
     <div>
       {known ? (
         <>
-          <p>{__("BEARS puts its first frame in its place as a still image.", "bears-accessibility")}</p>
+          <p>{__("BEARS puts this still picture in place of the animation:", "bears-accessibility")}</p>
+          {still.preview && <img className="bears-still__img" src={still.preview} alt="" />}
+          {still.count > 1 && (
+            <div className="bears-still__pager">
+              <Button icon={chevronLeft} label={__("Previous frame", "bears-accessibility")} size="small" disabled={still.index === 0} accessibleWhenDisabled onClick={() => still.setIndex(still.index - 1)} />
+              <span aria-live="polite">
+                {sprintf(/* translators: 1: frame number, 2: number of frames */ __("Frame %1$d of %2$d", "bears-accessibility"), still.index + 1, still.count)}
+              </span>
+              <Button icon={chevronRight} label={__("Next frame", "bears-accessibility")} size="small" disabled={still.index >= still.count - 1} accessibleWhenDisabled onClick={() => still.setIndex(still.index + 1)} />
+            </div>
+          )}
           {state === "failed" && (
             <Notice spokenMessage="" status="warning" isDismissible={false}>
-              {__("BEARS could not make a still image of this file. Replace it by hand as described below.", "bears-accessibility")}
+              {__("BEARS could not make a still image of this file. Choose another image instead.", "bears-accessibility")}
             </Notice>
           )}
+          {chooser}
           <ApplyButton
             label={__("Replace with a still image", "bears-accessibility")}
             onClick={toStill}
             disabled={state === "busy"}
           />
-          <More summary={__("Use another image or a video instead", "bears-accessibility")} open={state === "failed"}>
-            {manual}
-          </More>
         </>
       ) : (
         <>
-          <p>{__("Replace it with a still image, or with a video that has player controls:", "bears-accessibility")}</p>
-          {manual}
+          <p>{__("Replace it with a still image:", "bears-accessibility")}</p>
+          {chooser}
           {/* Only when BEARS could not read the file: then the editor checks it. */}
           <ReviewedButton block={block} iframeBody={iframeBody} ruleId="MovingMedia" />
         </>
@@ -214,6 +267,21 @@ export const MovingMedia = (block, iframeBody) => {
   if (block.name === "core/image") {
     const timing = animatedGif(block.attributes?.url);
     const known = timing && typeof timing === "object";
+    // Flashing is dangerous however short the animation is (WCAG 2.3.1).
+    if (known && timing.flashes > 3) {
+      return {
+        severity: SEVERITY.ERROR,
+        title: __("This animated image flashes", "bears-accessibility"),
+        impact: __("Fast flashing can trigger seizures.", "bears-accessibility"),
+        wcag: "2.3.1",
+        level: "A",
+        what: __("Animated GIF that flashes more than three times a second.", "bears-accessibility"),
+        why: __("Content must not flash more than three times within one second.", "bears-accessibility"),
+        fixComponent: <GifFix block={block} iframeBody={iframeBody} timing={timing} />,
+        block,
+        facts: [[__("Flashes per second", "bears-accessibility"), timing.flashes]],
+      };
+    }
     // WCAG 2.2.2 applies only to movement that lasts more than 5 seconds.
     if (known && timing.duration <= 5) return null;
     if (!known && timing !== "unknown") return null;
@@ -241,20 +309,21 @@ export const MovingMedia = (block, iframeBody) => {
   }
   return null;
 };
-MovingMedia.usesContext = true;
 
 /* ---------------- VideoCaptions (1.2.2) ---------------- */
 
 const CaptionsFix = ({ block, iframeBody, ctx }) => {
   const { updateBlockAttributes } = useBlockActions();
   const [file, setFile] = useState({ url: "", name: "" });
+  // One main button: the AI draft's "Save and add", unless a file is chosen.
+  const [drafted, setDrafted] = useState(false);
   const lang = contentLanguage(ctx.doc.docText()) || "en";
   const label = languageName(lang) || lang;
 
-  const apply = () => {
+  const apply = (src = file.url) => {
     const tracks = [
       ...(block.attributes.tracks || []),
-      { src: file.url, kind: "captions", srclang: lang.split("-")[0], label, default: true },
+      { src, kind: "captions", srclang: lang.split("-")[0], label, default: true },
     ];
     updateBlockAttributes(block.clientId, { tracks });
     HighlightBlock(block, iframeBody, false);
@@ -266,6 +335,7 @@ const CaptionsFix = ({ block, iframeBody, ctx }) => {
       <More summary={__("Where do I get one?", "bears-accessibility")}>
         <p>{__("YouTube Studio and most video editors can export one. You can upload it to the Media Library here.", "bears-accessibility")}</p>
       </More>
+      {isAiAvailable() && settings.ai.audio !== false && <AiCaptions url={block.attributes.src} lang={lang} onSave={apply} onDraft={() => setDrafted(true)} hideSave={!!file.url} />}
       <MediaUploadCheck>
         <MediaUpload
           allowedTypes={["text/vtt"]}
@@ -291,12 +361,14 @@ const CaptionsFix = ({ block, iframeBody, ctx }) => {
           )}
         </p>
       )}
-      <ApplyButton
-        label={__("Add captions", "bears-accessibility")}
-        onClick={apply}
-        disabled={!file.url.trim()}
-        hint={__("Choose a captions file first.", "bears-accessibility")}
-      />
+      {(!drafted || file.url) && (
+        <ApplyButton
+          label={__("Add captions", "bears-accessibility")}
+          onClick={() => apply()}
+          disabled={!file.url.trim()}
+          hint={__("Choose a captions file first.", "bears-accessibility")}
+        />
+      )}
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="VideoCaptions" />
     </div>
   );
@@ -319,4 +391,3 @@ export const VideoCaptions = (block, iframeBody, ctx) => {
     block,
   };
 };
-VideoCaptions.usesContext = true;

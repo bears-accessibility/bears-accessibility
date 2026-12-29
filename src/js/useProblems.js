@@ -26,6 +26,12 @@ export const useProblems = (iframeBody) => {
   const reviewedVersion = useReviewedVersion();
   useEffect(() => onGifChecked(() => setCheckTick((t) => t + 1)), []);
   useEffect(() => onRecheck(() => setCheckTick((t) => t + 1)), []);
+  // The canvas is re-rendered a moment after the blocks change: check once more
+  // then, so the checks that measure it do not lag one edit behind.
+  useEffect(() => {
+    const timer = setTimeout(() => setCheckTick((t) => t + 1), 500);
+    return () => clearTimeout(timer);
+  }, [allBlocks]);
 
   const problems = useMemo(
     () =>

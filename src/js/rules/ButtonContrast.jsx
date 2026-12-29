@@ -320,6 +320,5 @@ const problem = (block, iframeBody, colors, palette, key) => {
     block,
   };
 };
-ButtonContrast.usesContext = true;
 
 export default ButtonContrast;

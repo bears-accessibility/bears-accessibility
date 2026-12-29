@@ -11,14 +11,12 @@
 
 namespace Bears\Accessibility\AI\Tasks;
 
-use Bears\Accessibility\AI\Task;
-use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Link_Audit_Task extends Task {
+final class Link_Audit_Task extends Audit_Task {
 
 	public function id(): string {
 		return 'audit-links';
@@ -94,7 +92,7 @@ TXT;
 
 	public function prepare( array $input ) {
 		$items = array();
-		foreach ( self::items( $input, 80 ) as $item ) {
+		foreach ( self::items( $input, $this->max_items() ) as $item ) {
 			$href    = esc_url_raw( (string) ( $item['href'] ?? '' ) );
 			$items[] = array_filter(
 				array(
@@ -122,7 +120,7 @@ TXT;
 			);
 		}
 		if ( ! $items ) {
-			return new WP_Error( 'bears_no_items', 'No items', array( 'status' => 400 ) );
+			return $this->no_items();
 		}
 		$lang = self::lang( $input['lang'] ?? '' );
 
@@ -184,7 +182,7 @@ TXT;
 	public function validate( array $output, array $input ) {
 		$known     = array();
 		$sentences = array();
-		foreach ( self::items( $input, 80 ) as $item ) {
+		foreach ( self::items( $input, $this->max_items() ) as $item ) {
 			$id               = (string) ( $item['id'] ?? '' );
 			$known[ $id ]     = self::text( $item['text'] ?? '', 200 );
 			// Paragraph text outside the link: the marked [[link]] part removed.

@@ -4,6 +4,7 @@
  */
 import { __ } from "@wordpress/i18n";
 import { Button } from "@wordpress/components";
+import SeverityIcon from "./SeverityIcon";
 
 const WHEN = {
   ImgAltLength: () => __("If the image is complex (for example a chart or a map) and every part matters:", "bears-accessibility"),
@@ -11,6 +12,12 @@ const WHEN = {
   PossibleList: () => __("If the lines are not a list, for example a poem or an address:", "bears-accessibility"),
   UnderlinedText: () => __("If the underline is the usual mark here, for example for a book title:", "bears-accessibility"),
   JustifiedText: () => __("If the text is short and has to match a printed version:", "bears-accessibility"),
+  PdfContent: () => __("If the PDF is accessible, or it is a form or a print version of text that is already here:", "bears-accessibility"),
+  BrokenAnchor: () => __("If the theme or a plugin creates this place on the published page:", "bears-accessibility"),
+  ColorOnly: () => __("If the color is only decoration:", "bears-accessibility"),
+  ImageTextContrast: () => __("If the text is large and readable where it actually lies on the picture:", "bears-accessibility"),
+  SmallTargets: () => __("If the icons have enough space around them:", "bears-accessibility"),
+  VideoDescription: () => __("If everything important in the picture is also said aloud:", "bears-accessibility"),
   MovingMedia: () => __("If the movement stops within 5 seconds or visitors can pause it in another way:", "bears-accessibility"),
   VideoCaptions: () => __("If the video has no speech and no important sounds:", "bears-accessibility"),
   Abbreviations: () => __("If it is a name (for example a brand or a product), not an abbreviation:", "bears-accessibility"),
@@ -56,7 +63,9 @@ export const NotProblem = ({ kind, onClick }) => (
     <div className="bears-not-problem">
       <NotProblemWhen kind={kind} />
       <Button variant="secondary" className="bears-not-problem__button" onClick={onClick} __next40pxDefaultSize>
-        {__("This is not a problem here", "bears-accessibility")}
+        {/* The icon of the "Dismissed" list: this is where the card goes. */}
+      <SeverityIcon severity="dismissed" size={14} />
+      {__("This is not a problem here", "bears-accessibility")}
       </Button>
     </div>
   </>

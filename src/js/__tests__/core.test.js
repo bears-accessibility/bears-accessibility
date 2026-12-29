@@ -510,7 +510,7 @@ describe("new-tab note is written in the content language", () => {
 });
 
 describe("image of text → real text blocks", () => {
-  const { textBlockSpecs } = require("../rules/image/textBlocks");
+  const { textBlockSpecs } = require("../core/structureBlocks");
   it("builds a table with header row, caption and the notes after it", () => {
     const specs = textBlockSpecs({
       title: "Nyitvatartás",
@@ -596,33 +596,6 @@ describe("rewrite keeps inline formatting", () => {
     expect(run('Előtte. <em>Az időpontfoglalás részleteiért <a href="/i">kattints ide</a>.</em> Utána.')).toBe(
       'Előtte. <em><a href="/i">Az időpontfoglalás részletei</a> a foglalási oldalon olvashatók.</em> Utána.',
     );
-  });
-});
-
-describe("legacy decorative flag migration", () => {
-  const { legacyDecorativeFix } = require("../core/legacyDecorative");
-  const L = "bears_accessibility_isDecorativeImage";
-  test("moves the old flag to core's attribute", () => {
-    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: true, alt: "" } }, "isDecorative", L)).toEqual({
-      isDecorative: true,
-      [L]: false,
-      alt: "",
-    });
-  });
-  test("media-text uses mediaAlt", () => {
-    expect(legacyDecorativeFix({ name: "core/media-text", attributes: { [L]: true } }, "isDecorative", L)).toEqual({
-      isDecorative: true,
-      [L]: false,
-      mediaAlt: "",
-    });
-  });
-  test("only drops the old flag when core already says decorative or alt exists", () => {
-    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: true, isDecorative: true } }, "isDecorative", L)).toEqual({ [L]: false });
-    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: true, alt: "Dog" } }, "isDecorative", L)).toEqual({ [L]: false });
-  });
-  test("nothing to do without core attribute or old flag", () => {
-    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: true } }, null, L)).toBeNull();
-    expect(legacyDecorativeFix({ name: "core/image", attributes: { [L]: false } }, "isDecorative", L)).toBeNull();
   });
 });
 

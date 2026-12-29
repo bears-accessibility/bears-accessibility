@@ -22,7 +22,7 @@ final class Short_Name_Task extends Task {
 	}
 
 	public function version(): string {
-		return '2';
+		return '3';
 	}
 
 	public function system_instruction(): string {
@@ -31,6 +31,7 @@ You write very short names used on a website, for WCAG 2.2 (2.4.4 Link Purpose, 
 KIND "menu-item": the text of one menu entry; name the page it opens (1-4 words).
 KIND "social-icon": the name screen readers read for an icon link; say where it leads (1-5 words).
 KIND "menu-name": the name of a whole navigation menu, told apart from the other menus (1-3 words).
+KIND "section-title": the title of a collapsible section or a tab, from the texts inside it, given in context_texts (1-5 words).
 Use only the data given (address, page title, service, menu items). Never invent facts. If the data does not say where it leads, return an empty name and say why in reason; never answer with a vague word such as Continue, More or Link. Write the name in the language of context_texts (the words around it); use TARGET LANGUAGE only if their language is unclear. Do not repeat the name of another menu or menu item. No quotes, no trailing period. JSON only.
 TXT;
 	}
@@ -48,7 +49,7 @@ TXT;
 
 	public function prepare( array $input ) {
 		$kind = (string) ( $input['kind'] ?? '' );
-		if ( ! in_array( $kind, array( 'menu-item', 'social-icon', 'menu-name' ), true ) ) {
+		if ( ! in_array( $kind, array( 'menu-item', 'social-icon', 'menu-name', 'section-title' ), true ) ) {
 			return new WP_Error( 'bears_no_items', 'Unknown kind', array( 'status' => 400 ) );
 		}
 		$href  = esc_url_raw( (string) ( $input['href'] ?? '' ) );

@@ -474,6 +474,5 @@ const LinkText = (block, iframeBody, ctx) => {
   }
   return problems;
 };
-LinkText.usesContext = true;
 
 export default LinkText;

@@ -2,7 +2,7 @@
  * Step 2 of the status: "Meaning" (AI) check. Runs the batch audits on
  * explicit request (or on save, if enabled in Settings → BEARS).
  *
- * Request budget per click: at most ONE request per audit type (4 in total),
+ * Request budget per click: one request per audit type (images: one per six),
  * and only for items that changed since the last successful check.
  */
 import { __, _n, sprintf } from "@wordpress/i18n";
@@ -15,7 +15,8 @@ import { getFreshResult, STORE } from "./store";
 import { buildSnapshot, isChecked, saveSnapshot } from "./persist";
 import { IMAGE_BLOCKS } from "../core/registerExtensions";
 import { imageKey } from "../rules/image/imageContext";
-import { AUDITS, auditPayload, collectLanguageItems } from "./collectors";
+import { collectLanguageItems } from "./collectors";
+import { AUDITS, auditPayload } from "./audits";
 import { runAiTask, describeError } from "../ai/client";
 import { aiIcon } from "../ai/AiButton";
 import SeverityIcon from "../SeverityIcon";
@@ -54,7 +55,7 @@ export const AiCheckInfo = ({ notes = [] }) => (
         </p>
         <p>
           {__(
-            "It sends the page's text to the AI service set up in Settings. What it finds appears as cards marked “AI”. After you edit the page, it checks only the changed parts.",
+            "It sends the page's text and images to the AI service set up in Settings. What it finds appears as cards marked “AI”. After you edit the page, it checks only the changed parts.",
             "bears-accessibility",
           )}
         </p>
@@ -142,14 +143,23 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
 
     setRun(key, { status: "running", error: null, retry: 0 });
     try {
-      // "Check again": a real new answer, not the remembered one.
-      const payload = force ? { ...auditPayload(doc, changed), fresh: true } : auditPayload(doc, changed);
-      const result = await runAiTask(audit.task, payload, {
-        onRetry: (n) => setRun(key, { retry: n }),
-        force,
-      });
+      // One request, or one for every `batch` items where they carry files.
+      const size = audit.batch || changed.length;
+      const result = { items: {}, _ms: 0, _cached: true };
+      for (let i = 0; i < changed.length; i += size) {
+        const part = changed.slice(i, i + size);
+        // "Check again": a real new answer, not the remembered one.
+        const payload = force ? { ...auditPayload(doc, part), fresh: true } : auditPayload(doc, part);
+        const answer = await runAiTask(audit.task, payload, {
+          onRetry: (n) => setRun(key, { retry: n }),
+          force,
+        });
+        Object.assign(result.items, answer.items || {});
+        result._ms += answer._ms || 0;
+        result._cached = result._cached && !!answer._cached;
+      }
       const fresh = Object.fromEntries(
-        Object.entries(result.items || {}).map(([id, value]) => [
+        Object.entries(result.items).map(([id, value]) => [
           id,
           Array.isArray(value) ? { spans: value, hash: hashes[id] } : { ...value, hash: hashes[id] },
         ]),

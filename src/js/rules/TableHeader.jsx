@@ -12,9 +12,10 @@
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import { quote } from "../core/text";
-import { RadioControl, TextControl } from "@wordpress/components";
+import { TextControl } from "@wordpress/components";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
+import WayButtons from "../WayButtons";
 import { getFreshResult } from "../audit/store";
 import { tableHash } from "../audit/collectors";
 import { SEVERITY } from "../core/settings";
@@ -95,12 +96,9 @@ const FixComponent = ({ block, iframeBody, verdict }) => {
   return (
     <div className="bears-table-fix">
       {verdict?.reason && <p className="bears-ai-reason">{verdict.reason}</p>}
-      <RadioControl
-        label={__("Choose what kind of table this is:", "bears-accessibility")}
-        selected={option}
-        options={options}
-        onChange={setOption}
-      />
+      <p className="bears-way-current" tabIndex={-1}>
+        {options.find((o) => o.value === option)?.label}
+      </p>
       {option === "new" && (
         <div className="bears-table-fix__labels">
           {labels.map((value, i) => (
@@ -115,9 +113,27 @@ const FixComponent = ({ block, iframeBody, verdict }) => {
         </div>
       )}
       <ApplyButton
+        label={
+          {
+            row: __("Make the first row the header", "bears-accessibility"),
+            column: __("Make the first column the header", "bears-accessibility"),
+            new: __("Add the header row", "bears-accessibility"),
+            layout: __("Mark as a layout table", "bears-accessibility"),
+          }[option]
+        }
         onClick={apply}
         disabled={labelsMissing}
         hint={__("Give every column a name first.", "bears-accessibility")}
+      />
+      <WayButtons
+        ways={[
+          { value: "row", label: __("The first row is the header", "bears-accessibility") },
+          { value: "column", label: __("The first column is the header", "bears-accessibility") },
+          { value: "new", label: __("Add a new header row", "bears-accessibility") },
+          { value: "layout", label: __("Layout table, not data", "bears-accessibility") },
+        ]}
+        current={option}
+        onChange={setOption}
       />
     </div>
   );
@@ -147,6 +163,5 @@ const TableHeader = (block, iframeBody, ctx) => {
     block,
   };
 };
-TableHeader.usesContext = true;
 
 export default TableHeader;

@@ -15,7 +15,7 @@
  */
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
-import { Button, Notice, TextareaControl } from "@wordpress/components";
+import { Button, Notice, SelectControl, TextareaControl } from "@wordpress/components";
 import { useSelect } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
 import { escapeHTML } from "@wordpress/escape-html";
@@ -33,7 +33,7 @@ import { isReviewed } from "../core/reviewed";
 import { isAiAvailable, SEVERITY, settings } from "../core/settings";
 import { toPlainText } from "../core/text";
 import { listLang } from "../core/wordlists";
-import { isAudioBlock, transcriptNear } from "../core/checks14";
+import { isAudioBlock, playlistTracks, transcriptNear } from "../core/checks14";
 import { useBlockActions } from "../core/blockActions";
 
 const LABEL = { en: "Transcript", hu: "Átirat", de: "Transkript" };
@@ -70,7 +70,10 @@ const toParagraphs = (text) => {
 
 const AiPart = ({ block, ctx, lang, onText }) => {
   const ai = useAiTask("transcript");
-  const id = block.name === "core/audio" ? block.attributes?.id : 0;
+  const tracks = playlistTracks(block);
+  const [chosen, setChosen] = useState(0);
+  const track = tracks[chosen]?.attributes;
+  const id = track ? track.id : block.name === "core/audio" ? block.attributes?.id : 0;
   const media = useSelect((select) => (id ? select("core").getMedia(id, { context: "view" }) : null), [id]);
   const seconds = media?.media_details?.length || 0;
 
@@ -79,13 +82,15 @@ const AiPart = ({ block, ctx, lang, onText }) => {
       {
         lang,
         attachment: id,
-        src: block.attributes?.src || "",
-        caption: toPlainText(block.attributes?.caption),
+        src: track?.src || block.attributes?.src || "",
+        caption: toPlainText(track?.title || block.attributes?.caption),
         heading: ctx.doc.nearestHeading(block),
       },
       { force },
     );
-    if (result?.paragraphs?.length) onText(result.paragraphs.join("\n\n"));
+    if (!result?.paragraphs?.length) return;
+    // One recording of a playlist: its title first, added below the earlier ones.
+    onText(result.paragraphs.join("\n\n"), track ? toPlainText(track.title) : null);
   };
 
   // Why no AI transcript can be made here, and what to do: an info box, not a
@@ -117,9 +122,20 @@ const AiPart = ({ block, ctx, lang, onText }) => {
     };
   }
 
+  const picker = tracks.length > 1 && (
+    <SelectControl
+      label={__("Which recording should the AI write down?", "bears-accessibility")}
+      value={String(chosen)}
+      onChange={(value) => setChosen(Number(value))}
+      options={tracks.map((t, i) => ({ value: String(i), label: toPlainText(t.attributes?.title) || `${i + 1}.` }))}
+      __nextHasNoMarginBottom
+    />
+  );
+
   if (reason) {
     return (
       <div className="bears-ai-unavailable">
+        {picker}
         <p className="bears-muted">{reason.short}</p>
         <More summary={__("What can I do?", "bears-accessibility")}>
           <p>{reason.long}</p>
@@ -130,6 +146,7 @@ const AiPart = ({ block, ctx, lang, onText }) => {
 
   return (
     <>
+      {picker}
       <AiButton describe={__("AI listens to the recording and writes what is said.", "bears-accessibility")} ready={__("Listen and correct the transcript before adding it.", "bears-accessibility")} onClick={() => run(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result} again={__("New transcript with AI", "bears-accessibility")}>
         {__("Make a transcript with AI", "bears-accessibility")}
       </AiButton>
@@ -173,6 +190,8 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
   const external = !!target && target.origin !== window.location.origin;
 
   // Below the audio, without moving the cursor or scrolling the page.
+  const addText = (transcript, title) =>
+    setText((before) => (title === null ? transcript : [before.trim(), title, transcript].filter(Boolean).join("\n\n")));
   const addBelow = (newBlock) => {
     insertAfter(block, newBlock);
     HighlightBlock(block, iframeBody, false);
@@ -225,7 +244,7 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
 
       {mode === "write" && (
         <>
-          {isAiAvailable() && <AiPart block={block} ctx={ctx} lang={lang} onText={setText} />}
+          {isAiAvailable() && <AiPart block={block} ctx={ctx} lang={lang} onText={addText} />}
           <TextareaControl
             label={__("Type or paste what is said in the recording:", "bears-accessibility")}
             help={__("For example: “Anna: Welcome to the garden.” Each line becomes a paragraph.", "bears-accessibility")}
@@ -304,9 +323,11 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
 const AudioTranscript = (block, iframeBody, ctx) => {
   if (!isAudioBlock(block) || isReviewed(block, "AudioTranscript")) return null;
   const lang = contentLanguage(ctx.doc.docText(1000));
+  // For a playlist the transcript comes after its last track.
+  const tracks = playlistTracks(block);
   const found = transcriptNear(
     ctx.doc.allBlocks,
-    ctx.doc.allBlocks.indexOf(block),
+    ctx.doc.allBlocks.indexOf(tracks.length ? tracks[tracks.length - 1] : block),
     ctx.doc.textOf,
     lang,
     toPlainText(block.attributes?.caption),
@@ -326,6 +347,5 @@ const AudioTranscript = (block, iframeBody, ctx) => {
     key: `AudioTranscript:${block.clientId}:${found.state}`,
   };
 };
-AudioTranscript.usesContext = true;
 
 export default AudioTranscript;

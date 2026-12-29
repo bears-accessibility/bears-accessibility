@@ -6,6 +6,8 @@ import { __ } from "@wordpress/i18n";
 import ContrastFix from "../ContrastFix";
 import HighlightBlock from "../HighlightBlock";
 import { FontSizeFix } from "./SmallFontSize";
+import { isLargeText } from "../core/textSize";
+import { coverBackdrop } from "../core/coverLayer";
 import { SEVERITY } from "../core/settings";
 import { calculateContrast } from "../ColorHelper";
 import { useBlockActions } from "../core/blockActions";
@@ -14,9 +16,6 @@ import { measureHtmlElement } from "../core/htmlMeasure";
 import { measureRun, restyleRun, styledRuns } from "../core/inlineRuns";
 import { getRichTextLocations, parseHtml, setAtPath } from "../core/text";
 
-const LARGE_PX = 24;
-const LARGE_BOLD_PX = 14 * (4 / 3);
-const BOLD = 700;
 const MAY_BE_STYLED = /<(mark|font|small)\b|\sstyle=|\sclass="[^"]*has-/i;
 
 /** The rendered twin of each styled element of a block's text. */
@@ -32,6 +31,8 @@ const blockRuns = (block, iframeBody) => {
       const i = free.findIndex((el) => el.tagName === source.tagName && el.textContent.trim() === source.textContent.trim());
       if (i < 0) return [];
       const [el] = free.splice(i, 1);
+      // On a Cover block the color behind the text cannot be read this way.
+      if (coverBackdrop(el)) return [];
       return [{ ...measureRun(el, wrapper, index), path }];
     }),
   );
@@ -94,7 +95,7 @@ export const InlineContrast = (block, iframeBody, ctx) => {
     const key = keyOf("InlineContrast", block, run, seen);
     // Same colors as the whole text: the block-wide check covers it.
     if (run.color === run.base.color && run.background === run.base.background) return [];
-    const large = run.fontSize >= LARGE_PX || (run.fontSize >= LARGE_BOLD_PX && run.fontWeight >= BOLD);
+    const large = isLargeText(run.fontSize, run.fontWeight);
     const required = large ? 3 : 4.5;
     if (calculateContrast(run.color, run.background) >= required) return [];
     return {
@@ -112,7 +113,6 @@ export const InlineContrast = (block, iframeBody, ctx) => {
     };
   });
 };
-InlineContrast.usesContext = true;
 
 export const InlineFontSize = (block, iframeBody, ctx) => {
   const seen = new Map();
@@ -135,4 +135,3 @@ export const InlineFontSize = (block, iframeBody, ctx) => {
     };
   });
 };
-InlineFontSize.usesContext = true;

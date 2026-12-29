@@ -2,23 +2,20 @@ import { __, sprintf } from "@wordpress/i18n";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
-import HeadingPreview from "../HeadingPreview";
-import { toPlainText } from "../core/text";
 import { HeadingLevelsMore } from "../core/headingLevels";
+import { headingContent, isHeadingBlock } from "../core/headingBlocks";
 import { useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody, correctHeading, previous }) => {
   const { updateBlockAttributes } = useBlockActions();
-  const text = block.attributes.content;
   const from = block.attributes.level;
-  const name = toPlainText(text);
   return (
     <div className="bears-link-fix">
-      <HeadingPreview
-        from={{ level: from, text }}
-        to={{ level: correctHeading, text }}
-        previous={previous || { level: 1, text: __("the page title", "bears-accessibility") }}
-      />
+      <p>
+        {previous
+          ? sprintf(/* translators: 1: this heading level, 2: previous heading level, 3: expected level */ __("This heading is H%1$d, but after an H%2$d comes H%3$d.", "bears-accessibility"), from, previous.level, correctHeading)
+          : sprintf(/* translators: 1: this heading level, 2: expected level */ __("This heading is H%1$d, but under the page title comes H%2$d.", "bears-accessibility"), from, correctHeading)}
+      </p>
       <HeadingLevelsMore />
       <ApplyButton
         label={sprintf(/* translators: %d: heading level */ __("Change to H%d", "bears-accessibility"), correctHeading)}
@@ -34,17 +31,18 @@ const FixComponent = ({ block, iframeBody, correctHeading, previous }) => {
   );
 };
 
-const HeadingSequence = (block, iframeBody, context) => {
+const HeadingSequence = (block, iframeBody, ctx) => {
+  const context = ctx.headings;
   let correctHeading = null;
   let previous = null;
   const isValid = () => {
-    if (block.name !== "core/heading") return false;
+    if (!isHeadingBlock(block)) return false;
 
-    const currentHeading = block.attributes.level;
+    const currentHeading = block.attributes.level || 3;
     if (currentHeading == 1) {
       // Not this rule's problem (HeadingStartAtH2), but it is the previous heading of the next one.
       context.lastHeading = 1;
-      context.lastHeadingText = block.attributes.content;
+      context.lastHeadingText = headingContent(block);
       return false;
     }
 
@@ -65,7 +63,7 @@ const HeadingSequence = (block, iframeBody, context) => {
     }
 
     context.lastHeading = currentHeading;
-    context.lastHeadingText = block.attributes.content;
+    context.lastHeadingText = headingContent(block);
 
     if (isInvalid) return true;
     return false;

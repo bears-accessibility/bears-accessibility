@@ -61,6 +61,5 @@ const SiteLogoAlt = (block, iframeBody, ctx) => {
     block,
   };
 };
-SiteLogoAlt.usesContext = true;
 
 export default SiteLogoAlt;

@@ -11,14 +11,12 @@
 
 namespace Bears\Accessibility\AI\Tasks;
 
-use Bears\Accessibility\AI\Task;
-use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Heading_Audit_Task extends Task {
+final class Heading_Audit_Task extends Audit_Task {
 
 	public function id(): string {
 		return 'audit-headings';
@@ -78,7 +76,7 @@ TXT;
 
 	public function prepare( array $input ) {
 		$items = array();
-		foreach ( self::items( $input, 80 ) as $item ) {
+		foreach ( self::items( $input, $this->max_items() ) as $item ) {
 			$items[] = array_filter(
 				array(
 					'id'      => self::text( $item['id'] ?? '', 120 ),
@@ -93,7 +91,7 @@ TXT;
 			);
 		}
 		if ( ! $items ) {
-			return new WP_Error( 'bears_no_items', 'No items', array( 'status' => 400 ) );
+			return $this->no_items();
 		}
 		$lang  = self::lang( $input['lang'] ?? '' );
 		$title = self::text( $input['post_title'] ?? '', 200 );
@@ -106,7 +104,7 @@ TXT;
 
 	public function validate( array $output, array $input ) {
 		$known = array();
-		foreach ( self::items( $input, 80 ) as $item ) {
+		foreach ( self::items( $input, $this->max_items() ) as $item ) {
 			$known[ (string) ( $item['id'] ?? '' ) ] = array(
 				'kind' => 'paragraph' === ( $item['kind'] ?? '' ) ? 'paragraph' : 'heading',
 				'text' => self::text( $item['text'] ?? '', 300 ),

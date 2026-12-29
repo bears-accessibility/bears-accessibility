@@ -4,7 +4,6 @@ import { createBlock } from "@wordpress/blocks";
 import HighlightBlock from "../HighlightBlock";
 import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
-import HeadingPreview from "../HeadingPreview";
 import { getFreshResult } from "../audit/store";
 import { headingHash } from "../audit/collectors";
 import ReviewedButton from "../ReviewedButton";
@@ -21,10 +20,6 @@ const FixComponent = ({ block, iframeBody }) => {
           "bears-accessibility",
         )}
       </p>
-      <HeadingPreview
-        from={{ level: block.attributes.level, text: block.attributes.content }}
-        to={{ level: 0, text: block.attributes.content }}
-      />
       <ApplyButton
         label={__("Make it a paragraph", "bears-accessibility")}
         onClick={() => {
@@ -71,6 +66,5 @@ const HeadingLength = (block, iframeBody, ctx) => {
   };
 };
 
-HeadingLength.usesContext = true;
 
 export default HeadingLength;
