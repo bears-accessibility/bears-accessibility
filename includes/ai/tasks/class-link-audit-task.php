@@ -166,9 +166,11 @@ TXT;
 
 	/**
 	 * A rewritten sentence is usable only if the [[link]] encloses whole words
-	 * and the old (generic) link text is gone. Mirrors parseRewrite() in linkfix.js.
+	 * and the old link text is gone. For links that merely share their text with
+	 * another link, the words may stay inside a longer link, but it must change.
+	 * Mirrors parseRewrite() in linkfix.js.
 	 */
-	public static function valid_rewrite( string $rewrite, string $old_text ): bool {
+	public static function valid_rewrite( string $rewrite, string $old_text, bool $duplicate = false ): bool {
 		if ( ! preg_match( '/^(.*?)\[\[([^\[\]]+)\]\](.*)$/u', $rewrite, $m ) ) {
 			return false;
 		}
@@ -176,15 +178,23 @@ TXT;
 			return false; // Link boundary inside a word.
 		}
 		$old = mb_strtolower( trim( $old_text ) );
-		return '' === $old || false === mb_strpos( mb_strtolower( $m[1] . ' ' . $m[2] . ' ' . $m[3] ), $old );
+		if ( '' === $old ) {
+			return true;
+		}
+		if ( mb_strtolower( trim( $m[2] ) ) === $old ) {
+			return false;
+		}
+		return $duplicate || false === mb_strpos( mb_strtolower( $m[1] . ' ' . $m[2] . ' ' . $m[3] ), $old );
 	}
 
 	public function validate( array $output, array $input ) {
 		$known     = array();
 		$sentences = array();
+		$duplicates = array();
 		foreach ( self::items( $input, $this->max_items() ) as $item ) {
 			$id               = (string) ( $item['id'] ?? '' );
 			$known[ $id ]     = self::text( $item['text'] ?? '', 200 );
+			$duplicates[ $id ] = 'duplicate' === ( $item['hint'] ?? '' );
 			// Paragraph text outside the link: the marked [[link]] part removed.
 			$sentences[ $id ] = (string) preg_replace( '/\[\[.*?\]\]/u', ' ', self::text( $item['sentence'] ?? '', 600 ) );
 		}
@@ -207,7 +217,7 @@ TXT;
 			if ( 'rewrite' === $fix && 1 !== preg_match_all( '/\[\[([^\[\]]+)\]\]/u', $rewrite ) ) {
 				$fix = '' !== $anchor ? 'relink' : 'replace';
 			}
-			if ( 'rewrite' === $fix && ! self::valid_rewrite( $rewrite, $known[ $id ] ) ) {
+			if ( 'rewrite' === $fix && ! self::valid_rewrite( $rewrite, $known[ $id ], $duplicates[ $id ] ) ) {
 				$rejected     = (string) preg_replace( '/\[\[|\]\]/u', '', $rewrite );
 				$rejected_why = 'bad_rewrite';
 				$fix          = 'replace';

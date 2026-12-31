@@ -617,3 +617,21 @@ describe("countPhrase (issue position, read aloud)", () => {
     expect(countPhrase(7, "")).toBe("7");
   });
 });
+
+describe("1.8.1", () => {
+  const { parseRewrite } = require("../core/linkfix");
+  const { isFileNameText } = require("../core/genericWords");
+  it("lets duplicate link words stay inside a longer link", () => {
+    expect(parseRewrite("Itt látható a [[nyári nyitvatartás]].", "nyitvatartás")).not.toBeNull();
+    expect(parseRewrite("See the [[summer opening hours]].", "opening hours")).not.toBeNull();
+  });
+  it("still needs a changed link, and drops generic or URL text", () => {
+    expect(parseRewrite("See the [[opening hours]] here.", "opening hours")).toBeNull();
+    expect(parseRewrite("Click here to [[book a place]].", "click here")).toBeNull();
+    expect(parseRewrite("Visit https://a.example, the [[garden site]].", "https://a.example")).toBeNull();
+  });
+  it("tells file names from sentences", () => {
+    ["IMG_2041.jpg", "IMG_2041", "DSC 0042", "Screenshot 2024-01-05 103422", "kert.png"].forEach((v) => expect(isFileNameText(v)).toBe(true));
+    ["Image 3 shows the pond", "Screenshot of the booking form", "A pond in the garden", ""].forEach((v) => expect(isFileNameText(v)).toBe(false));
+  });
+});

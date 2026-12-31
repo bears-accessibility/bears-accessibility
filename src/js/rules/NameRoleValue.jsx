@@ -109,7 +109,7 @@ const hostOf = (src) => {
 
 const EmbedTitleFix = ({ block, iframeBody, frame }) => {
   const [title, setTitle] = useState("");
-  const { updateBlockAttributes } = useBlockActions();
+  const { setHtml } = useBlockActions();
   const host = hostOf(frame.src);
   return (
     <div>
@@ -130,9 +130,7 @@ const EmbedTitleFix = ({ block, iframeBody, frame }) => {
       />
       <ApplyButton
         onClick={() => {
-          updateBlockAttributes(block.clientId, {
-            content: setIframeTitle(rawBlockHtml(block), frame.index, title.trim()),
-          });
+          setHtml(block.clientId, setIframeTitle(rawBlockHtml(block), frame.index, title.trim()));
           HighlightBlock(block, iframeBody, false);
         }}
         disabled={!title.trim()}

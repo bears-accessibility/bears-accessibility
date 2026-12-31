@@ -57,6 +57,8 @@ export const createBlockActions = (dispatch) => {
       const ref = refOf(clientId);
       if (ref) editHtml(clientId, (html) => writeAttributes(html, ref, attrs));
     },
+    /** Writes the whole HTML of a Custom HTML or Classic block (one undo step). */
+    setHtml: (clientId, html) => editHtml(clientId, () => html),
     replaceBlock: (clientId, blocks) =>
       isVirtualId(clientId) ? splice([clientId], blocks) : dispatch.replaceBlock(clientId, blocks),
     replaceBlocks: (clientIds, blocks) => {

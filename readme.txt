@@ -4,7 +4,7 @@ Tags: accessibility, wcag, alt text, block editor, ai
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,6 +143,14 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.8.1 =
+* Even spacing on all cards of the sidebar.
+* Fixed: one undo now removes the title added to embedded content.
+* Fixed: AI rewrites for two links with the same text are no longer rejected for keeping those words.
+* A file name used as alternative text can only be applied after it is changed.
+* Clearer Hungarian texts.
+* Updated the German translation.
 
 = 1.8.0 =
 * New checks with fixes: styled Unicode letters, links to a missing place on the page, words marked only by color, empty accordion and tab titles, small social icons, flashing animated images, videos where the picture may carry information, and text on a Cover picture.

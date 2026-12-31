@@ -1458,8 +1458,6 @@ button.bears-tracker__tick:hover { transform: scaleY(1.2); }
 .bears-issue .components-base-control:has(+ [hidden]),
 .bears-link-fix > .components-base-control { margin-bottom: 0; }
 .bears-issue .components-base-control .components-base-control__help { margin-bottom: 0; }
-.bears-issue .bears-fix-section .bears-link-fix > .bears-not-problem,
-.bears-issue .bears-link-fix > .bears-not-problem { margin-top: 6px; }
 
 /* "Other ways:" and its rows: tight, the same in every card. */
 .bears-option-group { margin: 8px 0 0; }
@@ -1547,3 +1545,40 @@ button.bears-tracker__tick:hover { transform: scaleY(1.2); }
 .bears-sidebar .components-button.is-secondary.bears-not-problem__button { gap: 6px; }
 .bears-fix-section .bears-way-current:focus:not(:focus-visible) { outline: none; }
 .bears-fix-section .components-button.is-secondary.bears-option { width: 100%; height: auto; min-height: 40px; justify-content: center; white-space: normal; margin-top: 8px; }
+
+/* ===================== 1.8.1: one spacing rhythm for every card =====================
+   8px between a text and what belongs to it, 8px between stacked buttons,
+   12px before a new section ("Other ways", "This is not a problem").
+   Rule-specific wrappers must not add their own gaps on top of this. */
+.bears-sidebar .bears-fix-section {
+  .bears-link-fix,
+  .bears-table-fix,
+  .bears-transcript-fix {
+    display: block;
+    > * + * { margin-top: 8px; }
+  }
+  details.bears-more { margin: 8px 0 0; }
+  .bears-way-current > p,
+  .bears-split-hint > p { margin: 0 0 8px; }
+  .bears-link-preview ul,
+  .bears-link-preview ol { margin-top: 4px; margin-bottom: 0; }
+
+  .bears-contrast-fix__custom { margin-top: 12px; }
+  .bears-option-group { margin: 0; }
+  :not(.bears-option-group) + .bears-option-group { margin-top: 12px; }
+  .bears-option-label { margin: 0; }
+  .components-button.is-secondary.bears-option { margin: 8px 0 0; }
+
+  .bears-not-problem { margin: 12px 0 0; padding: 12px 0 0; }
+
+  /* Nothing adds its own space before a new section or at the card's end. */
+  *:has(+ .bears-option-group),
+  *:has(+ .bears-not-problem),
+  *:has(+ .bears-option-group) > :last-child,
+  *:has(+ .bears-not-problem) > :last-child,
+  *:has(+ .bears-option-group) > :last-child > :last-child,
+  *:has(+ .bears-not-problem) > :last-child > :last-child,
+  > :last-child,
+  > :last-child > :last-child,
+  > :last-child > :last-child > :last-child { margin-bottom: 0; }
+}

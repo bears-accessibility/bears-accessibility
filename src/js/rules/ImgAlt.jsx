@@ -5,7 +5,7 @@
  * called on demand, per image, from the fix component ("Suggest with AI").
  */
 import { useState } from "@wordpress/element";
-import { isGenericAlt } from "../core/genericWords";
+import { isFileNameText, isGenericAlt } from "../core/genericWords";
 import { __, sprintf } from "@wordpress/i18n";
 import {
   Button,
@@ -217,6 +217,10 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
   // "Real text on the page" makes the image decorative: alt field and checkbox don't apply.
   const textOnPage = r?.role === "text" && (textMode === "page" || textMode === "replace");
 
+  // A file name is not a description: applying it unchanged would fix nothing.
+  const fileName = !isDecor && !textOnPage && isFileNameText(alt);
+  const fileNameHint = __("This is a file name. Describe what the image shows.", "bears-accessibility");
+
   const textWays = r?.role === "text" ? [
               ...(r.text_structure
                 ? [
@@ -251,7 +255,7 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
         value={alt}
         onChange={setAlt}
         disabled={isDecor}
-        help={<AltLengthHint text={alt} />}
+        help={fileName ? <span className="bears-error">{fileNameHint}</span> : <AltLengthHint text={alt} />}
         __nextHasNoMarginBottom
       />
       {/* A link is never decoration: its image must name the destination. */}
@@ -430,9 +434,11 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
               : undefined
         }
         onClick={apply}
-        disabled={!alt.trim() && !isDecor}
+        disabled={(!alt.trim() && !isDecor) || fileName}
         hint={
-          linked
+          fileName
+            ? fileNameHint
+            : linked
             ? __("Write a text alternative or let the AI write one.", "bears-accessibility")
             : __("Write a text alternative, let the AI write one, or mark the image as decorative.", "bears-accessibility")
         }
@@ -499,7 +505,7 @@ export const ImgAltQuality = (block, iframeBody, ctx) => {
   const lower = alt.toLowerCase();
   const caption = toPlainText(block.attributes?.caption).toLowerCase();
   let what = null;
-  if (/\.(jpe?g|png|gif|webp|avif|svg)$/i.test(alt) || /^(img|dsc|image|screenshot)[_\-\s]?\d+/i.test(alt))
+  if (isFileNameText(alt))
     what = __("The alternative text looks like a file name.", "bears-accessibility");
   else if (isGenericAlt(alt))
     what = __("The alternative text is a generic word that does not describe the image.", "bears-accessibility");

@@ -10,6 +10,7 @@
  * so `repeatsSentence()` warns about that, with or without AI.
  */
 import { normalizeWs, parseHtml, setAtPath, toHtml } from "./text";
+import { GENERIC_LINK_TEXTS, normalizeLinkText } from "./links";
 
 const getAtPath = (attributes, path) =>
   path.reduce((v, key) => (v === undefined || v === null ? v : v[key]), attributes);
@@ -218,14 +219,20 @@ export const sentenceBounds = (link) => {
 
 /**
  * "x [[y]] z" → { pre: "x ", link: "y", post: " z" }, or null when unusable:
- * exactly one [[link]], on word boundaries, and the old link text (if given) gone.
+ * exactly one [[link]], on word boundaries. A generic or URL link text must be
+ * gone from the whole sentence; any other text (e.g. two links with the same
+ * words) may stay inside a longer, more specific link, but must change.
  */
 export const parseRewrite = (rewrite, oldText = "") => {
   const m = /^([^[\]]*)\[\[([^[\]]+)\]\]([^[\]]*)$/.exec(normalizeWs(rewrite || ""));
   if (!m) return null;
   if (/[\p{L}\p{N}]$/u.test(m[1]) || /^[\p{L}\p{N}]/u.test(m[3])) return null;
   const old = normalizeWs(oldText).toLowerCase();
-  if (old && `${m[1]} ${m[2]} ${m[3]}`.toLowerCase().includes(old)) return null;
+  if (old) {
+    const mustGo = GENERIC_LINK_TEXTS.has(normalizeLinkText(old)) || /^(https?:\/\/|www\.)/.test(old);
+    if (mustGo && `${m[1]} ${m[2]} ${m[3]}`.toLowerCase().includes(old)) return null;
+    if (normalizeWs(m[2]).toLowerCase() === old) return null;
+  }
   return { pre: m[1], link: m[2].trim(), post: m[3] };
 };
 

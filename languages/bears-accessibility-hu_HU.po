@@ -1198,6 +1198,9 @@ msgstr "A javaslat fájlnévnek tűnik."
 msgid "Detailed description of the image"
 msgstr "A kép részletes leírása"
 
+msgid "This is a file name. Describe what the image shows."
+msgstr "Ez egy fájlnév. Írd le, mit mutat a kép."
+
 msgid "As a table on the page; the image becomes decorative (recommended)"
 msgstr "Táblázatként az oldalon, a kép dekoratív lesz (ajánlott)"
 
@@ -1361,7 +1364,7 @@ msgid "Type the text that is on the image:"
 msgstr "Írd be a képen lévő szöveget:"
 
 msgid "For example: “Saturday, 17 April, 10:00 Garden tour”. It goes below the image as real text; with three or more lines it becomes a list."
-msgstr "Például: „Április 17., szombat, 10:00 kertbejárás”. A kép alá kerül valódi szövegként; három vagy több sorból lista lesz."
+msgstr "Például: „Április 17., szombat, 10:00 kertbejárás”. A kép alá kerül valódi szövegként. Három vagy több sorból lista lesz."
 
 msgid "Put the text below the image"
 msgstr "Szöveg beillesztése a kép alá"
@@ -1521,7 +1524,7 @@ msgid "Screen readers announce a real list and how many items it has, so users k
 msgstr "Ha a felsorolás valódi Lista blokk, a képernyőolvasó felolvassa, hogy listáról van szó, és hány eleme van, így a felhasználó tudja, mire számíthat. A kézzel begépelt kötőjeleket vagy számokat viszont csak sima szövegként olvassa fel."
 
 msgid "Underlined text looks like a link. Other emphasis does not."
-msgstr "Az aláhúzott szöveg linknek látszik. A másféle kiemelés nem."
+msgstr "Az aláhúzott szöveg linknek látszik. A többi kiemelés nem."
 
 msgid "Change to bold"
 msgstr "Csere félkövérre"
@@ -1548,7 +1551,7 @@ msgid "On the web, underlined text usually means a link. Visitors may try to cli
 msgstr "Weboldalon az aláhúzás általában linket jelent. A látogatók megpróbálhatnak rákattintani, a kognitív nehézséggel élőket pedig összezavarhatja."
 
 msgid "Remove them; for more space, use a Spacer block (screen readers skip it)."
-msgstr "Töröld őket; ha több hely kell, használj Helykitöltő blokkot (a képernyőolvasó átugorja)."
+msgstr "Töröld őket. Ha több hely kell, használj Helykitöltő blokkot (a képernyőolvasó átugorja)."
 
 msgid "Keep the space: use a Spacer block instead"
 msgstr "A hely maradjon: inkább Helykitöltő blokkot használok"
@@ -1938,7 +1941,7 @@ msgid "Type the new link text:"
 msgstr "Írd be az új linkszöveget:"
 
 msgid "For example: “Map of the garden”. Say where the link goes or what it does; it must still read well in the sentence."
-msgstr "Például: „A kert térképe”. Mondja meg, hová visz a link, vagy mit csinál; a mondatban is jól kell hangzania."
+msgstr "Például: „A kert térképe”. Írd le, hová visz a link, vagy mit csinál. A mondatban is jól kell hangzania."
 
 msgid "These words are already in the sentence. Apply makes them the link, so the sentence does not say the same thing twice."
 msgstr "Ezek a szavak már szerepelnek a mondatban. Az Alkalmaz gomb ezeket teszi linkké, így a mondat nem mondja kétszer ugyanazt."
@@ -1992,7 +1995,7 @@ msgid "Screen readers announce an icon link by its name. “Link” does not tel
 msgstr "A képernyőolvasó az ikonlinket a neve alapján olvassa fel. A „Link” nem mondja meg a látogatónak, hová visz."
 
 msgid "Keep the area that holds the page content; the outlined one becomes an ordinary area."
-msgstr "Az oldal tartalmát tartalmazó terület maradjon; a bekeretezett egyszerű terület lesz."
+msgstr "Az oldal tartalmát tartalmazó terület maradjon. A bekeretezettből egyszerű terület lesz."
 
 msgid "The outlined area holds the page content."
 msgstr "A bekeretezett terület tartalmazza az oldal tartalmát."
@@ -2019,7 +2022,7 @@ msgid "Write the text of the search button:"
 msgstr "Írd be a keresőgomb szövegét:"
 
 msgid "The button keeps showing the icon; screen readers read this text."
-msgstr "A gombon továbbra is az ikon látszik; a képernyőolvasó ezt a szöveget olvassa fel."
+msgstr "A gombon továbbra is az ikon látszik. A képernyőolvasó ezt a szöveget olvassa fel."
 
 msgid "Name the button"
 msgstr "Gomb elnevezése"
@@ -2325,7 +2328,7 @@ msgid "Add the header row"
 msgstr "Fejlécsor beszúrása"
 
 msgid "Mark as a layout table"
-msgstr "Megjelölés tördelő táblázatként"
+msgstr "Megjelölés elrendező táblázatként"
 
 msgid "Give every column a name first."
 msgstr "Előbb adj nevet minden oszlopnak."
@@ -2337,7 +2340,7 @@ msgid "The first column is the header"
 msgstr "Az első oszlop a fejléc"
 
 msgid "Layout table, not data"
-msgstr "Csak tördelő táblázat"
+msgstr "Elrendezésre szolgál, nem adattábla"
 
 msgid "Tables should include at least one header."
 msgstr "A táblázatoknak legalább egy fejlécet kell tartalmazniuk."
@@ -2514,7 +2517,7 @@ msgid "Change the wording in the editor: shorter sentences, everyday words."
 msgstr "Fogalmazd át a szerkesztőben: rövidebb mondatok, hétköznapi szavak."
 
 msgid "Only the wording changes; numbers, names and dates stay."
-msgstr "Csak a megfogalmazás változik; a számok, nevek és dátumok maradnak."
+msgstr "Csak a megfogalmazás változik. A számok, nevek és dátumok maradnak."
 
 msgid "This paragraph has links or formatting, which a replacement would remove. Copy the parts you like into the editor."
 msgstr "Ebben a bekezdésben link vagy formázás van, amelyet a csere eltávolítana. Másold át a szerkesztőbe, ami tetszik."

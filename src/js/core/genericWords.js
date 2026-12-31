@@ -57,3 +57,16 @@ export const GENERIC_HEADINGS = new Set([
 
 export const isGenericAlt = (text) => GENERIC_ALT_WORDS.has(normalizeWords(text));
 export const isGenericHeading = (text) => GENERIC_HEADINGS.has(normalizeWords(text));
+
+/**
+ * Is the whole text a file name ("IMG_2041.jpg", "DSC 0042")? A sentence that
+ * merely starts like one ("Image 3 shows the pond") is not.
+ */
+export const isFileNameText = (text) => {
+  const value = (text || "").trim();
+  return (
+    /\.(jpe?g|png|gif|webp|avif|svg)$/i.test(value) ||
+    /^(img|dsc|image|screenshot)[_\-\s]?\d[\d_\-\s().:]*$/i.test(value) ||
+    /^(img|dsc|image|screenshot)[_\-]\d\S*$/i.test(value)
+  );
+};
