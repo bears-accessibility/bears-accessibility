@@ -1015,7 +1015,7 @@ HU.update({
 "Screen readers skip this image; no description is needed.": "A képernyőolvasó átugorja ezt a képet; leírás nem kell hozzá.",
 "Only for images that give no information.": "Csak olyan képhez, amely nem hordoz információt.",
 "When is an image decorative?": "Mikor dekoratív egy kép?",
-"When it gives no information and is only decoration: for example a background pattern, a divider, or a mood picture whose content the text next to it already tells. Then no description is needed and screen readers skip the image.": "Ha nem hordoz információt, csak díszít: például háttérminta, elválasztó vonal, vagy hangulatkép, amelynek tartalmát a mellette lévő szöveg már elmondja. Ilyenkor nem kell leírás, és a képernyőolvasó átugorja a képet.",
+"When it gives no information and is only decoration: for example a background pattern, a divider, or a mood picture whose content the text next to it already tells. Then no description is needed and screen readers skip the image.": "Ha nem hordoz információt, csak dekoratív: például háttérminta, elválasztó vonal, vagy hangulatkép, amelynek tartalmát a mellette lévő szöveg már elmondja. Ilyenkor nem kell leírás, és a képernyőolvasó átugorja a képet.",
 "Type a header for column %d:": "Írd be a fejlécet (%d. oszlop):",
 "Type a header for row %d:": "Írd be a fejlécet (%d. sor):",
 "Choose the language of the passage:": "Válaszd ki a szövegrész nyelvét:",
@@ -1252,7 +1252,7 @@ HU.update({
 # 1.8
 HU.update({
     'If the PDF is accessible, or it is a form or a print version of text that is already here:': 'Ha a PDF akadálymentes, vagy űrlap, esetleg a már itt lévő szöveg nyomtatható változata:',
-    'If the color is only decoration:': 'Ha a szín csak díszítés:',
+    'If the color is only decoration:': "Ha a szín csak dekoratív:",
     'If the text is large and readable where it actually lies on the picture:': 'Ha a szöveg nagy, és ott, ahol ténylegesen a képen fekszik, jól olvasható:',
     'If the icons have enough space around them:': 'Ha az ikonok körül elég hely van:',
     'If everything important in the picture is also said aloud:': 'Ha a képen látható minden fontos dolog el is hangzik:',
@@ -1345,7 +1345,7 @@ HU.update({
 })
 HU.update({
     'If the theme or a plugin creates this place on the published page:': 'Ha ezt a helyet a téma vagy egy bővítmény hozza létre a kész oldalon:',
-    'If the background picture carries information, describe it. If it is only decoration, mark it as decorative.': 'Ha a háttérkép információt hordoz, írd le. Ha csak díszítés, jelöld dekoratívnak.',
+    'If the background picture carries information, describe it. If it is only decoration, mark it as decorative.': "Ha a háttérkép információt hordoz, írd le. Ha nem, jelöld dekoratívnak.",
     'These look like styled letters but are symbols. Some screen readers spell them out or skip them, and search does not find the word. For emphasis use the Bold or Italic buttons.': 'Ezek díszes betűknek látszanak, de valójában jelek. Egyes képernyőolvasók betűnként jeleket olvasnak fel vagy kihagyják a szót, és a keresés sem találja meg. Kiemeléshez használd a Félkövér vagy a Dőlt gombot.',
     'This content is in %s, so the AI suggests in that language too: the suggestion goes into the page.': 'Ez a tartalom %s nyelvű, ezért az MI is ezen a nyelven javasol: a javaslat az oldal szövegébe kerül.',
     'Choose a place on this page': 'Válassz helyet ezen az oldalon',
@@ -1426,7 +1426,7 @@ HU.update({"AI can put the content of the PDF on the page, below the link. The l
 
 HU.update({'“%s” only looks like styled text: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters.': 'A „%s” szó csak díszes betűknek látszik: nem betűkből, hanem különleges jelekből áll, ezeket a képernyőolvasó nem tudja szóként felolvasni. A gomb valódi betűkre cseréli.', '“%s” only looks bold: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters and keeps the bold look.': 'A „%s” szó csak félkövérnek látszik: nem betűkből, hanem különleges jelekből áll, ezeket a képernyőolvasó nem tudja szóként felolvasni. A gomb valódi betűkre cseréli, a félkövér kiemelés megmarad.', '“%s” only looks italic: it is made of special symbols, not letters, so screen readers cannot read it as a word. The button changes them to real letters and keeps the italic look.': 'A „%s” szó csak dőltnek látszik: nem betűkből, hanem különleges jelekből áll, ezeket a képernyőolvasó nem tudja szóként felolvasni. A gomb valódi betűkre cseréli, a dőlt kiemelés megmarad.', 'The content of the PDF can go below the link as text. The link stays.': 'A PDF tartalma szövegként a link alá kerülhet. A link megmarad.', 'AI reads the PDF and prepares its content as headings, text, lists and tables.': 'Az MI elolvassa a PDF-fájlt, és a tartalmát címsorokká, szöveggé, listákká és táblázatokká alakítja át.'})
 
-HU.update({'Underlined text looks like a link. Other emphasis does not.': 'Az aláhúzott szöveg linknek látszik. A másféle kiemelés nem.', 'Make the wording easier': 'Legyen érthetőbb a szöveg', 'Official text: add a summary': 'Hivatalos szöveg: összefoglaló hozzáadása', 'Bold': 'Félkövér', 'Italic': 'Dőlt', 'No emphasis': 'Kiemelés nélkül', 'The text will be centered.': 'A szöveg középre kerül.', 'The text will be aligned to the right.': 'A szöveg jobbra lesz igazítva.', 'Make the first row the header': 'Első sor legyen fejléc', 'Make the first column the header': 'Első oszlop legyen fejléc', 'Add the header row': 'Fejlécsor beszúrása', 'Mark as a layout table': 'Megjelölés tördelő táblázatként', 'The first row is the header': 'Az első sor a fejléc', 'The first column is the header': 'Az első oszlop a fejléc', 'Layout table, not data': 'Csak tördelő táblázat', 'The AI is not sure. Now: the image only decorates, screen readers skip it.': 'Az MI nem biztos benne. Most így áll: a kép csak díszítés, a képernyőolvasó átugorja.', 'The AI is not sure. Now: the image shows something the text does not say.': 'Az MI nem biztos benne. Most így áll: a kép olyat mutat, amit a szöveg nem mond el.', 'It gives information': 'A kép információt ad', 'It is only decoration': 'Ez csak díszítés'})
+HU.update({'Underlined text looks like a link. Other emphasis does not.': 'Az aláhúzott szöveg linknek látszik. A másféle kiemelés nem.', 'Make the wording easier': 'Legyen érthetőbb a szöveg', 'Official text: add a summary': 'Hivatalos szöveg: összefoglaló hozzáadása', 'Bold': 'Félkövér', 'Italic': 'Dőlt', 'No emphasis': 'Kiemelés nélkül', 'The text will be centered.': 'A szöveg középre kerül.', 'The text will be aligned to the right.': 'A szöveg jobbra lesz igazítva.', 'Make the first row the header': 'Első sor legyen fejléc', 'Make the first column the header': 'Első oszlop legyen fejléc', 'Add the header row': 'Fejlécsor beszúrása', 'Mark as a layout table': 'Megjelölés tördelő táblázatként', 'The first row is the header': 'Az első sor a fejléc', 'The first column is the header': 'Az első oszlop a fejléc', 'Layout table, not data': 'Csak tördelő táblázat', 'The AI is not sure. Now: the image only decorates, screen readers skip it.': "Az MI nem biztos benne. Most így áll: a kép csak dekoratív, a képernyőolvasó átugorja.", 'The AI is not sure. Now: the image shows something the text does not say.': 'Az MI nem biztos benne. Most így áll: a kép olyat mutat, amit a szöveg nem mond el.', 'It gives information': 'A kép információt ad', 'It is only decoration': "Ez csak dekoratív"})
 
 # 1.8.1
 HU.update({
@@ -1444,7 +1444,7 @@ HU.update({
 "Finds accessibility problems while you edit in the block editor and fixes them with one click. Works fully without AI; AI suggestions are optional.": "Már szerkesztés közben megtalálja az akadálymentességi hibákat a blokkszerkesztőben, és egy kattintással kijavítja őket. Teljesen MI nélkül is működik. Az MI-javaslatok választhatók.",
 "Kristóf Varga, Balázs Csontos": "Varga Kristóf, Csontos Balázs",
 "https://github.com/bears-accessibility": "https://github.com/bears-accessibility",
-"If the picture is only decoration:": "Ha a kép csak díszítés:",
+"If the picture is only decoration:": "Ha a kép csak dekoratív:",
 "If you have checked this part yourself:": "Ha ezt a részt magad ellenőrizted:",
 "If the title of the post stands right above the link:": "Ha a bejegyzés címe közvetlenül a link fölött áll:",
 "If this is the real name of the file and visitors know it:": "Ha ez a fájl valódi neve, és a látogatók ismerik:",
@@ -1479,7 +1479,7 @@ HU.update({
 "A Classic gallery takes the text alternatives from the Media Library. Write them there, then check again.": "A klasszikus galéria a Médiatárból veszi az alternatív szövegeket. Ott írd be őket, majd ellenőrizd újra.",
 "Pictures in this gallery have no text alternative": "A galéria képeinek nincs alternatív szövege",
 "Pictures without text": "Szöveg nélküli képek",
-"Screen reader users learn nothing about these pictures. Decorative pictures need no text.": "A képernyőolvasót használók semmit sem tudnak meg ezekről a képekről. A díszítő képekhez nem kell szöveg.",
+"Screen reader users learn nothing about these pictures. Decorative pictures need no text.": "A képernyőolvasót használók semmit sem tudnak meg ezekről a képekről. A dekoratív képekhez nem kell szöveg.",
 "Keep it as a Custom HTML block: it looks the same, and BEARS can check and fix it. If you plan to turn the plugin on again, do that instead.": "Tartsd meg Egyéni HTML blokként: ugyanúgy néz ki, és a BEARS ellenőrizni és javítani tudja. Ha újra be akarod kapcsolni a bővítményt, inkább azt tedd.",
 "Keep it as HTML and check it": "Megtartás HTML-ként és ellenőrzés",
 "BEARS cannot check this block": "A BEARS nem tudja ellenőrizni ezt a blokkot",
@@ -1497,8 +1497,8 @@ HU.update({
 "The link does not say which post it opens": "A linkből nem derül ki, melyik bejegyzést nyitja meg",
 "In a list of posts, screen reader users hear the same link again and again.": "A bejegyzéslistában a képernyőolvasót használók újra meg újra ugyanazt a linket hallják.",
 "This paragraph is too long for the AI. Split it into shorter paragraphs first.": "Ez a bekezdés túl hosszú az MI-nek. Előbb oszd rövidebb bekezdésekre.",
-"Write what the picture shows, or mark it as decorative.": "Írd le, mit mutat a kép, vagy jelöld díszítőnek.",
-"A picture in the text is not described": "Egy szövegbe szúrt kép nincs leírva",
+"Write what the picture shows, or mark it as decorative.": "Írd le, mit mutat a kép, vagy jelöld dekoratívnak.",
+"A picture in the text is not described": "Egy szövegbe szúrt képnek nincs leírása",
 "A picture in the text has no text alternative": "Egy szövegbe szúrt képnek nincs alternatív szövege",
 "Screen readers skip it or read its file name, so its message is lost.": "A képernyőolvasó átugorja, vagy a fájlnevét olvassa fel, így elvész a mondanivalója.",
 "Screen reader users learn nothing about these pictures.": "A képernyőolvasót használók semmit sem tudnak meg ezekről a képekről.",

@@ -308,7 +308,7 @@ msgid "If the theme or a plugin creates this place on the published page:"
 msgstr "Ha ezt a helyet a téma vagy egy bővítmény hozza létre a kész oldalon:"
 
 msgid "If the color is only decoration:"
-msgstr "Ha a szín csak díszítés:"
+msgstr "Ha a szín csak dekoratív:"
 
 msgid "If the text is large and readable where it actually lies on the picture:"
 msgstr "Ha a szöveg nagy, és ott, ahol ténylegesen a képen fekszik, jól olvasható:"
@@ -344,7 +344,7 @@ msgid "If the text is written for experts and the technical terms are needed:"
 msgstr "Ha a szöveg szakmai közönségnek szól, és a szakkifejezésekre szükség van:"
 
 msgid "If the picture is only decoration:"
-msgstr "Ha a kép csak díszítés:"
+msgstr "Ha a kép csak dekoratív:"
 
 msgid "If you have checked this part yourself:"
 msgstr "Ha ezt a részt magad ellenőrizted:"
@@ -1280,7 +1280,7 @@ msgid "When is an image decorative?"
 msgstr "Mikor dekoratív egy kép?"
 
 msgid "When it gives no information and is only decoration: for example a background pattern, a divider, or a mood picture whose content the text next to it already tells. Then no description is needed and screen readers skip the image."
-msgstr "Ha nem hordoz információt, csak díszít: például háttérminta, elválasztó vonal, vagy hangulatkép, amelynek tartalmát a mellette lévő szöveg már elmondja. Ilyenkor nem kell leírás, és a képernyőolvasó átugorja a képet."
+msgstr "Ha nem hordoz információt, csak dekoratív: például háttérminta, elválasztó vonal, vagy hangulatkép, amelynek tartalmát a mellette lévő szöveg már elmondja. Ilyenkor nem kell leírás, és a képernyőolvasó átugorja a képet."
 
 msgid "AI suggests where the link goes, from its address and the page."
 msgstr "Az MI a link címe és az oldal alapján javasolja, hová visz a link."
@@ -1298,7 +1298,7 @@ msgid "Looking at the image and writing a description…"
 msgstr "A kép elemzése és a leírás megírása…"
 
 msgid "The AI is not sure. Now: the image only decorates, screen readers skip it."
-msgstr "Az MI nem biztos benne. Most így áll: a kép csak díszítés, a képernyőolvasó átugorja."
+msgstr "Az MI nem biztos benne. Most így áll: a kép csak dekoratív, a képernyőolvasó átugorja."
 
 msgid "The AI is not sure. Now: the image shows something the text does not say."
 msgstr "Az MI nem biztos benne. Most így áll: a kép olyat mutat, amit a szöveg nem mond el."
@@ -1307,7 +1307,7 @@ msgid "It gives information"
 msgstr "A kép információt ad"
 
 msgid "It is only decoration"
-msgstr "Ez csak díszítés"
+msgstr "Ez csak dekoratív"
 
 msgid "The site language is %1$s, but the text around the image is in %2$s. The suggestion was written in %1$s."
 msgstr "A webhely nyelve %1$s, de a kép körüli szöveg nyelve %2$s. A javaslat %1$s nyelven készült."
@@ -1370,7 +1370,7 @@ msgid "Screen readers cannot determine what is displayed in an image without alt
 msgstr "A képernyőolvasók alternatív szöveg nélkül nem tudják megállapítani, mi látható a képen. Az alternatív szöveg írja le a kép tartalmát és jelentését."
 
 msgid "If the background picture carries information, describe it. If it is only decoration, mark it as decorative."
-msgstr "Ha a háttérkép információt hordoz, írd le. Ha csak díszítés, jelöld dekoratívnak."
+msgstr "Ha a háttérkép információt hordoz, írd le. Ha nem, jelöld dekoratívnak."
 
 msgid "Screen reader users won't know where the link goes."
 msgstr "Aki képernyőolvasót használ, nem tudja meg, hová visz a link."
@@ -2399,7 +2399,7 @@ msgid "Pictures without text"
 msgstr "Szöveg nélküli képek"
 
 msgid "Screen reader users learn nothing about these pictures. Decorative pictures need no text."
-msgstr "A képernyőolvasót használók semmit sem tudnak meg ezekről a képekről. A díszítő képekhez nem kell szöveg."
+msgstr "A képernyőolvasót használók semmit sem tudnak meg ezekről a képekről. A dekoratív képekhez nem kell szöveg."
 
 msgid "AI suggests a name from the items of this menu."
 msgstr "Az MI a menüpontok alapján javasol nevet."
@@ -2815,10 +2815,10 @@ msgid "Decorative image"
 msgstr "Dekoratív kép"
 
 msgid "Write what the picture shows, or mark it as decorative."
-msgstr "Írd le, mit mutat a kép, vagy jelöld díszítőnek."
+msgstr "Írd le, mit mutat a kép, vagy jelöld dekoratívnak."
 
 msgid "A picture in the text is not described"
-msgstr "Egy szövegbe szúrt kép nincs leírva"
+msgstr "Egy szövegbe szúrt képnek nincs leírása"
 
 msgid "A picture in the text has no text alternative"
 msgstr "Egy szövegbe szúrt képnek nincs alternatív szövege"

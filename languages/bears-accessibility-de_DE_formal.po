@@ -38,7 +38,7 @@ msgid "The PDF could not be read."
 msgstr "Das PDF konnte nicht gelesen werden."
 
 msgid "This text is too long for the AI. Split it into shorter parts first."
-msgstr "Dieser Text ist zu lang für die KI. Teile ihn zuerst in kürzere Teile auf."
+msgstr "Dieser Text ist zu lang für die KI. Teile ihn zuerst in kürzere Abschnitte auf."
 
 msgid "An AI transcript can only be made of an audio file in the Media Library."
 msgstr "Ein KI-Transkript lässt sich nur aus einer Audiodatei in der Mediathek erstellen."
@@ -344,7 +344,7 @@ msgid "If the text is written for experts and the technical terms are needed:"
 msgstr "Wenn der Text für Fachleute geschrieben ist und die Fachbegriffe nötig sind:"
 
 msgid "If the picture is only decoration:"
-msgstr "Wenn das Bild nur zur Dekoration dient:"
+msgstr "Wenn das Bild nur Dekoration ist:"
 
 msgid "If you have checked this part yourself:"
 msgstr "Wenn du diesen Teil selbst geprüft hast:"
@@ -353,13 +353,13 @@ msgid "If the title of the post stands right above the link:"
 msgstr "Wenn der Titel des Beitrags direkt über dem Link steht:"
 
 msgid "If this is the real name of the file and visitors know it:"
-msgstr "Wenn das der echte Name der Datei ist und die Besucher ihn kennen:"
+msgstr "Wenn die Datei wirklich so heißt und Besucher den Namen kennen:"
 
 msgid "If the text next to it already names the file:"
-msgstr "Wenn der Text daneben die Datei schon benennt:"
+msgstr "Wenn aus dem Text daneben schon hervorgeht, um welche Datei es sich handelt:"
 
 msgid "If the text around the link makes clear where the symbol leads:"
-msgstr "Wenn der Text rund um den Link klar macht, wohin das Symbol führt:"
+msgstr "Wenn aus dem umgebenden Text hervorgeht, wohin der Link führt:"
 
 msgid "If the sentence makes clear where the link goes and the wording cannot be better:"
 msgstr "Wenn der Satz deutlich macht, wohin der Link führt, und sich die Formulierung nicht verbessern lässt:"
@@ -464,7 +464,7 @@ msgid "More to do (%d)"
 msgstr "Weitere Aufgaben (%d)"
 
 msgid "This is part of a synced pattern. Fix it in the pattern, and it is fixed everywhere the pattern is used."
-msgstr "Das ist Teil einer synchronisierten Vorlage. Behebe es in der Vorlage, dann ist es überall behoben, wo die Vorlage verwendet wird."
+msgstr "Dieser Inhalt gehört zu einer synchronisierten Vorlage. Wenn du das Problem in der Vorlage behebst, ist es überall behoben, wo sie verwendet wird."
 
 msgid "Edit the pattern"
 msgstr "Vorlage bearbeiten"
@@ -1121,7 +1121,7 @@ msgid "Webpages should only have a single H1, which is automatically used by the
 msgstr "Eine Webseite sollte nur eine H1 haben. Diese wird automatisch für den Seitentitel verwendet. Die erste Überschrift in deinem Inhalt sollte eine H2 sein."
 
 msgid "This page already has a main (H1) heading"
-msgstr "Diese Seite hat schon eine Hauptüberschrift (H1)"
+msgstr "Diese Seite hat bereits eine Hauptüberschrift (H1)"
 
 msgid "Suggested text alternative:"
 msgstr "Vorgeschlagener Alternativtext:"
@@ -1145,7 +1145,7 @@ msgid "The text alternative says nothing about the image"
 msgstr "Der Alternativtext beschreibt das Bild nicht"
 
 msgid "Screen reader users get wrong information about the image."
-msgstr "Screenreader-Nutzer erhalten falsche Informationen über das Bild."
+msgstr "Screenreader-Benutzer erhalten falsche Informationen über das Bild."
 
 msgid "Screen reader users hear this text instead of seeing the image."
 msgstr "Wer einen Screenreader nutzt, hört diesen Text, statt das Bild zu sehen."
@@ -1442,7 +1442,7 @@ msgid "This heading is H%1$d, but under the page title comes H%2$d."
 msgstr "Diese Überschrift ist eine H%1$d. Auf den Seitentitel sollte aber eine H%2$d folgen."
 
 msgid "Change only this one"
-msgstr "Nur diese ändern"
+msgstr "Nur diese Überschrift ändern"
 
 msgid "Change to H%d"
 msgstr "In H%d ändern"
@@ -1455,8 +1455,8 @@ msgstr "Sehende Benutzer überfliegen Webseiten und achten auf große oder fette
 
 msgid "The %d heading after it that belongs to it moves up too."
 msgid_plural "The %d headings after it that belong to it move up too."
-msgstr[0] "Auch die %d dazugehörige Überschrift danach rückt mit nach oben."
-msgstr[1] "Auch die %d dazugehörigen Überschriften danach rücken mit nach oben."
+msgstr[0] "%d weitere Überschrift in diesem Abschnitt wird ebenfalls höhergestuft."
+msgstr[1] "%d weitere Überschriften in diesem Abschnitt werden ebenfalls höhergestuft."
 
 msgid "Does the picture show something that is not said aloud (text on screen, actions, places)? Write it here:"
 msgstr "Ist im Bild etwas zu sehen, das nicht gesagt wird (eingeblendeter Text, Handlungen, Orte)? Beschreibe es hier:"
@@ -1827,7 +1827,7 @@ msgid "Choose a captions file first."
 msgstr "Wähle zuerst eine Untertiteldatei."
 
 msgid "A Media & Text block cannot hold captions. Move the video into a Video block next to the same text, then add captions to it."
-msgstr "Ein „Medien und Text“-Block kann keine Untertitel enthalten. Verschiebe das Video in einen Video-Block neben demselben Text und füge ihm dann Untertitel hinzu."
+msgstr "Im Block „Medien und Text“ sind keine Untertitel möglich. Verschiebe das Video in einen Video-Block neben demselben Text und füge dann Untertitel hinzu."
 
 msgid "Move it into a Video block"
 msgstr "In einen Video-Block verschieben"
@@ -1907,22 +1907,22 @@ msgid "Screen readers announce it only as “link”, without saying where it go
 msgstr "Screenreader sagen nur „Link“ an, aber nicht, wohin er führt."
 
 msgid "The link text is only a symbol"
-msgstr "Der Linktext ist nur ein Symbol"
+msgstr "Der Linktext besteht nur aus Sonderzeichen"
 
 msgid "Screen readers read the symbol's name, or nothing, not where the link goes."
-msgstr "Screenreader lesen den Namen des Symbols oder gar nichts vor, nicht aber, wohin der Link führt."
+msgstr "Screenreader lesen nur den Namen des Zeichens vor oder gar nichts. Wohin der Link führt, bleibt unklar."
 
 msgid "This file has no name"
 msgstr "Diese Datei hat keinen Namen"
 
 msgid "Visitors only see a “Download” button, without knowing which file it is."
-msgstr "Besucher sehen nur einen „Herunterladen“-Button, ohne zu wissen, um welche Datei es sich handelt."
+msgstr "Besucher sehen nur den Button „Herunterladen“ und wissen nicht, um welche Datei es sich handelt."
 
 msgid "The link text is a file name"
 msgstr "Der Linktext ist ein Dateiname"
 
 msgid "A file name often says little, and screen readers read out its symbols."
-msgstr "Ein Dateiname sagt oft wenig, und Screenreader lesen seine Sonderzeichen mit vor."
+msgstr "Ein Dateiname ist oft wenig aussagekräftig, und Screenreader lesen auch die Sonderzeichen darin vor."
 
 msgid "The link text is a web address"
 msgstr "Der Linktext ist eine Webadresse"
@@ -1976,7 +1976,7 @@ msgid "A new link text alone would repeat the sentence. Rewrite the sentence so 
 msgstr "Ein neuer Linktext allein würde nur wiederholen, was schon im Satz steht. Formuliere den Satz so um, dass am Link selbst zu erkennen ist, wohin er führt:"
 
 msgid "BEARS cannot replace this sentence without losing text or formatting. Edit it in the editor as shown above."
-msgstr "BEARS kann diesen Satz nicht ersetzen, ohne Text oder Formatierung zu verlieren. Bearbeite ihn im Editor wie oben gezeigt."
+msgstr "BEARS kann diesen Satz nicht ersetzen, ohne dass Text oder Formatierungen verloren gehen. Ändere ihn im Editor wie oben gezeigt."
 
 msgid "It replaces this sentence: %s"
 msgstr "Dieser Satz wird ersetzt: %s"
@@ -2021,7 +2021,7 @@ msgid "The AI suggested “%s”, but those words are already in the sentence, s
 msgstr "Die KI hat „%s“ vorgeschlagen, aber diese Wörter stehen schon im Satz und würden sich wiederholen. Lass den Satz von der KI umformulieren oder gib einen eigenen Linktext ein."
 
 msgid "The link is a picture: your text becomes its alternative text."
-msgstr "Der Link ist ein Bild: Dein Text wird sein Alternativtext."
+msgstr "Der Link besteht aus einem Bild. Dein Text wird als Alternativtext des Bildes verwendet."
 
 msgid "Type the new link text:"
 msgstr "Gib den neuen Linktext ein:"
@@ -2267,7 +2267,7 @@ msgid "The text could not be saved to the Media Library."
 msgstr "Der Text konnte nicht in der Mediathek gespeichert werden."
 
 msgid "AI looks at the picture and writes a short description."
-msgstr "Die KI sieht sich das Bild an und schreibt eine kurze Beschreibung."
+msgstr "Die KI wertet das Bild aus und erstellt eine kurze Beschreibung."
 
 msgid "Review or edit the suggested text before saving it."
 msgstr "Prüfe oder bearbeite den Vorschlag, bevor du ihn speicherst."
@@ -2276,16 +2276,16 @@ msgid "Describe the picture with AI"
 msgstr "Bild mit KI beschreiben"
 
 msgid "Looking at the picture…"
-msgstr "Das Bild wird angesehen…"
+msgstr "Bild wird ausgewertet …"
 
 msgid "It is saved to the Media Library, so it is used wherever this picture appears."
-msgstr "Er wird in der Mediathek gespeichert und gilt überall, wo dieses Bild erscheint."
+msgstr "Der Text wird in der Mediathek gespeichert und überall verwendet, wo dieses Bild erscheint."
 
 msgid "Save the text"
 msgstr "Text speichern"
 
 msgid "Themes show it above the post and in lists of posts. Screen reader users learn nothing about it."
-msgstr "Themes zeigen es über dem Beitrag und in Beitragslisten. Screenreader-Nutzer erfahren nichts darüber."
+msgstr "Themes zeigen es über dem Beitrag und in Beitragslisten an. Screenreader-Benutzer erfahren nicht, was darauf zu sehen ist."
 
 msgid "Enter the web address the button should take visitors to:"
 msgstr "Gib die Webadresse ein, die der Button öffnen soll:"
@@ -2387,7 +2387,7 @@ msgid "The page language is announced to screen readers and is also the language
 msgstr "Die Seitensprache wird an Screenreader übermittelt. In dieser Sprache werden auch die Alternativtexte erstellt. Prüfe die Sprache unter Einstellungen → Allgemein → Sprache der Website oder die Beitragssprache in deinem Mehrsprachigkeits-Plugin."
 
 msgid "A Classic gallery takes the text alternatives from the Media Library. Write them there, then check again."
-msgstr "Eine Classic-Galerie übernimmt die Alternativtexte aus der Mediathek. Trage sie dort ein und prüfe dann erneut."
+msgstr "Eine Galerie im Block „Klassisch“ übernimmt die Alternativtexte aus der Mediathek. Trage sie dort ein und prüfe dann erneut."
 
 msgid "Check again"
 msgstr "Erneut prüfen"
@@ -2396,10 +2396,10 @@ msgid "Pictures in this gallery have no text alternative"
 msgstr "Bilder in dieser Galerie haben keinen Alternativtext"
 
 msgid "Pictures without text"
-msgstr "Bilder ohne Text"
+msgstr "Bilder ohne Alternativtext"
 
 msgid "Screen reader users learn nothing about these pictures. Decorative pictures need no text."
-msgstr "Screenreader-Nutzer erfahren nichts über diese Bilder. Dekorative Bilder brauchen keinen Text."
+msgstr "Screenreader-Benutzer erfahren nicht, was auf diesen Bildern zu sehen ist. Dekorative Bilder brauchen keinen Alternativtext."
 
 msgid "AI suggests a name from the items of this menu."
 msgstr "Die KI schlägt anhand der Menüeinträge einen Namen vor."
@@ -2513,7 +2513,7 @@ msgid "PDFs are often hard to use with a screen reader and on a phone. Text on t
 msgstr "PDFs sind mit einem Screenreader und auf dem Smartphone oft schwer zu nutzen. Text auf der Seite ist für alle zugänglich."
 
 msgid "Keep it as a Custom HTML block: it looks the same, and BEARS can check and fix it. If you plan to turn the plugin on again, do that instead."
-msgstr "Behalte ihn als „Individuelles HTML“-Block: Er sieht gleich aus, und BEARS kann ihn prüfen und reparieren. Wenn du das Plugin wieder aktivieren willst, tu stattdessen das."
+msgstr "Behalte den Inhalt als Block „Individuelles HTML“. Das Aussehen ändert sich dabei nicht, und BEARS kann den Block prüfen und Probleme beheben. Wenn du das Plugin wieder verwenden möchtest, aktiviere es stattdessen."
 
 msgid "Keep it as HTML and check it"
 msgstr "Als HTML behalten und prüfen"
@@ -2525,7 +2525,7 @@ msgid "Block"
 msgstr "Block"
 
 msgid "Its plugin is not active. The page still shows it, with whatever accessibility problems it has."
-msgstr "Sein Plugin ist nicht aktiv. Die Seite zeigt ihn trotzdem an, mit allen Barrierefreiheitsproblemen, die er hat."
+msgstr "Das zugehörige Plugin ist nicht aktiv. Die Seite zeigt den Block trotzdem an, auch wenn er Probleme mit der Barrierefreiheit hat."
 
 msgid "Choose a readable size:"
 msgstr "Wähle eine gut lesbare Größe:"
@@ -2573,10 +2573,10 @@ msgid "Nothing on this page has the name the link “%s” points to, so activat
 msgstr "Das Ziel des Links „%s“ gibt es auf dieser Seite nicht. Deshalb passiert beim Anklicken nichts."
 
 msgid "This one gets the name “%s”. Links to the first place keep working."
-msgstr "Diese Stelle bekommt den Namen „%s“. Links zur ersten Stelle funktionieren weiter."
+msgstr "Diese Stelle bekommt den Namen „%s“. Links zur ersten Stelle funktionieren weiterhin."
 
 msgid "Give it its own name"
-msgstr "Eigenen Namen geben"
+msgstr "Eigenen Namen vergeben"
 
 msgid "Two places have the same anchor name"
 msgstr "Zwei Stellen haben denselben Ankernamen"
@@ -2585,7 +2585,7 @@ msgid "HTML anchor"
 msgstr "HTML-Anker"
 
 msgid "A link to this name always goes to the first place, so the second one cannot be reached."
-msgstr "Ein Link mit diesem Namen führt immer zur ersten Stelle, die zweite ist also nicht erreichbar."
+msgstr "Ein Link zu diesem Anker führt immer zur ersten Stelle. Die zweite ist dadurch nicht erreichbar."
 
 msgid "Some words here have too little contrast with their background."
 msgstr "Einige Wörter hier heben sich zu wenig vom Hintergrund ab."
@@ -2630,16 +2630,16 @@ msgid "Screen readers announce it only as “button”, so visitors don't know w
 msgstr "Screenreader sagen nur „Schalter“ an, sodass Besucher nicht wissen, was damit geöffnet wird."
 
 msgid "A Read More block shows the same words, and screen readers also hear the title of the post."
-msgstr "Ein „Weiterlesen“-Block zeigt dieselben Wörter, und Screenreader lesen zusätzlich den Beitragstitel vor."
+msgstr "Der Block „Weiterlesen“ zeigt denselben Text an, und Screenreader lesen zusätzlich den Beitragstitel vor."
 
 msgid "Use a Read More block instead"
-msgstr "Stattdessen einen „Weiterlesen“-Block verwenden"
+msgstr "Stattdessen den Block „Weiterlesen“ verwenden"
 
 msgid "The link does not say which post it opens"
-msgstr "Der Link sagt nicht, welchen Beitrag er öffnet"
+msgstr "Bei diesem Link ist unklar, welchen Beitrag er öffnet"
 
 msgid "In a list of posts, screen reader users hear the same link again and again."
-msgstr "In einer Beitragsliste hören Screenreader-Nutzer immer wieder denselben Link."
+msgstr "In einer Beitragsliste hören Screenreader-Benutzer immer wieder denselben Linktext."
 
 msgid "possible split"
 msgstr "mögliche Trennstelle"
@@ -2815,16 +2815,16 @@ msgid "Decorative image"
 msgstr "Dekoratives Bild"
 
 msgid "Write what the picture shows, or mark it as decorative."
-msgstr "Schreibe, was das Bild zeigt, oder markiere es als dekorativ."
+msgstr "Beschreibe, was das Bild zeigt, oder markiere es als dekorativ."
 
 msgid "A picture in the text is not described"
-msgstr "Ein Bild im Text ist nicht beschrieben"
+msgstr "Ein Bild im Text hat keine Beschreibung"
 
 msgid "A picture in the text has no text alternative"
 msgstr "Ein Bild im Text hat keinen Alternativtext"
 
 msgid "Screen readers skip it or read its file name, so its message is lost."
-msgstr "Screenreader überspringen es oder lesen seinen Dateinamen vor, so geht seine Aussage verloren."
+msgstr "Screenreader überspringen es oder lesen seinen Dateinamen vor. Dadurch geht die Information verloren."
 
 msgid "Heading levels show the structure of the page, like a table of contents: H2 is a main section, H3 is part of an H2 section, H4 is part of an H3."
 msgstr "Überschriftenebenen zeigen die Gliederung der Seite wie ein Inhaltsverzeichnis: H2 ist ein Hauptabschnitt, H3 ein Teil eines H2-Abschnitts, H4 ein Teil eines H3-Abschnitts."
@@ -2974,7 +2974,7 @@ msgid "Screen reader users hear only \"frame\" and don't know what it is."
 msgstr "Screenreader-Benutzer hören nur „Rahmen“ und wissen nicht, worum es sich handelt."
 
 msgid "Screen reader users learn nothing about these pictures."
-msgstr "Screenreader-Nutzer erfahren nichts über diese Bilder."
+msgstr "Screenreader-Benutzer erfahren nicht, was auf diesen Bildern zu sehen ist."
 
 msgid "This media plays sound by itself"
 msgstr "Der Ton dieser Mediendatei startet automatisch"
@@ -3034,10 +3034,10 @@ msgid "Many readers struggle with long sentences and difficult words."
 msgstr "Viele Leser tun sich mit langen Sätzen und schwierigen Wörtern schwer."
 
 msgid "Its problems stay on the page unnoticed."
-msgstr "Seine Probleme bleiben unbemerkt auf der Seite."
+msgstr "Probleme in diesem Block bleiben unbemerkt."
 
 msgid "Screen reader users hear the same link again and again."
-msgstr "Screenreader-Nutzer hören immer wieder denselben Link."
+msgstr "Screenreader-Benutzer hören immer wieder denselben Linktext."
 
 msgid "Screen reader users often hear only the menu item text."
 msgstr "Wer einen Screenreader nutzt, hört oft nur den Text des Menüeintrags."
@@ -3085,7 +3085,7 @@ msgid "Visitors activate it and nothing happens."
 msgstr "Beim Anklicken passiert nichts."
 
 msgid "Links can only reach the first one."
-msgstr "Links erreichen nur die erste Stelle."
+msgstr "Links führen nur zur ersten Stelle."
 
 msgid "Only color marks some words"
 msgstr "Manche Wörter sind nur durch Farbe gekennzeichnet"
@@ -3118,7 +3118,7 @@ msgid "This block is locked, so BEARS did not change it. Unlock it in the editor
 msgstr "Dieser Block ist gesperrt, deshalb hat BEARS ihn nicht geändert. Entsperre ihn im Editor und versuche es erneut."
 
 msgid "This is part of a synced pattern. Change it in the pattern."
-msgstr "Das ist Teil einer synchronisierten Vorlage. Ändere es in der Vorlage."
+msgstr "Dieser Inhalt gehört zu einer synchronisierten Vorlage. Ändere ihn in der Vorlage."
 
 msgid "This is a footnote. Change it in the Footnotes block."
 msgstr "Das ist eine Fußnote. Ändere sie im Fußnoten-Block."
