@@ -4,7 +4,7 @@ Tags: accessibility, wcag, alt text, block editor, ai
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,6 +143,9 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.8.3 =
+* Fixed: translate.wordpress.org can read all texts of the plugin.
 
 = 1.8.2 =
 * Classic blocks are checked element by element, like Custom HTML: pictures, headings, links, tables, lists, colors, media that plays by itself and galleries. Fixes are made in the Classic content.

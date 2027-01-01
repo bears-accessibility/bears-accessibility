@@ -9,9 +9,14 @@ const attribute = (code, name) => {
 
 const codes = (html, tags) => String(html || "").match(new RegExp(`\\[(?:${tags})\\b[^\\]]*\\]`, "gi")) || [];
 
-/** [audio] / [video] shortcodes that start by themselves, with sound. */
+/**
+ * [audio] / [video] shortcodes that start by themselves, with sound.
+ *
+ * Array.from, not spread: the older JavaScript reader of "wp i18n make-pot"
+ * cannot parse the minified spread and then skips every string of the build.
+ */
 export const autoplayShortcodes = (html) =>
-  [...new Set(codes(html, "audio|video"))].filter(
+  Array.from(new Set(codes(html, "audio|video"))).filter(
     (code) => truthy(attribute(code, "autoplay")) && !(/^\[video/i.test(code) && truthy(attribute(code, "muted"))),
   );
 
