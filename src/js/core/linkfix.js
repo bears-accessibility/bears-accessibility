@@ -10,6 +10,7 @@
  * so `repeatsSentence()` warns about that, with or without AI.
  */
 import { normalizeWs, parseHtml, setAtPath, toHtml } from "./text";
+import { HIDDEN, sentenceEnds } from "./sentences";
 import { GENERIC_LINK_TEXTS, normalizeLinkText } from "./links";
 
 const getAtPath = (attributes, path) =>
@@ -65,21 +66,41 @@ export const repeatsSentence = (link, newText) => {
 /** Rough language-neutral stem: the first ~70 % of the word, at least 4 letters. */
 export const stem = (word) => word.slice(0, Math.max(4, Math.ceil(word.length * 0.7)));
 
+const visible = (text) => text.split(HIDDEN).join("");
+
 /** Keep previews short: the sentence(s) around the link, at most ~`max` chars. */
-const clip = (before, after, max = 70) => [
-  before.length > max ? `…${before.slice(-max).replace(/^\S*\s/, "")}` : before,
-  after.length > max ? `${after.slice(0, max).replace(/\s\S*$/, "")}…` : after,
-];
+const clip = (before, after, max = 70) =>
+  [
+    before.length > max ? `…${before.slice(-max).replace(/^\S*\s/, "")}` : before,
+    after.length > max ? `${after.slice(0, max).replace(/\s\S*$/, "")}…` : after,
+  ].map(visible);
+
+/** Where the line of the link starts in `before` and ends in `after`. */
+const lineBounds = (link) => ({
+  from: (link.breaksBefore || []).slice(-1)[0] || 0,
+  to: (link.breaksAfter || [])[0] ?? (link.after || "").length,
+});
+
+/** `text` with `mark` at the line breaks, so lines do not read as one. */
+const withBreaks = (text, breaks, mark) =>
+  [...(breaks || [])].reverse().reduce(
+    (t, i) => (i <= t.length ? `${t.slice(0, i).replace(/\s+$/, "")}${mark}${t.slice(i).replace(/^\s+/, "")}` : t),
+    text,
+  );
 
 /** Preview of "replace": { before, link, after } plain-text parts. */
 export const previewReplace = (link, newText) => {
-  const [before, after] = clip(link.before || "", link.after || "");
+  const { from, to } = lineBounds(link);
+  const [before, after] = clip((link.before || "").slice(from).replace(/^\s+/, ""), (link.after || "").slice(0, to));
   return { before, link: newText, after };
 };
 
 /** Preview of "relink": the anchor words become the link, the old text disappears. */
 export const previewRelink = (link, anchor) => {
-  const text = textWithoutLink(link);
+  const text = textWithoutLink({
+    before: withBreaks(link.before || "", link.breaksBefore, " "),
+    after: withBreaks(link.after || "", link.breaksAfter, " "),
+  });
   const i = text.indexOf(normalizeWs(anchor));
   if (i < 0) return null;
   const [before, after] = clip(text.slice(0, i), text.slice(i + normalizeWs(anchor).length));
@@ -88,7 +109,7 @@ export const previewRelink = (link, anchor) => {
 
 /** Is `anchor` usable: present in the text outside the link, not empty, not the link itself? */
 export const canRelink = (link, anchor) =>
-  link.kind !== "button" &&
+  link.kind === "richtext" &&
   !!normalizeWs(anchor) &&
   normalizeWs(anchor).toLowerCase() !== normalizeWs(link.text).toLowerCase() &&
   textWithoutLink(link).includes(normalizeWs(anchor));
@@ -172,10 +193,13 @@ export const relinkWords = (block, link, anchor) => {
   return setAtPath(block.attributes, link.path, body.innerHTML);
 };
 
-/** Paragraph text with the link marked as [[text]] – what the AI sees. */
-export const markedContext = (link, max = 260) => {
-  const before = link.before || "";
-  const after = link.after || "";
+/** How much of the text on each side of a link the AI sees. */
+export const CONTEXT_MAX = 600;
+
+/** Paragraph text with the link marked as [[text]] – what the AI sees. "⏎" is a line break. */
+export const markedContext = (link, max = CONTEXT_MAX) => {
+  const before = visible(withBreaks(link.before || "", link.breaksBefore, " ⏎ "));
+  const after = visible(withBreaks(link.after || "", link.breaksAfter, " ⏎ "));
   const b = before.length > max ? `…${before.slice(-max)}` : before;
   const a = after.length > max ? `${after.slice(0, max)}…` : after;
   return `${b}[[${link.text}]]${a}`;
@@ -183,14 +207,12 @@ export const markedContext = (link, max = 260) => {
 
 /* ---------- rewrite: the AI rewrites the sentence that contains the link ---------- */
 
-// A period after a digit is an ordinal or a date in many languages ("1.", "december 7."), not a sentence end.
-const SENTENCE_END = /(?<!\d)[.!?…](?=\s|$)/g;
 const ENUMERATOR = /^(\d+\.|[a-z]\)|[-–•*])\s+/i;
 
 /** The original sentence that contains the link (plain text). */
-const originalSentence = (link) => {
+export const originalSentence = (link) => {
   const { start, end } = sentenceBounds(link);
-  return `${(link.before || "").slice(start)}${link.text}${(link.after || "").slice(0, end)}`;
+  return visible(`${(link.before || "").slice(start)}${link.text}${(link.after || "").slice(0, end)}`);
 };
 
 /** Keep a list number such as "1. " if the AI dropped it from the rewrite. */
@@ -202,19 +224,25 @@ const withEnumerator = (link, rewrite) => {
 
 /**
  * Where the sentence containing the link starts (index in `before`) and ends
- * (exclusive index in `after`).
+ * (exclusive index in `after`). A sentence stays on its own line.
  */
 export const sentenceBounds = (link) => {
   const before = link.before || "";
   const after = link.after || "";
-  let start = 0;
-  for (const m of before.matchAll(SENTENCE_END)) start = m.index + 1;
-  while (/\s/.test(before[start] || "")) start++;
-  SENTENCE_END.lastIndex = 0;
-  const m = SENTENCE_END.exec(after);
-  SENTENCE_END.lastIndex = 0;
-  const end = m ? m.index + 1 : after.length;
+  // "Link" stands in for the link itself.
+  let start = sentenceEnds(`${before}Link`).filter((i) => i <= before.length).pop() || 0;
+  start = Math.max(start, lineBounds(link).from);
+  while (/[\s\u2063]/.test(before[start] || "")) start++;
+  const first = sentenceEnds(`Link${after}`).find((i) => i > 4);
+  let end = Math.min(first ? first - 4 : after.length, lineBounds(link).to);
+  while (end > 0 && /\s/.test(after[end - 1])) end--;
   return { start, end };
+};
+
+/** Did the AI see the whole sentence? Only then can it be replaced. */
+const seenByAi = (link) => {
+  const { start, end } = sentenceBounds(link);
+  return (link.before || "").length - start <= CONTEXT_MAX - 20 && end <= CONTEXT_MAX - 20;
 };
 
 /**
@@ -240,9 +268,10 @@ export const previewRewrite = (link, rewrite) => {
   const parts = parseRewrite(withEnumerator(link, rewrite), link.text);
   if (!parts) return null;
   const { start, end } = sentenceBounds(link);
+  const { from, to } = lineBounds(link);
   const [before, after] = clip(
-    (link.before || "").slice(0, start) + parts.pre,
-    parts.post + (link.after || "").slice(end),
+    ((link.before || "").slice(from, start) + parts.pre).replace(/^\s+/, ""),
+    parts.post + (link.after || "").slice(end, to),
   );
   return { before, link: parts.link, after };
 };
@@ -257,7 +286,10 @@ const FORMATTING_TAGS = new Set(["STRONG", "B", "EM", "I", "U", "MARK", "S", "SM
 
 export const rewriteSentence = (block, link, rewrite) => {
   const parts = parseRewrite(withEnumerator(link, rewrite), link.text);
-  if (!parts || link.kind === "button") return null;
+  if (!parts || link.kind !== "richtext" || !seenByAi(link)) return null;
+  // A "rewrite" that is much shorter than the sentence would lose text.
+  const written = `${parts.pre}${parts.link}${parts.post}`.length;
+  if (written < 0.6 * (originalSentence(link).length - link.text.length)) return null;
   const html = toHtml(getAtPath(block.attributes, link.path));
   const body = parseHtml(html);
   const doc = body.ownerDocument;
@@ -267,18 +299,24 @@ export const rewriteSentence = (block, link, rewrite) => {
   // Whitespace-collapsed text of the whole rich text, mapped back to DOM positions.
   const walker = doc.createTreeWalker(body, 4 /* SHOW_TEXT */);
   const map = [];
+  const flat = [];
+  let linkEnd = -1;
   let lastWasSpace = true;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     for (let i = 0; i < node.nodeValue.length; i++) {
-      const isSpace = /[\s ]/.test(node.nodeValue[i]);
+      const isSpace = /[\s\u00a0]/.test(node.nodeValue[i]);
       if (isSpace && lastWasSpace) continue;
+      if (!isSpace && a.contains(node)) linkEnd = map.length;
       map.push([node, i]);
+      flat.push(isSpace ? " " : node.nodeValue[i]);
       lastWasSpace = isSpace;
     }
   }
   const { start, end } = sentenceBounds(link);
   const from = start;
-  const to = (link.before || "").length + normalizeWs(link.text).length + end - 1;
+  // A space at the end of the link is not part of `after`.
+  const skip = flat[linkEnd + 1] === " " && !/^\s/.test(link.after || "") ? 1 : 0;
+  const to = linkEnd + skip + end;
   if (!map[from] || !map[to]) return null;
 
   const range = doc.createRange();

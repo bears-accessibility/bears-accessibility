@@ -8,7 +8,7 @@ import { getFreshResult } from "../audit/store";
 import { headingHash } from "../audit/collectors";
 import ReviewedButton from "../ReviewedButton";
 import { isReviewed } from "../core/reviewed";
-import { useBlockActions } from "../core/blockActions";
+import { carriedAttributes, useBlockActions } from "../core/blockActions";
 
 const FixComponent = ({ block, iframeBody }) => {
   const { replaceBlock } = useBlockActions();
@@ -23,13 +23,12 @@ const FixComponent = ({ block, iframeBody }) => {
       <ApplyButton
         label={__("Make it a paragraph", "bears-accessibility")}
         onClick={() => {
-          replaceBlock(
-            block.clientId,
-            createBlock("core/paragraph", {
-              content: block.attributes.content,
-            }),
-          );
           HighlightBlock(block, iframeBody, false);
+          return replaceBlock(
+            block.clientId,
+            createBlock("core/paragraph", { ...carriedAttributes(block.attributes), content: block.attributes.content }),
+            { keepAttributes: true },
+          );
         }}
       />
       <ReviewedButton block={block} iframeBody={iframeBody} ruleId="HeadingLength" />

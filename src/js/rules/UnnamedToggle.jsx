@@ -1,6 +1,7 @@
 /**
  * An accordion heading or a tab without a title: the published page has a
- * button without a name (WCAG 4.1.2, A).
+ * button without a name (WCAG 4.1.2, A). A Details block without a summary is
+ * only called "Details" (WCAG 2.4.6).
  */
 import { useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
@@ -14,11 +15,11 @@ import { toPlainText, truncate } from "../core/text";
 import { escapeHTML } from "@wordpress/escape-html";
 import { useBlockActions } from "../core/blockActions";
 
-const ATTRIBUTE = { "core/accordion-heading": "title", "core/tab-panel": "label" };
+const ATTRIBUTE = { "core/accordion-heading": "title", "core/tab-panel": "label", "core/details": "summary" };
 
 /** The texts inside the section or tab, in reading order. */
 const panelTexts = (block, doc) => {
-  const panel = block.name === "core/tab-panel"
+  const panel = block.name === "core/tab-panel" || block.name === "core/details"
     ? block
     : doc.parentOf(block)?.innerBlocks?.find((b) => b.name === "core/accordion-panel");
   const all = (blocks) => (blocks || []).flatMap((b) => [doc.textOf(b), ...all(b.innerBlocks)]);
@@ -65,12 +66,19 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
 const UnnamedToggle = (block, iframeBody, ctx) => {
   const key = ATTRIBUTE[block.name];
   if (!key || toPlainText(block.attributes?.[key]).trim()) return null;
-  const tab = block.name === "core/tab-panel";
+  const details = block.name === "core/details";
+  const title = {
+    "core/tab-panel": __("This tab has no title", "bears-accessibility"),
+    "core/accordion-heading": __("This accordion section has no title", "bears-accessibility"),
+    "core/details": __("This Details block has no title", "bears-accessibility"),
+  }[block.name];
   return {
-    severity: SEVERITY.ERROR,
-    title: tab ? __("This tab has no title", "bears-accessibility") : __("This accordion section has no title", "bears-accessibility"),
+    severity: details ? SEVERITY.WARNING : SEVERITY.ERROR,
+    title,
     what: "",
-    why: __("Screen readers announce it only as “button”, so visitors don't know what it opens.", "bears-accessibility"),
+    why: details
+      ? __("Visitors see and hear only “Details”, so they don't know what it opens.", "bears-accessibility")
+      : __("Screen readers announce it only as “button”, so visitors don't know what it opens.", "bears-accessibility"),
     fixComponent: <FixComponent block={block} iframeBody={iframeBody} ctx={ctx} />,
     block,
   };

@@ -28,7 +28,7 @@ final class Alt_Text_Task extends Task {
 	}
 
 	public function version(): string {
-		return '10'; // text_intro / text_outro around the list or table
+		return '11'; // long texts in pictures are kept whole
 	}
 
 	public function is_vision(): bool {
@@ -178,7 +178,7 @@ TXT;
 	/** Like text(), but keeps line breaks (one fact per line in long descriptions). */
 	private static function multiline( $value, int $max ): string {
 		$lines = preg_split( '/\R+/u', (string) $value );
-		$lines = array_filter( array_map( static function ( $l ) { return self::text( $l, 500 ); }, $lines ) );
+		$lines = array_filter( array_map( static function ( $l ) { return self::text( $l, 2000 ); }, $lines ) );
 		return mb_substr( implode( "\n", $lines ), 0, $max );
 	}
 
@@ -189,15 +189,15 @@ TXT;
 	private static function text_structure( array $output ): ?array {
 		$kind  = in_array( $output['text_kind'] ?? '', array( 'table', 'list', 'paragraphs' ), true ) ? $output['text_kind'] : '';
 		$clean = static function ( $key, $max ) use ( $output ) {
-			return array_values( array_filter( array_map( static function ( $l ) { return self::text( $l, 500 ); }, array_slice( (array) ( $output[ $key ] ?? array() ), 0, $max ) ) ) );
+			return array_values( array_filter( array_map( static function ( $l ) { return self::text( $l, 2000 ); }, array_slice( (array) ( $output[ $key ] ?? array() ), 0, $max ) ) ) );
 		};
-		$lines = $clean( 'text_lines', 40 );
-		$intro = $clean( 'text_intro', 10 );
-		$outro = $clean( 'text_outro', 10 );
+		$lines = $clean( 'text_lines', 300 );
+		$intro = $clean( 'text_intro', 40 );
+		$outro = $clean( 'text_outro', 40 );
 		$rows  = array();
 		if ( 'table' === $kind ) {
-			foreach ( array_slice( (array) ( $output['text_rows'] ?? array() ), 0, 40 ) as $row ) {
-				$cells = array_map( static function ( $c ) { return self::text( $c, 200 ); }, array_slice( (array) $row, 0, 8 ) );
+			foreach ( array_slice( (array) ( $output['text_rows'] ?? array() ), 0, 300 ) as $row ) {
+				$cells = array_map( static function ( $c ) { return self::text( $c, 600 ); }, array_slice( (array) $row, 0, 16 ) );
 				if ( array_filter( $cells ) ) {
 					$rows[] = $cells;
 				}
@@ -243,7 +243,7 @@ TXT;
 
 		// Image of text: models often put ALL the text into the alt. Never drop text:
 		// move it to the long description and keep a short summary as the alt.
-		$long_text   = $long ? self::multiline( $output['long_description'] ?? '', 3000 ) : '';
+		$long_text   = $long ? self::multiline( $output['long_description'] ?? '', 20000 ) : '';
 		$long_needed = $long && ! empty( $output['long_description_needed'] );
 		if ( 'text' === $role && mb_strlen( $alt ) > self::MAX_ALT ) {
 			if ( '' === $long_text || mb_strlen( $long_text ) < mb_strlen( $alt ) ) {

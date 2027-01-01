@@ -6,7 +6,13 @@ import { __, _n, sprintf } from "@wordpress/i18n";
 import SeverityIcon from "./SeverityIcon";
 import SaveReminder from "./SaveReminder";
 
-const AllClear = ({ fixed, dismissed }) => (
+const AllClear = ({ fixed, dismissed, empty }) => empty ? (
+  <div className="bears-all-clear">
+    <h3 className="bears-all-clear__title">{__("Nothing to check yet", "bears-accessibility")}</h3>
+    <p className="bears-all-clear__lead">{__("BEARS checks the accessibility of this content while you edit.", "bears-accessibility")}</p>
+    <SaveReminder />
+  </div>
+) : (
   <div className="bears-all-clear">
     <span className="bears-all-clear__icon" aria-hidden="true">
       <SeverityIcon severity="done" size={32} />

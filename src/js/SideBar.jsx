@@ -4,7 +4,8 @@ import { describeProblem } from "./core/ruleMeta";
 import { countPhrase } from "./core/countPhrase";
 import { useState, useEffect, useMemo, useRef } from "@wordpress/element";
 import { useProblems } from "./useProblems";
-import { useSelect } from "@wordpress/data";
+import { replacedKeys } from "./core/replaced";
+import { useDispatch, useSelect } from "@wordpress/data";
 import HighlightBlock, { markText, clearHighlights } from "./HighlightBlock";
 import "../index.scss";
 import IssueCard, { IssueNav } from "./IssueCard";
@@ -14,7 +15,7 @@ import AllClear from "./AllClear";
 import LaterList, { LaterLeft } from "./LaterList";
 import OtherTasks from "./OtherTasks";
 import { onMarked } from "./core/markEvents";
-import { isTemplateType } from "./core/editorContext";
+import { isEmptyContent, isTemplateType } from "./core/editorContext";
 import { usePostponed, isPostponed, postpone, resumePostponed } from "./core/postponed";
 import { Button } from "@wordpress/components";
 import { STORE as AUDIT_STORE } from "./audit/store";
@@ -96,6 +97,8 @@ const SideBar = ({ iframeBody }) => {
   const observerRef = useRef(null);
 
   const { problems: found, allBlocks, auditState, postTitle, postType } = useProblems(iframeBody);
+  // Moving into the panel ends "typing", so the cards show the latest text.
+  const { stopTyping } = useDispatch("core/block-editor");
   const template = isTemplateType(postType);
 
   // "Fix later": real issues the editor will deal with later. They leave the
@@ -254,6 +257,8 @@ const SideBar = ({ iframeBody }) => {
     const d = describeProblem(p);
     seenRef.current.set(p.key, { key: p.key, title: d.title, category: d.category, mark: p.mark || "", severity: p.severity });
   });
+  // A card that another one replaced was not fixed: forget it.
+  replacedKeys(found).forEach((k) => seenRef.current.delete(k));
   const markedRef = useRef(new Map()); // key → has it disappeared yet?
   const currentKeyRef = useRef(null);
   currentKeyRef.current = problems[currentIndex]?.key || null;
@@ -339,7 +344,7 @@ const SideBar = ({ iframeBody }) => {
   // Every card with an AI badge counts as an AI suggestion (one number, matching the badges).
   const aiCount = found.filter((p) => p.source === "ai" || p.aiAdvice).length;
   return (
-    <div className="bears-sidebar" ref={sidebarRef}>
+    <div className="bears-sidebar" ref={sidebarRef} onFocus={() => stopTyping?.()}>
       {/* Summary: what is left and what is done (not a live region: after a fix
           the sidebar announces "Fixed. N unfixed issues left…" once). */}
       <Summary problems={found} done={doneCount} summaryRef={statusRef} fixedMsg={fixedMsg} dismissed={markedItems.length}
@@ -397,7 +402,7 @@ const SideBar = ({ iframeBody }) => {
 
       {found.length === 0 && (
         <>
-          <AllClear fixed={doneCount} dismissed={markedItems.length} />
+          <AllClear fixed={doneCount} dismissed={markedItems.length} empty={isEmptyContent(allBlocks)} />
           {isAiAvailable() ? (
               <AuditPanel doc={auditDoc} aiCount={aiCount} langNote={langLine} promo />
             ) : (

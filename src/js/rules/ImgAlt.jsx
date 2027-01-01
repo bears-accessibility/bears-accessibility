@@ -35,7 +35,7 @@ import {
   decorativeAttributes,
   isMarkedDecorative,
 } from "../core/registerExtensions";
-import { altKeyOf, buildImagePayload, imageKey, imageRefOf } from "./image/imageContext";
+import { altKeyOf, buildImagePayload, imageKey, imageRefOf, isAiReadableImage } from "./image/imageContext";
 import { structureLines, structureText, textBlockSpecs } from "../core/structureBlocks";
 import { useBlockActions } from "../core/blockActions";
 
@@ -140,7 +140,7 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
   // Image of text: "page" = real text + decorative image, "below" = alt + details, "alt" = alt only.
   const [textMode, setTextMode] = useState(stored?.role === "text" && stored?.text_structure ? "page" : "below");
   const ai = useAiTask("alt-text");
-  const { updateBlockAttributes, insertAfter, replaceBlocks } = useBlockActions();
+  const { updateBlockAttributes, insertAfter, canInsertAfter, replaceBlocks } = useBlockActions();
 
   const generate = async (force = false, langOverride = null) => {
     const { payload, language } = buildImagePayload(block, ctx);
@@ -166,13 +166,13 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
     const r = ai.result || stored;
     if (r?.role === "text" && textMode === "replace" && r.text_structure) {
       // The image only carried text: real text takes its place.
-      replaceBlocks(block.clientId, textBlockSpecs(r.text_structure).map(toBlock));
-      return;
+      return replaceBlocks(block.clientId, textBlockSpecs(r.text_structure).map(toBlock));
     }
     if (r?.role === "text" && textMode === "page" && r.text_structure) {
       // The text goes on the page as real text; the picture itself becomes decorative.
+      // The text first: without it the picture must keep its description.
+      if (!insertAfter(block, textBlockSpecs(r.text_structure).map(toBlock))) return false;
       updateBlockAttributes(block.clientId, { ...decorativeAttributes(block, true) });
-      insertAfter(block, textBlockSpecs(r.text_structure).map(toBlock));
       HighlightBlock(block, iframeBody, false);
       return;
     }
@@ -181,13 +181,16 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
       HighlightBlock(block, iframeBody, false);
       return;
     }
+    const details = !isDecor && insertLongDesc && (longDesc || (r?.role === "complex" && r.text_structure));
+    // Nowhere to put the description: change nothing, say why.
+    if (details && !canInsertAfter(block, [{ name: "core/details" }])) return insertAfter(block, createBlock("core/details"));
     if (isDecor) {
       updateBlockAttributes(block.clientId, decorativeAttributes(block, true));
     } else {
       // Clear every decorative flag (BEARS and core) together with the new alt.
       updateBlockAttributes(block.clientId, { ...decorativeAttributes(block, false), [altKey]: alt });
     }
-    if (!isDecor && insertLongDesc && (longDesc || (r?.role === "complex" && r.text_structure))) {
+    if (details) {
       // Chart data as a real data table; otherwise one paragraph per line.
       const inner =
         r?.role === "complex" && r.text_structure
@@ -233,7 +236,8 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
                     },
                   ]
                 : []),
-              ...(r.text_structure
+              // Not in a [caption]: its words would be left behind or lost.
+              ...(r.text_structure && !block.attributes?.inCaption
                 ? [{ value: "replace", label: __("Replace the image with the text (the image is removed)", "bears-accessibility") }]
                 : []),
               { value: "below", label: __("Short alt text, full text in a details box below the image", "bears-accessibility") },
@@ -289,7 +293,7 @@ export const AltFixComponent = ({ block, iframeBody, ctx }) => {
 
       {/* Kept when the AI said "decorative", so focus is not lost and another
           suggestion can still be asked for. */}
-      {isAiAvailable() && imageRefOf(block).url && (!isDecor || r) && (
+      {isAiAvailable() && isAiReadableImage(imageRefOf(block).url) && (!isDecor || r) && (
         <AiButton describe={linked ? __("AI suggests where the link goes, from its address and the page.", "bears-accessibility") : __("AI looks at the image and suggests a short description.", "bears-accessibility")} ready={__("Review or edit the suggested description before applying it.", "bears-accessibility")} onClick={() => generate(!!r)} busy={ai.status === "loading"}>
           {r
             ? __("New suggestion with AI", "bears-accessibility")
@@ -556,7 +560,7 @@ const TextImageFix = ({ block, iframeBody }) => {
       lines.length > 2
         ? [createBlock("core/list", {}, lines.map((l) => createBlock("core/list-item", { content: escapeHTML(l) })))]
         : lines.map((l) => createBlock("core/paragraph", { content: escapeHTML(l) }));
-    insertAfter(block, blocks);
+    if (!insertAfter(block, blocks)) return false;
     markReviewed(block, "ImgTextSuspect");
     HighlightBlock(block, iframeBody, false);
   };

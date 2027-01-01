@@ -21,7 +21,7 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
   const { updateBlockAttributes } = useBlockActions();
   const isTaken = (name) =>
     ctx.doc.allBlocks
-      .filter((b) => b.name === "core/navigation" && b !== block)
+      .filter((b) => b.name === "core/navigation" && identity(b) !== identity(block))
       .some((b) => {
         const other = b.attributes?.ariaLabel || ctx.site?.menus?.[b.clientId] || "";
         return other.trim().toLowerCase() === name.trim().toLowerCase();
@@ -76,10 +76,26 @@ const FixComponent = ({ block, iframeBody, ctx }) => {
   );
 };
 
+/** The same menu with the same name shown twice (e.g. a header used again) is one menu. */
+const identity = (b) =>
+  [
+    b.attributes?.ref || childrenOf(b).map((c) => `${toPlainText(c.attributes?.label)}>${c.attributes?.url || ""}`).join("|"),
+    (b.attributes?.ariaLabel || "").trim().toLowerCase(),
+  ].join("#");
+
+const distinctMenus = (blocks) => {
+  const seen = new Set();
+  return blocks.filter((b) => {
+    if (b.name !== "core/navigation" || seen.has(identity(b))) return false;
+    seen.add(identity(b));
+    return true;
+  });
+};
+
 const cache = new WeakMap();
 const problemsOf = (ctx) => {
   if (cache.has(ctx.doc)) return cache.get(ctx.doc);
-  const menus = ctx.doc.allBlocks.filter((b) => b.name === "core/navigation");
+  const menus = distinctMenus(ctx.doc.allBlocks);
   const names = menus.map((b) => b.attributes?.ariaLabel || ctx.site?.menus?.[b.clientId] || "");
   const found = new Map();
   menuNameProblems(names).forEach((problem, i) => {

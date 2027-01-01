@@ -81,6 +81,18 @@ export const detectLanguage = (text, { minWords = 3 } = {}) => {
 };
 
 /**
+ * Hungarian in a few words ("Nyitvatartás hétfőn"): too short for the counting
+ * above to be sure, but its letters ő, ű and á give it away.
+ */
+const looksHungarian = (text, scores) => {
+  const words = (text || "").toLowerCase().match(/\p{L}+/gu) || [];
+  const marked = new Set(words.filter((w) => /[őűá]/.test(w))).size;
+  const hu = scores.find(([lang]) => lang === "hu")?.[1] || 0;
+  const others = Math.max(0, ...scores.filter(([lang]) => lang !== "hu").map(([, score]) => score));
+  return marked > 0 && (words.length > 2 || marked > 1) && hu > 0 && hu >= others && (marked > 1 || others < 1);
+};
+
+/**
  * Language for generated text that becomes part of the content (link text,
  * heading, caption): the language the content is actually written in.
  * The page language wins unless the text reliably says otherwise
@@ -88,7 +100,11 @@ export const detectLanguage = (text, { minWords = 3 } = {}) => {
  */
 export const contentLanguageInfo = (sampleText) => {
   const page = pageLanguage();
-  const detected = detectLanguage(sampleText, { minWords: 12 });
+  let detected = detectLanguage(sampleText, { minWords: 12 });
+  if (!detected.confident) {
+    const short = detectLanguage(sampleText, { minWords: 1 });
+    if (looksHungarian(sampleText, short.scores)) detected = { lang: "hu", confident: true };
+  }
   const overridden =
     !!(page && detected.confident && detected.lang && primary(detected.lang) !== primary(page));
   return {

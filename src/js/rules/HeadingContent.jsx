@@ -13,24 +13,42 @@ import { __, sprintf } from "@wordpress/i18n";
 import { Button, SelectControl, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
 import { createBlock } from "@wordpress/blocks";
-import { escapeHTML } from "@wordpress/escape-html";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
 import AfterFix from "../BeforeAfter";
 import { dismissKey, dismissLabel, getFreshResult, STORE } from "../audit/store";
 import { headingHash, looksLikeHeading } from "../audit/collectors";
 import { isAiAvailable, SEVERITY } from "../core/settings";
-import { toHtml, toPlainText, unwrapLang } from "../core/text";
+import { isDecorativeImg, parseHtml, setInnerText, toHtml, toPlainText, unwrapLang } from "../core/text";
 import { isGenericHeading } from "../core/genericWords";
 import { NotProblem } from "../notProblemWhen";
 import { HeadingLevelsMore } from "../core/headingLevels";
-import { useBlockActions } from "../core/blockActions";
+import { carriedAttributes, useBlockActions } from "../core/blockActions";
 
 const KeepButton = ({ auditKey, id, hash, label, title, when }) => {
   const { dismiss } = useDispatch(STORE);
   return (
     <NotProblem kind={when} onClick={() => dismiss(dismissKey(auditKey, id, hash), dismissLabel(title, label))} />
   );
+};
+
+/** New words for a heading; its formatting, language mark and link stay. */
+const replaceHeadingText = (html, text) => {
+  const body = parseHtml(html);
+  body.querySelectorAll("br").forEach((br) => br.remove());
+  const links = [...body.querySelectorAll("a[href]")].filter((a) => a.textContent.trim());
+  if (links.length === 1 && setInnerText(links[0], text)) {
+    // One link: the heading keeps leading there.
+    const outside = body.ownerDocument.createRange();
+    outside.setStartBefore(body.firstChild);
+    outside.setEndBefore(links[0]);
+    outside.deleteContents();
+    outside.setStartAfter(links[0]);
+    outside.setEndAfter(body.lastChild);
+    outside.deleteContents();
+  } else if (!setInnerText(body, text)) body.textContent = text;
+  body.querySelectorAll("a:not([id]):empty").forEach((a) => a.remove());
+  return body.innerHTML;
 };
 
 const RewriteFix = ({ block, iframeBody, result, hash, excerpt }) => {
@@ -69,7 +87,7 @@ const RewriteFix = ({ block, iframeBody, result, hash, excerpt }) => {
         disabled={!text.trim()}
         hint={__("Write the new heading first.", "bears-accessibility")}
         onClick={() => {
-          updateBlockAttributes(block.clientId, { content: escapeHTML(text.trim()) });
+          updateBlockAttributes(block.clientId, { content: replaceHeadingText(toHtml(block.attributes?.content), text.trim()) });
           HighlightBlock(block, iframeBody, false);
         }}
       />
@@ -99,12 +117,12 @@ const ToParagraphFix = ({ block, iframeBody, result, hash, remove = false }) => 
         }
         onClick={() => {
           HighlightBlock(block, iframeBody, false);
-          if (remove) removeBlock(block.clientId, false);
-          else
-            replaceBlock(
-              block.clientId,
-              createBlock("core/paragraph", { content: toHtml(block.attributes.content) }),
-            );
+          if (remove) return removeBlock(block.clientId, false);
+          return replaceBlock(
+            block.clientId,
+            createBlock("core/paragraph", { ...carriedAttributes(block.attributes), content: toHtml(block.attributes.content) }),
+            { keepAttributes: true },
+          );
         }}
       />
       {hash && <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This text does not look like a heading", "bears-accessibility")} when="heading:not_heading" />}
@@ -156,7 +174,11 @@ const ToHeadingFix = ({ block, iframeBody, result, hash, previous }) => {
           const plain = inner.trim().replace(/^<(strong|b)>([\s\S]*)<\/\1>$/i, "$2");
           // Keep a language span around the text ("Mark the content as …").
           const html = inner === full ? plain : full.replace(inner, plain);
-          replaceBlock(block.clientId, createBlock("core/heading", { level: Number(level), content: html }));
+          return replaceBlock(
+            block.clientId,
+            createBlock("core/heading", { ...carriedAttributes(block.attributes), level: Number(level), content: html }),
+            { keepAttributes: true },
+          );
         }}
       />
       <KeepButton auditKey="headings" id={block.clientId} hash={hash} label={toPlainText(block.attributes?.content)} title={__("This paragraph looks like a heading", "bears-accessibility")} when="heading:should_be_heading" />
@@ -173,11 +195,15 @@ const HeadingContent = (block, iframeBody, ctx) => {
   if (block.name !== "core/heading") return null;
 
   if (!ctx.doc.textOf(block)) {
+    const pictures = [...parseHtml(toHtml(block.attributes?.content)).querySelectorAll("img")];
+    // A picture with a text alternative names the heading, and one without is
+    // reported by the picture check.
+    if (pictures.some((img) => img.getAttribute("alt")?.trim() || !isDecorativeImg(img))) return null;
     return {
       severity: SEVERITY.ERROR,
       what: __("This heading is empty.", "bears-accessibility"),
       why: WHY,
-      fixComponent: <ToParagraphFix block={block} iframeBody={iframeBody} remove />,
+      fixComponent: <ToParagraphFix block={block} iframeBody={iframeBody} remove={!pictures.length} />,
       block,
     };
   }

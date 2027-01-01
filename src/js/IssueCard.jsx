@@ -202,13 +202,24 @@ const IssueCard = ({ problem, total, focusTitle = false, onTitleFocused, fixedMs
     }
   }, [focusTitle, problem.key]);
 
+  // A double click must not go on to press a button of the next card, which
+  // appears at the same place.
+  const key = contentKey(problem);
+  const shown = useRef({ key, at: 0 });
+  if (shown.current.key !== key) shown.current = { key, at: Date.now() };
+  const ignoreSecondClick = (event) => {
+    if (!event.target.closest("button") || (event.detail < 2 && (!event.detail || Date.now() - shown.current.at > 400))) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   return (
     <div className={`bears-issue bears-issue--${problem.severity}`}>
       {/* Keyed: a new problem gets a fresh fix form; the nav above stays.
           The facts are part of the key, so a changed problem of the same
           block (e.g. the next phrase, fewer empty cells) never keeps the
           old form contents. */}
-      <div key={contentKey(problem)} className="bears-issue__content">
+      <div key={key} className="bears-issue__content" onClickCapture={ignoreSecondClick}>
         <div className="bears-issue__head">
           {d.thumbnail && <img className="bears-issue__thumb" src={d.thumbnail} alt="" />}
           <div>

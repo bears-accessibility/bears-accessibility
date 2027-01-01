@@ -26,13 +26,12 @@ const FixComponent = ({ block, iframeBody }) => {
   );
 };
 
-const HeadingStartAtH2 = (block, iframeBody) => {
-  const isValid = () =>
-    isHeadingBlock(block) && block.attributes.level === 1;
-
-  if (!isValid()) {
-    return null;
-  }
+const HeadingStartAtH2 = (block, iframeBody, ctx) => {
+  if (!isHeadingBlock(block) || block.attributes.level !== 1) return null;
+  // A page template without the title (e.g. "Page No Title"): one H1 belongs
+  // in the content.
+  const titleShown = ctx?.site?.titleShown !== false;
+  if (!titleShown && ctx.doc.allBlocks.find((b) => isHeadingBlock(b) && b.attributes.level === 1) === block) return null;
 
   const what = __(
     "The first heading on a page should be an H2.",
@@ -45,6 +44,7 @@ const HeadingStartAtH2 = (block, iframeBody) => {
 
   return {
     severity: SEVERITY.WARNING,
+    ...(titleShown ? {} : { title: __("This page already has a main (H1) heading", "bears-accessibility") }),
     what,
     why,
     fixComponent: <FixComponent block={block} iframeBody={iframeBody} />,

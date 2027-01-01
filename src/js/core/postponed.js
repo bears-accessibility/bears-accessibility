@@ -14,11 +14,25 @@ let marks = new Set(Array.isArray(settings.postponed) ? settings.postponed : [])
 const listeners = new Set();
 const emit = () => listeners.forEach((fn) => fn());
 
-/** Stable key of a problem: its key without the (per-load) block id + the block content. */
-export const postponeKey = (problem) => {
+const contentKeyOf = (problem) => {
   const id = problem.block?.clientId || "";
   const base = (id ? problem.key.split(id).join("") : problem.key).slice(0, 120);
   return `${base}|${problem.block ? blockFingerprint(problem.block) : "doc"}`;
+};
+
+/** Stable key of a problem: its key without the (per-load) block id + the block content. */
+export const postponeKey = (problem) => (problem.twin ? `${contentKeyOf(problem)}#${problem.twin}` : contentKeyOf(problem));
+
+/** Numbers the problems of identical blocks (in page order), so each can be postponed alone. */
+export const numberTwins = (problems) => {
+  const seen = new Map();
+  for (const problem of problems) {
+    const key = contentKeyOf(problem);
+    const n = seen.get(key) || 0;
+    if (n) problem.twin = n;
+    seen.set(key, n + 1);
+  }
+  return problems;
 };
 
 export const isPostponed = (problem) => marks.has(postponeKey(problem));

@@ -7,15 +7,11 @@
  * error: the author decides.
  */
 import { primary } from "./language";
+import { splitSentences } from "./sentences";
 
 const VOWELS = /[aeiouyáéíóöőúüűäàâæèêëìîïòôœùûÿ]+/gi;
 
-export const splitSentences = (text) =>
-  String(text || "")
-    .replace(/\s+/g, " ")
-    .split(/(?<=[.!?…])\s+(?=[„"“(]?\p{Lu})/u)
-    .map((s) => s.trim())
-    .filter((s) => /\p{L}/u.test(s));
+export { splitSentences };
 
 export const words = (text) => String(text || "").match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [];
 

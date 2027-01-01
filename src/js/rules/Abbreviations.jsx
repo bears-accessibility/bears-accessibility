@@ -22,8 +22,13 @@ import { isReviewed } from "../core/reviewed";
 import { isAiAvailable, SEVERITY, settings } from "../core/settings";
 import { getRichTextLocations, quote, setAtPath, toPlainText, truncate } from "../core/text";
 import { replaceTextOnce } from "../core/textedit";
-import { abbreviationsIn, isExplained } from "../core/checks14";
+import { textFields } from "../core/textFields";
+import { abbreviationsIn, isExplained, isOrdinaryWord } from "../core/checks14";
 import { useBlockActions } from "../core/blockActions";
+
+/** Accordion and tab titles are text too. */
+const fieldsOf = (block) =>
+  block.name === "core/accordion-heading" || block.name === "core/tab-panel" ? textFields(block) : getRichTextLocations(block);
 
 /** Plain text and HTML of the document, computed once per scan. */
 const cache = new WeakMap();
@@ -33,9 +38,10 @@ const docIndex = (doc) => {
   const htmlParts = [];
   const names = new Set(`${settings.siteName} ${doc.postTitle || ""}`.match(/[\p{Lu}\d]{2,}/gu) || []);
   for (const block of doc.allBlocks) {
-    const locations = getRichTextLocations(block);
+    const locations = fieldsOf(block);
     locations.forEach((l) => htmlParts.push(l.html));
-    for (const abbr of abbreviationsIn(locations.map((l) => toPlainText(l.html)).join(" "))) {
+    // Each field by itself: cells side by side are not a headline in capitals.
+    for (const abbr of locations.flatMap((l) => abbreviationsIn(toPlainText(l.html)))) {
       // A word that is also in the site or page title is a name (a brand,
       // the organisation itself), not an abbreviation to explain.
       if (names.has(abbr)) continue;
@@ -43,6 +49,9 @@ const docIndex = (doc) => {
     }
   }
   const text = doc.allBlocks.map((b) => doc.textOf(b)).join(" ");
+  for (const abbr of [...firstUse.keys()]) {
+    if (isOrdinaryWord(abbr, `${doc.postTitle || ""} ${text}`)) firstUse.delete(abbr);
+  }
   const value = { firstUse, text, html: htmlParts.join(" ") };
   cache.set(doc, value);
   return value;
@@ -70,8 +79,8 @@ const FixComponent = ({ block, iframeBody, abbr, ctx }) => {
   const apply = () => {
     const expansion = `${full.trim()} (${abbr})`;
     // Never insert the same explanation twice.
-    if (getRichTextLocations(block).some((l) => toPlainText(l.html).includes(expansion))) return false;
-    for (const location of getRichTextLocations(block)) {
+    if (fieldsOf(block).some((l) => toPlainText(l.html).includes(expansion))) return false;
+    for (const location of fieldsOf(block)) {
       const html = replaceTextOnce(location.html, abbr, expansion, { matchWord: true });
       if (html !== null) {
         updateBlockAttributes(block.clientId, setAtPath(block.attributes, location.path, html));

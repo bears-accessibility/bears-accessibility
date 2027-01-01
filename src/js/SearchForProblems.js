@@ -1,12 +1,41 @@
+import { createElement } from "@wordpress/element";
 import * as blockRules from "./rules/BlockRuleCollection";
+import SyncedFix from "./SyncedFix";
+import { syncedRefOf } from "./core/synced";
+import { blockFingerprint } from "./core/registerExtensions";
 import { buildDocumentContext } from "./core/context";
 import { SEVERITY } from "./core/settings";
 import { isTemplateType } from "./core/editorContext";
+import { numberTwins } from "./core/postponed";
+import { inheritedColors } from "./core/inheritedColors";
+import { withoutReplaced } from "./core/replaced";
+
+/** A footnote is a short text with links and pictures: only these apply. */
+const FOOTNOTE_RULES = new Set([
+  "ImgAlt", "ImgAltQuality", "ImgTextSuspect", "ImgAltLength", "ImgAltMismatch", "LinkText", "LanguageOfParts",
+  "Abbreviations", "SensoryInstructions", "UnicodeLetters", "BrokenAnchor", "UnderlinedText", "JustifiedText",
+]);
 
 /** Blocks filled in by WordPress: BEARS cannot know which headings they bring. */
 const UNKNOWN_CONTENT = new Set(["core/post-content", "core/query"]);
 /** Blocks that are a heading on the page without being a Heading block. */
 const TITLE_BLOCKS = new Set(["core/site-title", "core/post-title", "core/query-title"]);
+
+/**
+ * Issues inside a synced pattern are fixed in the pattern, and reported once
+ * even when the pattern is used twice.
+ */
+const syncedFixes = (problems) => {
+  const seen = new Set();
+  return problems.flatMap((problem) => {
+    const ref = syncedRefOf(problem.block);
+    if (!ref) return [problem];
+    const signature = `${ref}|${problem.key.replace(problem.block.clientId, "")}|${blockFingerprint(problem.block)}`;
+    if (seen.has(signature)) return [];
+    seen.add(signature);
+    return [{ ...problem, fixComponent: createElement(SyncedFix, { patternId: ref }) }];
+  });
+};
 
 /**
  * Runs every rule on every block.
@@ -49,6 +78,7 @@ const SearchForProblems = (blocks, iframeBody, editorSettings, extra = {}) => {
     for (const ruleName of Object.keys(blockRules)) {
       const ruleFunction = blockRules[ruleName];
       if (ruleFunction.scope && !ruleFunction.scope.includes(editorContext)) continue;
+      if (block.hostName === "core/footnotes" && !FOOTNOTE_RULES.has(ruleName)) continue;
 
       const value = ruleFunction(block, iframeBody, ctx);
 
@@ -63,7 +93,7 @@ const SearchForProblems = (blocks, iframeBody, editorSettings, extra = {}) => {
       }
     }
   }
-  return problems;
+  return numberTwins(syncedFixes(inheritedColors(withoutReplaced(problems), ctx.doc.parentOf)));
 };
 
 export default SearchForProblems;

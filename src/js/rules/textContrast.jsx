@@ -6,7 +6,7 @@
 import ContrastFix from "../ContrastFix";
 import { isVirtualId } from "../core/htmlSource";
 import { measureHtmlElement } from "../core/htmlMeasure";
-import { calculateContrast, getEffectiveBackground, getParentWithBackground, getRGBAObject } from "../ColorHelper";
+import { calculateContrast, getEffectiveBackground, getParentWithBackground, getRGBAObject, toRgbString } from "../ColorHelper";
 import { coverBackdrop, coverBackground } from "../core/coverLayer";
 import { isLargeText } from "../core/textSize";
 
@@ -27,8 +27,11 @@ export const createContrastRule = ({ large, required, what, why }) => (block, if
     const element = iframeBody.querySelector(
       `[data-block="${block.clientId}"]`,
     );
-    // A Cover block has no text of its own; its inner blocks are checked.
-    if (!element || block.name == "core/social-link" || block.name === "core/cover") return;
+    // A Cover block has no text of its own; its inner blocks are checked, as
+    // are the elements of a Classic block.
+    if (!element || block.name == "core/social-link" || block.name === "core/cover" || block.name === "core/freeform") return;
+    // A group of pictures only has no text to read.
+    if (block.innerBlocks?.length && !element.textContent.trim()) return;
 
     const cover = coverBackdrop(element);
     const onCover = cover ? coverBackground(cover) : null;
@@ -99,6 +102,8 @@ export const createContrastRule = ({ large, required, what, why }) => (block, if
   return {
     what,
     why,
+    // Which colors at which ratio: see inheritedColors() in SearchForProblems.
+    contrast: { colors: `${toRgbString(elementColor)}/${toRgbString(backgroundColor)}`, required },
     fixComponent: (
       <ContrastFix
         block={block}

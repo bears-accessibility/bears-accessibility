@@ -33,7 +33,7 @@ import {
   unjustifyHtml,
 } from "../core/contentChecks";
 import { isReviewed } from "../core/reviewed";
-import { useBlockActions } from "../core/blockActions";
+import { carriedAttributes, useBlockActions } from "../core/blockActions";
 import { isVirtualId, refOf } from "../core/htmlSource";
 
 
@@ -72,14 +72,17 @@ const ListPreview = ({ ordered, items }) => {
 const ListFix = ({ block, iframeBody, found, clientIds }) => {
   const { replaceBlocks } = useBlockActions();
   const apply = () => {
+    const { anchor, ...look } = carriedAttributes(block.attributes);
+    const sources = clientIds.length > 1 ? clientIds.map((id) => select("core/block-editor").getBlock(id)) : [];
     const list = createBlock(
       "core/list",
-      { ordered: found.ordered },
-      found.items.map((content) => createBlock("core/list-item", { content })),
+      { ...look, ordered: found.ordered, ...(found.intro ? {} : { anchor }) },
+      // A link may point to any of the paragraphs: its item keeps the name.
+      found.items.map((content, i) => createBlock("core/list-item", { content, ...(i && sources[i]?.attributes.anchor ? { anchor: sources[i].attributes.anchor } : {}) })),
     );
-    const blocks = found.intro ? [createBlock("core/paragraph", { content: found.intro }), list] : [list];
+    const blocks = found.intro ? [createBlock("core/paragraph", { ...look, anchor, content: found.intro }), list] : [list];
     HighlightBlock(block, iframeBody, false);
-    replaceBlocks(clientIds, blocks);
+    return replaceBlocks(clientIds, blocks, { keepAttributes: true });
   };
   return (
     <div>
@@ -208,7 +211,12 @@ export const UnderlinedText = (block, iframeBody) => {
 
 /* ---------------- EmptyParagraph ---------------- */
 
-const isEmptyParagraph = (b) => b?.name === "core/paragraph" && isEmptyParagraphHtml(toHtml(b.attributes?.content));
+/** A paragraph that a link points to, or whose text comes from elsewhere, is not empty. */
+const isEmptyParagraph = (b) =>
+  b?.name === "core/paragraph" &&
+  isEmptyParagraphHtml(toHtml(b.attributes?.content)) &&
+  !b.attributes?.anchor &&
+  !b.attributes?.metadata?.bindings;
 
 const EmptyParagraphFix = ({ block, iframeBody, clientIds }) => {
   const { removeBlocks, replaceBlocks } = useBlockActions();
@@ -224,7 +232,7 @@ const EmptyParagraphFix = ({ block, iframeBody, clientIds }) => {
         label={_n("Remove the empty paragraph", "Remove the empty paragraphs", clientIds.length, "bears-accessibility")}
         onClick={() => {
           HighlightBlock(block, iframeBody, false);
-          removeBlocks(clientIds, false);
+          return removeBlocks(clientIds, false);
         }}
       />
       <OptionButton
@@ -339,6 +347,8 @@ const justifiedLocations = (block) => {
 };
 
 export const JustifiedText = (block, iframeBody) => {
+  // A Classic block is handled as a whole (justified wrappers too).
+  if (block.hostName === "core/freeform") return null;
   if (!isJustified(block.attributes) && !justifiedLocations(block).length) return null;
   if (isReviewed(block, "JustifiedText")) return null;
   return {

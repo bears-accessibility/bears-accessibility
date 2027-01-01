@@ -7,7 +7,7 @@
  *  3. on-demand AI suggestion for a single link from the fix component
  */
 import { useState } from "@wordpress/element";
-import { quote } from "../core/text";
+import { quote, truncate } from "../core/text";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, Notice, TextControl } from "@wordpress/components";
 import { useDispatch } from "@wordpress/data";
@@ -24,6 +24,7 @@ import { appendToLinkText, replaceLinkText } from "../core/edit";
 import {
   canRelink,
   markedContext,
+  originalSentence,
   parseRewrite,
   previewRelink,
   previewRewrite,
@@ -36,7 +37,7 @@ import {
 /** Which fix to show first for an AI result. */
 const initialMode = (link, result) => {
   if (result?.fix === "relink" && canRelink(link, result.anchor)) return "relink";
-  if (result?.fix === "rewrite" && parseRewrite(result.rewrite, link.text) && link.kind !== "button") return "rewrite";
+  if (result?.fix === "rewrite" && parseRewrite(result.rewrite, link.text) && link.kind === "richtext") return "rewrite";
   return "replace";
 };
 import { isAiAvailable, SEVERITY } from "../core/settings";
@@ -51,6 +52,21 @@ const MESSAGES = {
     __("This link has no text", "bears-accessibility"),
     SEVERITY.ERROR,
     __("Screen readers announce it only as “link”, without saying where it goes.", "bears-accessibility"),
+  ],
+  symbol: [
+    __("The link text is only a symbol", "bears-accessibility"),
+    SEVERITY.WARNING,
+    __("Screen readers read the symbol's name, or nothing, not where the link goes.", "bears-accessibility"),
+  ],
+  noname: [
+    __("This file has no name", "bears-accessibility"),
+    SEVERITY.WARNING,
+    __("Visitors only see a “Download” button, without knowing which file it is.", "bears-accessibility"),
+  ],
+  filename: [
+    __("The link text is a file name", "bears-accessibility"),
+    SEVERITY.WARNING,
+    __("A file name often says little, and screen readers read out its symbols.", "bears-accessibility"),
   ],
   url: [
     __("The link text is a web address", "bears-accessibility"),
@@ -220,13 +236,22 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
               {!rewriteAttrs && (
                 <Notice spokenMessage="" status="warning" isDismissible={false}>
                   {__(
-                    "This sentence has other formatting too, so BEARS does not rewrite it automatically. Edit the sentence in the editor as shown above.",
+                    "BEARS cannot replace this sentence without losing text or formatting. Edit it in the editor as shown above.",
                     "bears-accessibility",
                   )}
                 </Notice>
               )}
               {rewriteAttrs && (
-                <ApplyButton label={__("Use this sentence", "bears-accessibility")} onClick={() => apply(rewriteAttrs)} />
+                <>
+                  <p className="bears-muted">
+                    {sprintf(
+                      /* translators: %s: the sentence that is replaced */
+                      __("It replaces this sentence: %s", "bears-accessibility"),
+                      quote(truncate(originalSentence(link), 220)),
+                    )}
+                  </p>
+                  <ApplyButton label={__("Use this sentence", "bears-accessibility")} onClick={() => apply(rewriteAttrs)} />
+                </>
               )}
               <OptionButton onClick={() => setMode("replace")}>
                 {__("Write a new link text instead", "bears-accessibility")}
@@ -253,13 +278,13 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
         </>
       ) : quickFix && mode === "replace" ? null : (
         <>
-          {isAiAvailable() && !quickFix && link.kind !== "button" && result?.rejected && (
+          {isAiAvailable() && !quickFix && link.kind === "richtext" && result?.rejected && (
             // A new link text keeps repeating the sentence: ask for a rewritten sentence.
             <AiButton describe={__("AI rewrites the sentence so the link says where it goes.", "bears-accessibility")} ready={__("Review or edit the suggested sentence before applying it.", "bears-accessibility")} onClick={() => suggest("rewrite")} busy={ai.status === "loading"}>
               {__("Rewrite the sentence with AI", "bears-accessibility")}
             </AiButton>
           )}
-          {isAiAvailable() && !quickFix && !(result?.rejected && link.kind !== "button") && (
+          {isAiAvailable() && !quickFix && !(result?.rejected && link.kind === "richtext") && (
             <AiButton describe={__("AI suggests link text from the sentence and the link address.", "bears-accessibility")} ready={__("Review or edit the suggested link text before applying it.", "bears-accessibility")} onClick={() => suggest()} busy={ai.status === "loading"}>
               {result
                 ? __("Suggest another link text", "bears-accessibility")
@@ -297,6 +322,9 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
                   )}
             </Notice>
           )}
+          {link.imageOnly && (
+            <p className="bears-muted">{__("The link is a picture: your text becomes its alternative text.", "bears-accessibility")}</p>
+          )}
           <TextControl
             label={__("Type the new link text:", "bears-accessibility")}
             value={text}
@@ -304,7 +332,7 @@ const FixComponent = ({ block, iframeBody, link, hint, aiResult, ctx }) => {
             help={__("For example: “Map of the garden”. Say where the link goes or what it does; it must still read well in the sentence.", "bears-accessibility")}
           />
           {/* Words already in the sentence: Apply links them instead of saying it twice. */}
-          {text.trim() && link.kind !== "button" && (
+          {text.trim() && link.kind === "richtext" && (
             <Preview parts={relinkInstead ? previewRelink(link, text.trim()) : previewReplace(link, finalText)} />
           )}
           {duplicate && (

@@ -19,6 +19,8 @@ const TEXT_BLOCKS = new Set([
 export const blockPlainText = (block) => {
   if (!block) return "";
   if (block.name === "core/button") return toPlainText(block.attributes?.text);
+  if (block.name === "core/accordion-heading") return toPlainText(block.attributes?.title);
+  if (block.name === "core/tab-panel") return toPlainText(block.attributes?.label);
   return getRichTextLocations(block)
     .map((l) => toPlainText(l.html))
     .filter(Boolean)

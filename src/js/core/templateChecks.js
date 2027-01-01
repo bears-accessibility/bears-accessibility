@@ -3,12 +3,11 @@
  * out. No React and no block objects here, so the same checks can later run
  * on content from other sources (and are unit tested on their own).
  */
-import { isGenericAlt, normalizeWords } from "./genericWords";
+import { isFileNameText, isGenericAlt, normalizeWords } from "./genericWords";
 import { GENERIC_LINK_TEXTS, normalizeLinkText } from "./links";
 import { toPlainText } from "./text";
 
 const URL_TEXT_RE = /^(https?:\/\/|www\.)\S+$/i;
-const IMAGE_FILE_RE = /\.(png|jpe?g|gif|svg|webp|avif)$/i;
 
 /**
  * Items of ONE menu: [{ label, url }].
@@ -31,7 +30,7 @@ export const menuLinkProblems = (items) => {
     if (!text) return null;
     const norm = normalizeLinkText(text);
     if (URL_TEXT_RE.test(text)) return "url";
-    if (GENERIC_LINK_TEXTS.has(norm)) return "generic";
+    if (GENERIC_LINK_TEXTS.has(norm) || !/[\p{L}\p{N}]/u.test(text)) return "generic";
     return targets.get(norm)?.size > 1 ? "duplicate" : null;
   });
 };
@@ -43,7 +42,7 @@ export const menuLinkProblems = (items) => {
 export const logoAltProblem = ({ alt, siteName }) => {
   const text = String(alt || "").trim();
   if (!text) return String(siteName || "").trim() ? null : "missing";
-  return isGenericAlt(text) || IMAGE_FILE_RE.test(text) ? "generic" : null;
+  return isGenericAlt(text) || isFileNameText(text) ? "generic" : null;
 };
 
 /**

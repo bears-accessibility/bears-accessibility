@@ -41,8 +41,8 @@ const FixComponent = ({ block, iframeBody, lang }) => {
             .map((line) => line.trim())
             .filter(Boolean)
             .map((line) => createBlock("core/paragraph", { content: escapeHTML(line) }));
-          insertAfter(block, createBlock("core/details", { summary: LABEL[listLang(lang)] }, paragraphs));
           HighlightBlock(block, iframeBody, false);
+          return insertAfter(block, createBlock("core/details", { summary: LABEL[listLang(lang)] }, paragraphs));
         }}
         disabled={!text.trim()}
         hint={__("Write the text first.", "bears-accessibility")}

@@ -34,7 +34,7 @@ Rule-based checks run entirely in the browser. AI is optional (WordPress 7.0+) a
 
 ## Rules
 
-`SearchForProblems.js` runs every rule of `rules/BlockRuleCollection.js` on every block. `useProblems.js` gives the same list to the sidebar and to the pre-publish check.
+`SearchForProblems.js` runs every rule of `rules/BlockRuleCollection.js` on every block. `useProblems.js` gives the same list to the sidebar and to the pre-publish check. While the user types, it waits for a 0.5 s pause before checking again. Any other change, including a fix, is checked at once. `core/text.js` keeps the HTML and plain text it has already worked out, so rules may call `parseHtml` and `toPlainText` as often as they like.
 
 - Every rule has the same signature, `(block, iframeBody, ctx)`, and returns a problem, a list of problems or nothing. `ctx.doc` is the document context (text, surrounding text, headings), `ctx.audit` the AI check results, `ctx.headings` the previous heading; also `ctx.editorSettings`, `ctx.editorContext`, `ctx.postType`, `ctx.site` (logo, menu titles, template part areas).
 - `Rule.scope = ["content"]` or `["template"]` limits where it runs; no scope means both.

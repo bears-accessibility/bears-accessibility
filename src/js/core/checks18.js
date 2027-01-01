@@ -2,7 +2,7 @@
  * Detection helpers of the 1.8 rules, free of React and WordPress packages so
  * they can be unit tested (src/js/__tests__/checks18.test.js).
  */
-import { parseHtml, toPlainText } from "./text";
+import { isFootnoteRef, parseHtml, toPlainText } from "./text";
 import { calculateContrast } from "../ColorHelper";
 
 /* ---------- decorative Unicode letters ---------- */
@@ -77,10 +77,13 @@ export const formattedLetters = (html) => {
 
 /** "#…" addresses of an HTML fragment. */
 export const hashLinks = (html) =>
-  [...parseHtml(html).querySelectorAll("a[href^='#']")].map((a) => ({
-    href: a.getAttribute("href"),
-    text: a.textContent.trim(),
-  }));
+  [...parseHtml(html).querySelectorAll("a[href^='#']")]
+    // A footnote number points to the footnote list of the published page.
+    .filter((a) => !isFootnoteRef(a))
+    .map((a) => ({
+      href: a.getAttribute("href"),
+      text: a.textContent.trim(),
+    }));
 
 export const htmlIds = (html) =>
   [...parseHtml(html).querySelectorAll("[id], a[name]")].map((el) => el.getAttribute("id") || el.getAttribute("name"));

@@ -64,6 +64,19 @@ describe("Abbreviations (3.1.4)", () => {
     expect(c.abbreviationsIn("Budapest Anna Kovács")).toEqual([]);
     expect(c.abbreviationsIn("NAGY AKCIÓ MINDEN TERMÉKRE MOST")).toEqual([]);
   });
+  test("skips words in capitals for emphasis, keeps abbreviations side by side", () => {
+    expect(c.abbreviationsIn("RIVERSIDE COMMUNITY GARDEN Spring Open Day")).toEqual([]);
+    expect(c.abbreviationsIn("SPRING OPEN DAY is here")).toEqual([]);
+    expect(c.abbreviationsIn("Come to the FREE ENTRY day")).toEqual([]);
+    expect(c.abbreviationsIn("The NHS BSA form and the KSH, BMI data")).toEqual(["NHS", "BSA", "KSH", "BMI"]);
+    expect(c.abbreviationsIn("The GARDEN club")).toEqual(["GARDEN"]);
+  });
+  test("a longer word that is also written normally is not an abbreviation", () => {
+    expect(c.isOrdinaryWord("GARDEN", "Our Garden opens in May")).toBe(true);
+    expect(c.isOrdinaryWord("ÉVES", "az éves jelentés")).toBe(true);
+    expect(c.isOrdinaryWord("GARDEN", "GARDEN and GARDENING")).toBe(false);
+    expect(c.isOrdinaryWord("WHO", "the people who come")).toBe(false);
+  });
   test("explained abbreviations", () => {
     expect(c.isExplained("KSH", "A Központi Statisztikai Hivatal (KSH) szerint")).toBe(true);
     expect(c.isExplained("BMI", "A BMI (testtömegindex) érték")).toBe(true);

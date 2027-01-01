@@ -58,15 +58,22 @@ export const GENERIC_HEADINGS = new Set([
 export const isGenericAlt = (text) => GENERIC_ALT_WORDS.has(normalizeWords(text));
 export const isGenericHeading = (text) => GENERIC_HEADINGS.has(normalizeWords(text));
 
+/** Names that cameras, phones and screenshot tools give their pictures. */
+const DEVICE_NAMES = [
+  /^(img|dsc|image|screenshot)[_\-\s]?\d[\d_\-\s().:]*$/i,
+  /^(img|dsc|image|screenshot)[_\-]\d\S*$/i,
+  /^(_mg|mvi|gopr|dscn|dscf|dji|pxl|mvimg|sam|cimg)[_\-]?\d{3,}\S*$/i,
+  /^p\d{7}$/i, // Panasonic, Olympus
+  /^\d{8}[_\-]\d{4,6}\S*$/, // 20240512_101010
+  /^(screen ?shot|screenshot|képernyőkép|képernyőfotó|bildschirmfoto|bildschirmaufnahme)[\s_\-]+\d{4}[\d\s_\-().:,]*((at|um)[\d\s.:]*)?$/i,
+  /^whatsapp[\s_\-]?(image|video|kép|bild)[\s_\-]\d{4}\D/i,
+];
+
 /**
  * Is the whole text a file name ("IMG_2041.jpg", "DSC 0042")? A sentence that
  * merely starts like one ("Image 3 shows the pond") is not.
  */
 export const isFileNameText = (text) => {
   const value = (text || "").trim();
-  return (
-    /\.(jpe?g|png|gif|webp|avif|svg)$/i.test(value) ||
-    /^(img|dsc|image|screenshot)[_\-\s]?\d[\d_\-\s().:]*$/i.test(value) ||
-    /^(img|dsc|image|screenshot)[_\-]\d\S*$/i.test(value)
-  );
+  return /\.(jpe?g|png|gif|webp|avif|svg)$/i.test(value) || DEVICE_NAMES.some((re) => re.test(value));
 };

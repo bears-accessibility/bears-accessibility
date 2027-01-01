@@ -31,8 +31,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Plain_Summary_Task extends Task {
 	use Target_Language;
 
+	const LONGEST = 10000;
+
 	public function id(): string {
 		return 'plain-summary';
+	}
+
+	public function version(): string {
+		return '2'; // long paragraphs are read whole
 	}
 
 	public function system_instruction(): string {
@@ -50,9 +56,12 @@ final class Plain_Summary_Task extends Task {
 	}
 
 	public function prepare( array $input ) {
-		$text = self::text( $input['text'] ?? '', 2500 );
+		$text = self::text( $input['text'] ?? '', self::LONGEST + 1 );
 		if ( '' === $text ) {
 			return new WP_Error( 'bears_no_items', 'Empty text', array( 'status' => 400 ) );
+		}
+		if ( mb_strlen( $text ) > self::LONGEST ) {
+			return self::too_long();
 		}
 		$page = self::text( $input['page'] ?? '', 1500 );
 		return array(
@@ -81,6 +90,10 @@ final class Plain_Summary_Task extends Task {
 
 /** Shared prompt start: the target language line. */
 trait Target_Language {
+	/** A text must be read whole, or not at all: a cut one loses content. */
+	protected static function too_long() {
+		return new WP_Error( 'bears_too_long', __( 'This text is too long for the AI. Split it into shorter parts first.', 'bears-accessibility' ), array( 'status' => 400 ) );
+	}
 	protected static function target_line( array $input, string $fallback ): string {
 		$lang = self::lang( $input['lang'] ?? '' );
 		return 'TARGET LANGUAGE: ' . ( $lang ? self::lang_label( $lang ) : $fallback );
@@ -336,7 +349,7 @@ final class Sensory_Rewrite_Task extends Task {
 	}
 
 	public function version(): string {
-		return '3'; // the name (label) separately; no placeholders
+		return '4'; // long sentences are read whole
 	}
 
 	public function system_instruction(): string {
@@ -355,9 +368,12 @@ final class Sensory_Rewrite_Task extends Task {
 	}
 
 	public function prepare( array $input ) {
-		$sentence = self::text( $input['sentence'] ?? '', 500 );
+		$sentence = self::text( $input['sentence'] ?? '', 2001 );
 		if ( '' === $sentence ) {
 			return new WP_Error( 'bears_no_items', 'No sentence', array( 'status' => 400 ) );
+		}
+		if ( mb_strlen( $sentence ) > 2000 ) {
+			return self::too_long();
 		}
 		return array(
 			'prompt' => self::target_line( $input, 'the language of the sentence' )
@@ -370,7 +386,11 @@ final class Sensory_Rewrite_Task extends Task {
 
 	public function validate( array $output, array $input ) {
 		$label    = trim( self::clean_suggestion( $output['label'] ?? '', 60 ), " \t\n\r\0\x0B\"'„”“«».:" );
-		$sentence = self::clean_suggestion( $output['sentence'] ?? '', 600 );
+		$sentence = self::clean_suggestion( $output['sentence'] ?? '', 2400 );
+		// A much shorter "rewrite" would drop words of the sentence.
+		if ( mb_strlen( $sentence ) < 0.8 * mb_strlen( self::text( $input['sentence'] ?? '', 2000 ) ) ) {
+			$sentence = '';
+		}
 		// A bracketed placeholder is not a name.
 		if ( preg_match( '/[\[\]]/', $label . $sentence ) ) {
 			$label    = '';
@@ -386,12 +406,14 @@ final class Sensory_Rewrite_Task extends Task {
 final class Simplify_Task extends Task {
 	use Target_Language;
 
+	const LONGEST = 10000;
+
 	public function id(): string {
 		return 'simplify';
 	}
 
 	public function version(): string {
-		return '2'; // keeps the form of address (du/Sie)
+		return '3'; // long paragraphs are read and returned whole
 	}
 
 	public function system_instruction(): string {
@@ -409,9 +431,12 @@ final class Simplify_Task extends Task {
 	}
 
 	public function prepare( array $input ) {
-		$text = self::text( $input['text'] ?? '', 2500 );
+		$text = self::text( $input['text'] ?? '', self::LONGEST + 1 );
 		if ( '' === $text ) {
 			return new WP_Error( 'bears_no_items', 'Empty text', array( 'status' => 400 ) );
+		}
+		if ( mb_strlen( $text ) > self::LONGEST ) {
+			return self::too_long();
 		}
 		return array(
 			'prompt' => self::target_line( $input, 'the language of the paragraph' ) . "\n\nPARAGRAPH:\n" . $text
@@ -421,10 +446,13 @@ final class Simplify_Task extends Task {
 	}
 
 	public function validate( array $output, array $input ) {
-		$text = self::text( $output['text'] ?? '', 3000 );
+		$text = self::text( $output['text'] ?? '', 14001 );
 		$text = trim( $text, " \t\n\r\0\x0B\"'„”“«»`*" );
 		if ( '' === $text ) {
 			return self::invalid( 'Empty' );
+		}
+		if ( mb_strlen( $text ) > 14000 ) {
+			return self::invalid( 'Too long' );
 		}
 		// Every number of the original (dates, prices, counts) must survive.
 		// Lenient on purpose: "2 500" may come back as "2500" or "2,500".

@@ -10,6 +10,7 @@ const EXTRA = {
   "core/navigation-submenu": "label",
   "core/accordion-heading": "title",
   "core/tab-panel": "label",
+  "core/file": "fileName",
 };
 
 export const textFields = (block) => {

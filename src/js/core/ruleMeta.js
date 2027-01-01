@@ -172,6 +172,13 @@ export const RULE_META = {
     title: __("This embedded content has no title", "bears-accessibility"),
     impact: __("Screen reader users hear only \"frame\" and don't know what it is.", "bears-accessibility"),
   },
+  ClassicGallery: {
+    category: "images",
+    wcag: "1.1.1",
+    level: "A",
+    title: __("Pictures in this gallery have no text alternative", "bears-accessibility"),
+    impact: __("Screen reader users learn nothing about these pictures.", "bears-accessibility"),
+  },
   MediaAutoplay: {
     category: "media",
     wcag: "1.4.2",
@@ -241,6 +248,34 @@ export const RULE_META = {
     level: "AAA",
     title: __("This text may be hard to understand", "bears-accessibility"),
     impact: __("Many readers struggle with long sentences and difficult words.", "bears-accessibility"),
+  },
+  FeaturedImage: {
+    category: "images",
+    wcag: "1.1.1",
+    level: "A",
+    impact: IMPACT_IMAGE,
+    title: __("The featured image has no text alternative", "bears-accessibility"),
+  },
+  MissingBlock: {
+    category: "structure",
+    wcag: null,
+    level: null,
+    title: __("BEARS cannot check this block", "bears-accessibility"),
+    impact: __("Its problems stay on the page unnoticed.", "bears-accessibility"),
+  },
+  InlineImage: {
+    category: "images",
+    wcag: "1.1.1",
+    level: "A",
+    impact: IMPACT_IMAGE,
+    title: __("A picture in the text has no text alternative", "bears-accessibility"),
+  },
+  MoreLink: {
+    category: "links",
+    wcag: "2.4.4",
+    level: "A",
+    impact: __("Screen reader users hear the same link again and again.", "bears-accessibility"),
+    title: __("The link does not say which post it opens", "bears-accessibility"),
   },
   NavigationLinkText: {
     category: "links",
@@ -315,6 +350,13 @@ export const RULE_META = {
     level: "A",
     title: __("This link goes nowhere on this page", "bears-accessibility"),
     impact: __("Visitors activate it and nothing happens.", "bears-accessibility"),
+  },
+  DuplicateAnchor: {
+    category: "links",
+    wcag: "2.4.4",
+    level: "A",
+    title: __("Two places have the same anchor name", "bears-accessibility"),
+    impact: __("Links can only reach the first one.", "bears-accessibility"),
   },
   ColorOnly: {
     category: "text",

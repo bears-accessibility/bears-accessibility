@@ -37,6 +37,14 @@ const reducer = (state = DEFAULT_STATE, action) => {
         ...state,
         results: { ...state.results, [action.audit]: action.results },
       };
+    case "FORGET": {
+      // Checked again: the answer of the stored earlier check is replaced.
+      const stored = state.restored?.[action.audit];
+      if (!stored) return state;
+      const results = { ...stored.results };
+      action.hashes.forEach((h) => delete results[h]);
+      return { ...state, restored: { ...state.restored, [action.audit]: { ...stored, results } } };
+    }
     case "SET_IMAGE_RESULT":
       // Alt-text suggestions are per image, keyed by image + context hash (not clientId).
       return {
@@ -71,6 +79,7 @@ const reducer = (state = DEFAULT_STATE, action) => {
 const actions = {
   setRun: (audit, run) => ({ type: "SET_RUN", audit, run }),
   setResults: (audit, results) => ({ type: "SET_RESULTS", audit, results }),
+  forget: (audit, hashes) => ({ type: "FORGET", audit, hashes }),
   dismiss: (key, label) => {
     emitMarked(); // not counted as fixed
     return { type: "DISMISS", key, label };

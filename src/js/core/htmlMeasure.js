@@ -7,8 +7,8 @@
  * background are the same), measured and removed again.
  */
 import { select } from "@wordpress/data";
-import { parseHtml, rawBlockHtml } from "./text";
-import { BUTTON_SELECTOR as BUTTONS, isVirtualId, refOf } from "./htmlSource";
+import { parseHtml } from "./text";
+import { BUTTON_SELECTOR as BUTTONS, hostHtml, isVirtualId, refOf } from "./htmlSource";
 import { measureRun, styledRuns } from "./inlineRuns";
 import { getEffectiveBackground, getRGBAObject } from "../ColorHelper";
 
@@ -65,7 +65,7 @@ const measureHost = (hostId, iframeBody) => {
   const host = select("core/block-editor").getBlock?.(hostId);
   if (node?.parentElement && host) {
     const doc = node.ownerDocument;
-    const body = parseHtml(rawBlockHtml(host));
+    const body = parseHtml(hostHtml(host));
     // Paths are relative to the untouched HTML: mark before removing anything.
     const marked = [];
     const all = [...body.querySelectorAll("*")];

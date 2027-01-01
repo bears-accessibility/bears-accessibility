@@ -9,6 +9,7 @@
 // Images – WCAG 1.1.1
 export { default as ImgAlt, ImgAltQuality, ImgTextSuspect } from "./ImgAlt"; // R1 + AI; images of text without AI (1.4.1)
 export { default as ImgAltLength } from "./ImgAltLength"; // + AI shorten
+export { default as InlineImage } from "./InlineImage"; // pictures inside a text
 
 // Links – WCAG 2.4.4 / 2.4.9
 export { default as LinkText } from "./LinkText"; // R2 + AI batch
@@ -44,6 +45,18 @@ export { LinkDestination, EmbedTitle } from "./NameRoleValue";
 // Media – WCAG 1.2.2 / 1.4.2 / 2.2.2 (1.3)
 export { MediaAutoplay, MovingMedia, VideoCaptions } from "./Media";
 
+// "Read more" of post excerpts – WCAG 2.4.4 (1.8.2)
+export { default as MoreLink } from "./MoreLink";
+
+// A block whose plugin is not active (1.8.2)
+export { default as MissingBlock } from "./MissingBlock";
+
+// The featured image – WCAG 1.1.1 (1.8.2)
+export { default as FeaturedImage } from "./FeaturedImage";
+
+// Classic block shortcodes – WCAG 1.1.1 / 1.4.2 (1.8.2)
+export { ClassicAutoplay, ClassicGallery } from "./Classic";
+
 // 1.4 – rule-based checks with optional AI suggestions
 export { default as EmptyHeaderCell } from "./TableHeaderCell"; // WCAG 1.3.1
 export { default as PageTitle } from "./PageTitle"; // WCAG 2.4.2
@@ -68,6 +81,7 @@ export { default as ImgAltMismatch } from "./ImgAltMismatch"; // WCAG 1.1.1 (AI 
 export { default as PdfContent } from "./PdfContent"; // AI
 export { default as UnicodeLetters } from "./UnicodeLetters"; // WCAG 1.3.1
 export { default as BrokenAnchor } from "./BrokenAnchor"; // WCAG 2.4.4
+export { DuplicateAnchor } from "./BrokenAnchor";
 export { default as ColorOnly } from "./ColorOnly"; // WCAG 1.4.1
 export { default as UnnamedToggle } from "./UnnamedToggle"; // WCAG 4.1.2
 export { default as ImageTextContrast } from "./ImageTextContrast"; // WCAG 1.4.3

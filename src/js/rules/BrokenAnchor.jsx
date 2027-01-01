@@ -1,6 +1,7 @@
 /**
- * A link to a place on this page that does not exist (WCAG 2.4.4 / 2.4.1):
- * activating it does nothing.
+ * BrokenAnchor    – a link to a place on this page that does not exist
+ *                   (WCAG 2.4.4 / 2.4.1): activating it does nothing.
+ * DuplicateAnchor – two places with the same name: links only reach the first.
  */
 import { useState } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
@@ -150,3 +151,44 @@ const BrokenAnchor = (block, iframeBody, ctx) => {
 BrokenAnchor.scope = ["content"];
 
 export default BrokenAnchor;
+
+const RenameFix = ({ block, iframeBody, anchor, anchors }) => {
+  const { updateBlockAttributes } = useBlockActions();
+  let name = `${anchor}-2`;
+  for (let n = 3; anchors.has(name); n++) name = `${anchor}-${n}`;
+  return (
+    <div>
+      <p>
+        {sprintf(
+          /* translators: %s: anchor name */
+          __("This one gets the name “%s”. Links to the first place keep working.", "bears-accessibility"),
+          name,
+        )}
+      </p>
+      <ApplyButton
+        label={__("Give it its own name", "bears-accessibility")}
+        onClick={() => {
+          HighlightBlock(block, iframeBody, false);
+          return updateBlockAttributes(block.clientId, { anchor: name });
+        }}
+      />
+    </div>
+  );
+};
+
+export const DuplicateAnchor = (block, iframeBody, ctx) => {
+  const anchor = block.attributes?.anchor;
+  if (!anchor || isReviewed(block, "DuplicateAnchor")) return null;
+  const first = ctx.doc.allBlocks.find((b) => b.attributes?.anchor === anchor);
+  if (first === block) return null;
+  return {
+    severity: SEVERITY.WARNING,
+    title: __("Two places have the same anchor name", "bears-accessibility"),
+    what: "",
+    facts: [[__("HTML anchor", "bears-accessibility"), anchor]],
+    why: __("A link to this name always goes to the first place, so the second one cannot be reached.", "bears-accessibility"),
+    fixComponent: <RenameFix block={block} iframeBody={iframeBody} anchor={anchor} anchors={anchorsOf(ctx.doc).anchors} />,
+    block,
+  };
+};
+DuplicateAnchor.scope = ["content"];

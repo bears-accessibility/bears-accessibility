@@ -5,6 +5,7 @@
  * the elements of a Custom HTML block as such blocks, so that the same checks
  * and fixes apply, and writes changed attributes back into the HTML.
  */
+import { autop } from "@wordpress/autop";
 import { parseHtml, rawBlockHtml } from "./text";
 import { DECORATIVE_ATTR } from "./attributeNames";
 import { restyleRun, styledRuns } from "./inlineRuns";
@@ -57,7 +58,11 @@ const decorativeFlag = (on) => {
   return on ? { [core || DECORATIVE_ATTR]: true } : {};
 };
 
-const imageAttributes = (img) => {
+const anchorOf = (el) => (el.id ? { anchor: el.id } : {});
+
+const PRESENTATION = /^(presentation|none)$/;
+
+const imageAttributes = (img, classic = false) => {
   const figure = img.closest("figure");
   const caption = figure?.querySelector("figcaption");
   const link = img.closest("a");
@@ -70,7 +75,9 @@ const imageAttributes = (img) => {
     ...(link ? { href: link.getAttribute("href") || "" } : {}),
     ...(id ? { id: Number(id) } : {}),
     // alt="" is how HTML marks an image as decorative; a missing alt does not.
-    ...decorativeFlag(img.getAttribute("alt") === ""),
+    // The Classic editor writes alt="" by itself: there only role="presentation"
+    // (which BEARS adds with "decorative") says it was meant.
+    ...decorativeFlag(img.getAttribute("alt") === "" && (!classic || PRESENTATION.test(img.getAttribute("role") || ""))),
   };
 };
 
@@ -114,14 +121,23 @@ const isTextElement = (el) =>
   (!!el.textContent.trim() || !!el.querySelector("a")) &&
   [...el.querySelectorAll("*")].every((child) => INLINE.test(tagOf(child)));
 
+/** The paragraph of a Classic [caption] shortcode around an image. */
+const captionOf = (img) => {
+  const p = img.closest("p");
+  return p && /\[caption\b/.test(p.textContent) ? p : null;
+};
+
 /** Elements of the HTML as { name, attributes, path, tag, kind }, in document order. */
-export const readElements = (html) => {
+export const readElements = (html, classic = false) => {
   const out = [];
   const body = parseHtml(html);
-  const add = (el, path, name, kind, attributes) => out.push({ name, kind, path, tag: tagOf(el), html: el.outerHTML, attributes });
+  const add = (el, path, name, kind, attributes) => {
+    const pdf = el.closest("[data-bears-pdf]")?.dataset.bearsPdf;
+    out.push({ name, kind, path, tag: tagOf(el), html: el.outerHTML, attributes: pdf ? { ...attributes, metadata: { bearsPdf: pdf } } : attributes });
+  };
   const images = (el, path) =>
     [...el.children].forEach((child, i) => {
-      if (tagOf(child) === "img") add(child, [...path, i], "core/image", "image", imageAttributes(child));
+      if (tagOf(child) === "img") add(child, [...path, i], "core/image", "image", { ...imageAttributes(child, classic), ...(captionOf(child) ? { inCaption: true } : {}) });
       else if (!SKIPPED.test(tagOf(child))) images(child, [...path, i]);
     });
   const visit = (el, path) => {
@@ -129,11 +145,11 @@ export const readElements = (html) => {
     if (SKIPPED.test(tag) || el.getAttribute("aria-hidden") === "true" || el.hidden) return;
     const heading = /^h([1-6])$/.exec(tag);
     if (tag === "img") {
-      add(el, path, "core/image", "image", imageAttributes(el));
+      add(el, path, "core/image", "image", imageAttributes(el, classic));
     } else if (tag === "video" || tag === "audio") {
       add(el, path, `core/${tag}`, "media", mediaAttributes(el));
     } else if (heading) {
-      add(el, path, "core/heading", "text", { content: el.innerHTML.trim(), level: Number(heading[1]), ...styleOf(el) });
+      add(el, path, "core/heading", "text", { content: el.innerHTML.trim(), level: Number(heading[1]), ...styleOf(el), ...anchorOf(el) });
       images(el, path);
     } else if (tag === "table") {
       add(el, path, "core/table", "table", tableAttributes(el));
@@ -144,7 +160,7 @@ export const readElements = (html) => {
       images(el, path);
     } else if (tag !== "figure" && (isTextElement(el) || isEmptyParagraph(el))) {
       const name = tag === "li" ? "core/list-item" : "core/paragraph";
-      add(el, path, name, "text", { content: el.innerHTML.trim(), ...styleOf(el) });
+      add(el, path, name, "text", { content: el.innerHTML.trim(), ...styleOf(el), ...anchorOf(el) });
       images(el, path);
     } else {
       [...el.children].forEach((child, i) => visit(child, [...path, i]));
@@ -182,21 +198,64 @@ const identify = (hostId, elements) => {
   return result;
 };
 
-/** The virtual blocks of a Custom HTML block (the same objects until it changes). */
-export const expandHtmlBlock = (host) => {
-  if (!cache.has(host)) {
-    const elements = readElements(rawBlockHtml(host));
-    const ids = identify(host.clientId, elements);
-    cache.set(
-      host,
-      elements.map(({ name, attributes, path, tag, kind }, i) => {
-        const clientId = ids[i];
-        refs.set(clientId, { hostId: host.clientId, path, tag, kind });
-        return { clientId, hostId: host.clientId, name, attributes, innerBlocks: [] };
-      }),
-    );
+/* ---------- footnotes: kept in post meta, shown by the Footnotes block ---------- */
+
+const footnoteCache = new WeakMap(); // Footnotes block -> { json, blocks }
+
+const parseNotes = (json) => {
+  try {
+    const notes = JSON.parse(json || "[]");
+    return Array.isArray(notes) ? notes : [];
+  } catch (e) {
+    return [];
   }
+};
+
+/** One paragraph per footnote, so the usual checks and fixes apply. */
+export const footnotesHtml = (json) =>
+  parseNotes(json)
+    .map((note) => `<p data-fn-id="${String(note.id).replace(/[^\w-]/g, "")}">${note.content}</p>`)
+    .join("");
+
+/** The meta value after the paragraphs of footnotesHtml() were changed. */
+export const footnotesFromHtml = (html, json) => {
+  const body = parseHtml(html);
+  return JSON.stringify(
+    parseNotes(json).map((note) => {
+      const el = body.querySelector(`p[data-fn-id="${String(note.id).replace(/[^\w-]/g, "")}"]`);
+      return el ? { ...note, content: el.innerHTML } : note;
+    }),
+  );
+};
+
+export const expandFootnotes = (host, json) => {
+  const cached = footnoteCache.get(host);
+  if (cached && cached.json === json) return cached.blocks;
+  const blocks = virtualBlocks(host, readElements(footnotesHtml(json)));
+  footnoteCache.set(host, { json, blocks });
+  return blocks;
+};
+
+/** The HTML of a Custom HTML or Classic block, as the page shows it. */
+export const hostHtml = (host) => {
+  const html = rawBlockHtml(host);
+  // The Classic editor saves without <p>; WordPress adds them on the page.
+  return host?.name === "core/freeform" ? autop(html) : html;
+};
+
+/** The virtual blocks of a Custom HTML or Classic block (the same objects until it changes). */
+export const expandHtmlBlock = (host) => {
+  if (!cache.has(host)) cache.set(host, virtualBlocks(host, readElements(hostHtml(host), host.name === "core/freeform")));
   return cache.get(host);
+};
+
+const virtualBlocks = (host, elements) => {
+  const ids = identify(host.clientId, elements);
+  return elements.map(({ name, attributes, path, tag, kind }, i) => {
+    const clientId = ids[i];
+    refs.set(clientId, { hostId: host.clientId, path, tag, kind });
+    return { clientId, hostId: host.clientId, hostName: host.name, name, attributes, innerBlocks: [] };
+  });
 };
 
 /* ---------- writing back ---------- */
@@ -234,7 +293,10 @@ const writeImage = (img, attrs) => {
     img.removeAttribute("srcset");
   }
   if ("alt" in attrs) img.setAttribute("alt", attrs.alt);
-  if (attrs[core] === true || attrs[DECORATIVE_ATTR] === true) img.setAttribute("alt", "");
+  if (attrs[core] === true || attrs[DECORATIVE_ATTR] === true) {
+    img.setAttribute("alt", "");
+    img.setAttribute("role", "presentation");
+  } else if (attrs.alt && PRESENTATION.test(img.getAttribute("role") || "")) img.removeAttribute("role");
   if ("caption" in attrs) writeCaption(img, String(attrs.caption));
 };
 
@@ -296,6 +358,10 @@ export const setStyle = (el, property, value) => {
 const writeText = (el, attrs) => {
   let node = el;
   if ("level" in attrs && /^H[1-6]$/.test(node.tagName)) node = rename(node, `h${attrs.level}`);
+  if ("anchor" in attrs) {
+    if (attrs.anchor) node.setAttribute("id", attrs.anchor);
+    else node.removeAttribute("id");
+  }
   if ("content" in attrs) node.innerHTML = String(attrs.content);
   if ("style" in attrs || "align" in attrs || "textAlign" in attrs) {
     const typography = attrs.style?.typography || {};
@@ -367,22 +433,34 @@ export const writeAttributes = (html, ref, attrs) => {
   return body.innerHTML;
 };
 
+/** The id, classes and look of the replaced elements, given to the new ones. */
+const keepAttributes = (elements, added) => {
+  const [first] = elements;
+  if (!added) return;
+  ["id", "style", "lang", "dir"].forEach((name) => first.hasAttribute(name) && added.setAttribute(name, first.getAttribute(name)));
+  first.classList.forEach((name) => added.classList.add(name));
+  // Each further element that a link may point to keeps its name on its item.
+  const items = added.matches("ul, ol") ? [...added.children] : [];
+  elements.slice(1).forEach((el, i) => el.id && items[i + 1]?.setAttribute("id", el.id));
+};
+
 /**
  * Puts `markup` before, after or in place of the first referenced element and,
  * when replacing, removes the other ones.
  */
-export const spliceElements = (html, list, markup, where = "replace") => {
+export const spliceElements = (html, list, markup, where = "replace", keep = false) => {
   const body = parseHtml(html);
   const elements = list.map((ref) => find(body, ref));
   if (!elements.length || elements.some((el) => !el)) return html;
-  // An image is inserted next to its figure or link, not inside it.
-  const outer = (el) => (el.tagName === "IMG" ? el.closest("figure") || el.closest("a") || el : el);
+  // An image is inserted next to its figure, link or [caption], not inside it.
+  const outer = (el) => (el.tagName === "IMG" ? captionOf(el) || el.closest("figure") || el.closest("a") || el : el);
   const [first, ...rest] = elements.map(outer);
   if (where === "before") first.insertAdjacentHTML("beforebegin", markup);
   else if (where === "after") first.insertAdjacentHTML("afterend", markup);
   else {
-    rest.forEach((el) => el.remove());
     if (markup) first.insertAdjacentHTML("afterend", markup);
+    if (keep && markup) keepAttributes([first, ...rest], first.nextElementSibling);
+    rest.forEach((el) => el.remove());
     first.remove();
   }
   return body.innerHTML;

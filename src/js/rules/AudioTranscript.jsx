@@ -193,8 +193,9 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
   const addText = (transcript, title) =>
     setText((before) => (title === null ? transcript : [before.trim(), title, transcript].filter(Boolean).join("\n\n")));
   const addBelow = (newBlock) => {
-    insertAfter(block, newBlock);
+    const added = insertAfter(block, newBlock);
     HighlightBlock(block, iframeBody, false);
+    return added;
   };
 
   const apply = () => {
@@ -203,10 +204,10 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
         replaceInnerBlocks(section.clientId, toParagraphs(text), false);
         HighlightBlock(block, iframeBody, false);
       } else {
-        addBelow(createBlock("core/details", { summary: label }, toParagraphs(text)));
+        return addBelow(createBlock("core/details", { summary: label }, toParagraphs(text)));
       }
     } else if (mode === "file") {
-      addBelow(
+      return addBelow(
         createBlock("core/file", {
           id: file.id,
           href: file.url,
@@ -216,7 +217,7 @@ const FixComponent = ({ block, iframeBody, lang, ctx, section }) => {
       );
     } else {
       const name = pageTitle ? `${label}: ${toPlainText(pageTitle)}` : label;
-      addBelow(createBlock("core/paragraph", { content: `<a href="${escapeHTML(target.href)}">${escapeHTML(name)}</a>` }));
+      return addBelow(createBlock("core/paragraph", { content: `<a href="${escapeHTML(target.href)}">${escapeHTML(name)}</a>` }));
     }
   };
 

@@ -52,14 +52,17 @@ const ImgAltMismatch = (block, iframeBody, ctx) => {
   const hash = altHash(block);
   const result = getFreshResult(ctx.audit, "alts", block.clientId, hash);
   if (!result) return null;
+  const mismatch = result.verdict === "mismatch";
   return {
     source: "ai",
     severity: SEVERITY.WARNING,
     thumbnail: imageRefOf(block).url,
-    title:
-      result.verdict === "mismatch"
-        ? __("The text alternative does not match the image", "bears-accessibility")
-        : __("The text alternative says nothing about the image", "bears-accessibility"),
+    title: mismatch
+      ? __("The text alternative does not match the image", "bears-accessibility")
+      : __("The text alternative says nothing about the image", "bears-accessibility"),
+    impact: mismatch ? __("Screen reader users get wrong information about the image.", "bears-accessibility") : undefined,
+    // Shortening a text that does not fit the image would keep what is wrong.
+    replaces: [`ImgAltLength:${block.clientId}`],
     what: "",
     why: result.reason || __("Screen reader users hear this text instead of seeing the image.", "bears-accessibility"),
     facts: [[__("Current text", "bears-accessibility"), alt]],

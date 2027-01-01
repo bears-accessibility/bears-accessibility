@@ -37,6 +37,9 @@ msgstr "Ezt a fájlt nem használhatod."
 msgid "The PDF could not be read."
 msgstr "A PDF-et nem sikerült beolvasni."
 
+msgid "This text is too long for the AI. Split it into shorter parts first."
+msgstr "Ez a szöveg túl hosszú az MI-nek. Előbb oszd rövidebb részekre."
+
 msgid "An AI transcript can only be made of an audio file in the Media Library."
 msgstr "MI-átirat csak a médiatárban lévő hangfájlhoz készíthető."
 
@@ -265,6 +268,18 @@ msgstr "Működik"
 msgid "Not working"
 msgstr "Nem működik"
 
+msgid "BEARS – Block Editor Accessibility Repair System"
+msgstr "BEARS – Block Editor Accessibility Repair System"
+
+msgid "Finds accessibility problems while you edit in the block editor and fixes them with one click. Works fully without AI; AI suggestions are optional."
+msgstr "Már szerkesztés közben megtalálja az akadálymentességi hibákat a blokkszerkesztőben, és egy kattintással kijavítja őket. Teljesen MI nélkül is működik. Az MI-javaslatok választhatók."
+
+msgid "Kristóf Varga, Balázs Csontos"
+msgstr "Varga Kristóf, Csontos Balázs"
+
+msgid "https://github.com/bears-accessibility"
+msgstr "https://github.com/bears-accessibility"
+
 msgid "BEARS Accessibility"
 msgstr "BEARS akadálymentesítő"
 
@@ -327,6 +342,24 @@ msgstr "Ha az átirat máshol van, például egy oldalon, amelyre a szöveg hiva
 
 msgid "If the text is written for experts and the technical terms are needed:"
 msgstr "Ha a szöveg szakmai közönségnek szól, és a szakkifejezésekre szükség van:"
+
+msgid "If the picture is only decoration:"
+msgstr "Ha a kép csak díszítés:"
+
+msgid "If you have checked this part yourself:"
+msgstr "Ha ezt a részt magad ellenőrizted:"
+
+msgid "If the title of the post stands right above the link:"
+msgstr "Ha a bejegyzés címe közvetlenül a link fölött áll:"
+
+msgid "If this is the real name of the file and visitors know it:"
+msgstr "Ha ez a fájl valódi neve, és a látogatók ismerik:"
+
+msgid "If the text next to it already names the file:"
+msgstr "Ha a mellette lévő szöveg már megnevezi a fájlt:"
+
+msgid "If the text around the link makes clear where the symbol leads:"
+msgstr "Ha a link körüli szövegből kiderül, hová vezet a jel:"
 
 msgid "If the sentence makes clear where the link goes and the wording cannot be better:"
 msgstr "Ha a mondat egyértelművé teszi, hová visz a link, és a szöveget nem lehet jobban megfogalmazni:"
@@ -429,6 +462,12 @@ msgstr "Az automatikus ellenőrzés nem talál meg minden akadálymentességi pr
 
 msgid "More to do (%d)"
 msgstr "További tennivalók (%d)"
+
+msgid "This is part of a synced pattern. Fix it in the pattern, and it is fixed everywhere the pattern is used."
+msgstr "Ez egy szinkronizált minta része. Javítsd a mintában, és mindenhol javítva lesz, ahol a mintát használod."
+
+msgid "Edit the pattern"
+msgstr "Minta szerkesztése"
 
 msgid "Complete the fix above first."
 msgstr "Előbb töltsd ki a fenti javítást."
@@ -636,6 +675,12 @@ msgstr "A kontraszt még mindig túl kicsi!"
 msgid "Pick a color with enough contrast first."
 msgstr "Előbb válassz elég kontrasztos színt."
 
+msgid "Nothing to check yet"
+msgstr "Még nincs mit ellenőrizni"
+
+msgid "BEARS checks the accessibility of this content while you edit."
+msgstr "A BEARS szerkesztés közben ellenőrzi a tartalom akadálymentességét."
+
 msgid "Great work!"
 msgstr "Szép munka!"
 
@@ -647,9 +692,6 @@ msgstr "Nem találtam problémát"
 
 msgid "All detected issues are addressed."
 msgstr "Minden talált problémát kezeltél."
-
-msgid "BEARS checks the accessibility of this content while you edit."
-msgstr "A BEARS szerkesztés közben ellenőrzi a tartalom akadálymentességét."
 
 msgid "You fixed %d accessibility issue, making your content more accessible to visitors."
 msgid_plural "You fixed %d accessibility issues, making your content more accessible to visitors."
@@ -760,9 +802,6 @@ msgstr "Ellenőrizve ma %s-kor"
 msgid "Checked on %s"
 msgstr "Ellenőrizve: %s"
 
-msgid "The AI check has finished."
-msgstr "Az MI-ellenőrzés befejeződött."
-
 msgid "Checking content…"
 msgstr "Ellenőrzés folyamatban…"
 
@@ -828,6 +867,9 @@ msgid "%d suggestion from the last check"
 msgid_plural "%d suggestions from the last check"
 msgstr[0] "%d javaslat a legutóbbi ellenőrzésből"
 msgstr[1] "%d javaslat a legutóbbi ellenőrzésből"
+
+msgid "The AI check has finished."
+msgstr "Az MI-ellenőrzés befejeződött."
 
 msgid "AI suggests a caption from the table content."
 msgstr "Az MI a táblázat tartalmából javasol feliratot."
@@ -1078,6 +1120,9 @@ msgstr "Az oldal első címsora H2 legyen."
 msgid "Webpages should only have a single H1, which is automatically used by the page's Title. The first heading in your content should be an H2."
 msgstr "Egy oldalon csak egy H1 lehet, ezt automatikusan az oldal címe kapja. A tartalom első címsora ezért H2 legyen."
 
+msgid "This page already has a main (H1) heading"
+msgstr "Ezen az oldalon már van főcímsor (H1)"
+
 msgid "Suggested text alternative:"
 msgstr "Javasolt helyettesítő szöveg:"
 
@@ -1098,6 +1143,9 @@ msgstr "A helyettesítő szöveg nem illik a képhez"
 
 msgid "The text alternative says nothing about the image"
 msgstr "A helyettesítő szöveg semmit sem mond a képről"
+
+msgid "Screen reader users get wrong information about the image."
+msgstr "Aki képernyőolvasót használ, téves információt kap a képről."
 
 msgid "Screen reader users hear this text instead of seeing the image."
 msgstr "A képernyőolvasót használók ezt a szöveget hallják a kép helyett."
@@ -1393,6 +1441,9 @@ msgstr "Ez a címsor H%1$d, de H%2$d után H%3$d következik."
 msgid "This heading is H%1$d, but under the page title comes H%2$d."
 msgstr "Ez a címsor H%1$d, de az oldal címe alatt H%2$d következik."
 
+msgid "Change only this one"
+msgstr "Csak ennek a módosítása"
+
 msgid "Change to H%d"
 msgstr "Átállítás H%d szintre"
 
@@ -1401,6 +1452,11 @@ msgstr "A címsorszinteket nem szabad kihagyni."
 
 msgid "Sighted users browse web pages quickly, looking for large or bolded headings. Screen reader users rely on headers for contextual understanding. Headers should use the proper structure, skipping levels can cause confusion."
 msgstr "A látó felhasználók a nagy vagy félkövér címsorokat keresve futják át az oldalt, a képernyőolvasót használók pedig a címsorokból értik meg a szerkezetet. A kihagyott szintek összezavarhatják őket."
+
+msgid "The %d heading after it that belongs to it moves up too."
+msgid_plural "The %d headings after it that belong to it move up too."
+msgstr[0] "Vele együtt %d hozzá tartozó címsor is feljebb kerül."
+msgstr[1] "Vele együtt %d hozzá tartozó címsor is feljebb kerül."
 
 msgid "Does the picture show something that is not said aloud (text on screen, actions, places)? Write it here:"
 msgstr "Látszik-e a képen olyasmi, ami nem hangzik el (felirat, cselekmény, helyszín)? Írd le ide:"
@@ -1770,6 +1826,12 @@ msgstr "A kiválasztott fájl (%1$s) %2$s feliratként kerül a videóhoz."
 msgid "Choose a captions file first."
 msgstr "Előbb válassz feliratfájlt."
 
+msgid "A Media & Text block cannot hold captions. Move the video into a Video block next to the same text, then add captions to it."
+msgstr "A Média és szöveg blokkban nem lehet felirat. Tedd a videót egy Videó blokkba ugyanazon szöveg mellé, majd adj hozzá feliratot."
+
+msgid "Move it into a Video block"
+msgstr "Áthelyezés Videó blokkba"
+
 msgid "This video has no captions."
 msgstr "Ennek a videónak nincs felirata."
 
@@ -1844,6 +1906,24 @@ msgstr "Ennek a linknek nincs szövege"
 msgid "Screen readers announce it only as “link”, without saying where it goes."
 msgstr "A képernyőolvasó csak annyit mond, hogy „link”, azt nem, hogy hová visz."
 
+msgid "The link text is only a symbol"
+msgstr "A link szövege csak egy jel"
+
+msgid "Screen readers read the symbol's name, or nothing, not where the link goes."
+msgstr "A képernyőolvasó a jel nevét olvassa fel, vagy semmit, de azt nem, hová vezet a link."
+
+msgid "This file has no name"
+msgstr "Ennek a fájlnak nincs neve"
+
+msgid "Visitors only see a “Download” button, without knowing which file it is."
+msgstr "A látogatók csak egy „Letöltés” gombot látnak, és nem tudják, melyik fájlról van szó."
+
+msgid "The link text is a file name"
+msgstr "A link szövege egy fájlnév"
+
+msgid "A file name often says little, and screen readers read out its symbols."
+msgstr "Egy fájlnév gyakran keveset mond, a képernyőolvasó pedig a benne lévő jeleket is felolvassa."
+
 msgid "The link text is a web address"
 msgstr "A link szövege egy webcím"
 
@@ -1895,8 +1975,11 @@ msgstr "Link áthelyezése"
 msgid "A new link text alone would repeat the sentence. Rewrite the sentence so the link itself says where it goes:"
 msgstr "Egy új linkszöveg megismételné a mondatot. Fogalmazd át a mondatot, hogy maga a link mondja meg, hová vezet:"
 
-msgid "This sentence has other formatting too, so BEARS does not rewrite it automatically. Edit the sentence in the editor as shown above."
-msgstr "Ebben a mondatban más formázás is van, ezért a BEARS nem írja át automatikusan. Szerkeszd át a mondatot a fenti minta szerint."
+msgid "BEARS cannot replace this sentence without losing text or formatting. Edit it in the editor as shown above."
+msgstr "A BEARS nem tudja lecserélni ezt a mondatot szöveg- vagy formázásvesztés nélkül. Módosítsd a szerkesztőben a fent látható módon."
+
+msgid "It replaces this sentence: %s"
+msgstr "Ezt a mondatot cseréli le: %s"
 
 msgid "Use this sentence"
 msgstr "Ezt a mondatot kérem"
@@ -1936,6 +2019,9 @@ msgstr "Az MI így fogalmazta át a mondatot: „%s”, de benne hagyta a régi 
 
 msgid "The AI suggested “%s”, but those words are already in the sentence, so it would say the same thing twice. Let the AI rewrite the sentence, or write your own link text."
 msgstr "Az MI ezt javasolta: „%s”, de ezek a szavak már szerepelnek a mondatban, így kétszer mondaná ugyanazt. Fogalmaztasd át a mondatot az MI-vel, vagy írj saját linkszöveget."
+
+msgid "The link is a picture: your text becomes its alternative text."
+msgstr "A link egy kép: a beírt szöveged lesz a kép alternatív szövege."
 
 msgid "Type the new link text:"
 msgstr "Írd be az új linkszöveget:"
@@ -2174,6 +2260,33 @@ msgstr "Nincs megmagyarázva: %s"
 msgid "Not everyone knows what an abbreviation means, and screen readers may read it out letter by letter or as a word. Writing the full form at the first use helps everyone."
 msgstr "Nem mindenki tudja, mit jelent egy rövidítés, és a képernyőolvasó betűnként vagy szóként olvashatja fel. Ha az első előfordulásnál kiírod a teljes alakot, az mindenkinek segít."
 
+msgid "The featured image has no text alternative"
+msgstr "A kiemelt képnek nincs alternatív szövege"
+
+msgid "The text could not be saved to the Media Library."
+msgstr "A szöveget nem sikerült a Médiatárba menteni."
+
+msgid "AI looks at the picture and writes a short description."
+msgstr "Az MI megnézi a képet, és rövid leírást ír."
+
+msgid "Review or edit the suggested text before saving it."
+msgstr "Mentés előtt nézd át vagy javítsd a javasolt szöveget."
+
+msgid "Describe the picture with AI"
+msgstr "Kép leírása MI-vel"
+
+msgid "Looking at the picture…"
+msgstr "A kép vizsgálata…"
+
+msgid "It is saved to the Media Library, so it is used wherever this picture appears."
+msgstr "A Médiatárba mentődik, így mindenhol érvényes, ahol ez a kép megjelenik."
+
+msgid "Save the text"
+msgstr "Szöveg mentése"
+
+msgid "Themes show it above the post and in lists of posts. Screen reader users learn nothing about it."
+msgstr "A sablonok a bejegyzés fölött és a bejegyzéslistákban jelenítik meg. A képernyőolvasót használók semmit sem tudnak meg róla."
+
 msgid "Enter the web address the button should take visitors to:"
 msgstr "Add meg a webcímet, ahová a gomb vigye a látogatókat:"
 
@@ -2272,6 +2385,21 @@ msgstr "A tartalom nyelve"
 
 msgid "The page language is announced to screen readers and is also the language BEARS uses for generated text alternatives. Check Settings → General → Site Language, or the post language in your multilingual plugin."
 msgstr "Az oldal nyelvét a képernyőolvasók is megkapják, és a BEARS is ezen a nyelven készíti a szöveges alternatívákat. Ellenőrizd a Beállítások → Általános → A webhely nyelve menüt, vagy a többnyelvű bővítmény bejegyzésnyelvét."
+
+msgid "A Classic gallery takes the text alternatives from the Media Library. Write them there, then check again."
+msgstr "A klasszikus galéria a Médiatárból veszi az alternatív szövegeket. Ott írd be őket, majd ellenőrizd újra."
+
+msgid "Check again"
+msgstr "Újraellenőrzés"
+
+msgid "Pictures in this gallery have no text alternative"
+msgstr "A galéria képeinek nincs alternatív szövege"
+
+msgid "Pictures without text"
+msgstr "Szöveg nélküli képek"
+
+msgid "Screen reader users learn nothing about these pictures. Decorative pictures need no text."
+msgstr "A képernyőolvasót használók semmit sem tudnak meg ezekről a képekről. A díszítő képekhez nem kell szöveg."
 
 msgid "AI suggests a name from the items of this menu."
 msgstr "Az MI a menüpontok alapján javasol nevet."
@@ -2384,6 +2512,21 @@ msgstr "Előbb olvastasd el a PDF-et az MI-vel."
 msgid "PDFs are often hard to use with a screen reader and on a phone. Text on the page works for everyone."
 msgstr "A PDF-ek sokszor nehezen használhatók képernyőolvasóval és telefonon. Az oldalon lévő szöveg mindenkinek működik."
 
+msgid "Keep it as a Custom HTML block: it looks the same, and BEARS can check and fix it. If you plan to turn the plugin on again, do that instead."
+msgstr "Tartsd meg Egyéni HTML blokként: ugyanúgy néz ki, és a BEARS ellenőrizni és javítani tudja. Ha újra be akarod kapcsolni a bővítményt, inkább azt tedd."
+
+msgid "Keep it as HTML and check it"
+msgstr "Megtartás HTML-ként és ellenőrzés"
+
+msgid "BEARS cannot check this block"
+msgstr "A BEARS nem tudja ellenőrizni ezt a blokkot"
+
+msgid "Block"
+msgstr "Blokk"
+
+msgid "Its plugin is not active. The page still shows it, with whatever accessibility problems it has."
+msgstr "A bővítménye nincs bekapcsolva. Az oldal ettől még megjeleníti, az akadálymentességi hibáival együtt."
+
 msgid "Choose a readable size:"
 msgstr "Válassz jól olvasható méretet:"
 
@@ -2429,6 +2572,21 @@ msgstr "Cél"
 msgid "Nothing on this page has the name the link “%s” points to, so activating it does nothing."
 msgstr "Ez a link olyan helyre mutat, amely nincs az oldalon, ezért a kattintásra nem történik semmi: „%s”."
 
+msgid "This one gets the name “%s”. Links to the first place keep working."
+msgstr "Ez a hely a „%s” nevet kapja. Az első helyre mutató linkek továbbra is működnek."
+
+msgid "Give it its own name"
+msgstr "Saját név adása"
+
+msgid "Two places have the same anchor name"
+msgstr "Két helynek ugyanaz a horgonyneve"
+
+msgid "HTML anchor"
+msgstr "HTML horgony"
+
+msgid "A link to this name always goes to the first place, so the second one cannot be reached."
+msgstr "Az erre a névre mutató link mindig az első helyre visz, így a második nem érhető el."
+
 msgid "Some words here have too little contrast with their background."
 msgstr "Néhány szó itt túl kevéssé üt el a háttértől."
 
@@ -2462,14 +2620,35 @@ msgstr "Ennek a fülnek nincs címe"
 msgid "This accordion section has no title"
 msgstr "Ennek a lenyíló szakasznak nincs címe"
 
+msgid "This Details block has no title"
+msgstr "Ennek a Részletek blokknak nincs címe"
+
+msgid "Visitors see and hear only “Details”, so they don't know what it opens."
+msgstr "A látogatók csak annyit látnak és hallanak, hogy „Részletek”, így nem tudják, mit nyit meg."
+
 msgid "Screen readers announce it only as “button”, so visitors don't know what it opens."
 msgstr "A képernyőolvasó csak annyit mond, hogy „gomb”, így a látogató nem tudja, mit nyit meg."
+
+msgid "A Read More block shows the same words, and screen readers also hear the title of the post."
+msgstr "A Tovább olvasom (Read More) blokk ugyanezeket a szavakat mutatja, a képernyőolvasó pedig a bejegyzés címét is felolvassa."
+
+msgid "Use a Read More block instead"
+msgstr "Inkább Tovább olvasom (Read More) blokk"
+
+msgid "The link does not say which post it opens"
+msgstr "A linkből nem derül ki, melyik bejegyzést nyitja meg"
+
+msgid "In a list of posts, screen reader users hear the same link again and again."
+msgstr "A bejegyzéslistában a képernyőolvasót használók újra meg újra ugyanazt a linket hallják."
 
 msgid "possible split"
 msgstr "itt kettévágható"
 
 msgid "The longest sentence has %d words. It could be split here:"
 msgstr "A leghosszabb mondat %d szóból áll. Itt lehetne kettévágni:"
+
+msgid "This paragraph is too long for the AI. Split it into shorter paragraphs first."
+msgstr "Ez a bekezdés túl hosszú az MI-nek. Előbb oszd rövidebb bekezdésekre."
 
 msgid "AI writes a one or two sentence summary in plain words."
 msgstr "Az MI egy-két mondatos, egyszerű összefoglalót ír."
@@ -2632,6 +2811,21 @@ msgstr "HTML-elem"
 msgid "Screen reader users can jump straight to the header and the footer when these are marked in the page's code."
 msgstr "A képernyőolvasót használók egyenesen a fejlécre és a láblécre ugorhatnak, ha ezek az oldal kódjában meg vannak jelölve."
 
+msgid "Decorative image"
+msgstr "Dekoratív kép"
+
+msgid "Write what the picture shows, or mark it as decorative."
+msgstr "Írd le, mit mutat a kép, vagy jelöld díszítőnek."
+
+msgid "A picture in the text is not described"
+msgstr "Egy szövegbe szúrt kép nincs leírva"
+
+msgid "A picture in the text has no text alternative"
+msgstr "Egy szövegbe szúrt képnek nincs alternatív szövege"
+
+msgid "Screen readers skip it or read its file name, so its message is lost."
+msgstr "A képernyőolvasó átugorja, vagy a fájlnevét olvassa fel, így elvész a mondanivalója."
+
 msgid "Heading levels show the structure of the page, like a table of contents: H2 is a main section, H3 is part of an H2 section, H4 is part of an H3."
 msgstr "A címsorok szintje az oldal szerkezetét mutatja, mint egy tartalomjegyzék: a H2 fő szakasz, a H3 egy H2-es szakasz része, a H4 egy H3-as része."
 
@@ -2779,6 +2973,9 @@ msgstr "Ennek a beágyazott tartalomnak nincs címe"
 msgid "Screen reader users hear only \"frame\" and don't know what it is."
 msgstr "A képernyőolvasót használók csak annyit hallanak: „keret”, és nem tudják, mi az."
 
+msgid "Screen reader users learn nothing about these pictures."
+msgstr "A képernyőolvasót használók semmit sem tudnak meg ezekről a képekről."
+
 msgid "This media plays sound by itself"
 msgstr "Ez a média magától hangot ad"
 
@@ -2836,6 +3033,12 @@ msgstr "Ez a szöveg nehezen érthető lehet"
 msgid "Many readers struggle with long sentences and difficult words."
 msgstr "Sok olvasónak gondot okoznak a hosszú mondatok és a nehéz szavak."
 
+msgid "Its problems stay on the page unnoticed."
+msgstr "A hibái észrevétlenül az oldalon maradnak."
+
+msgid "Screen reader users hear the same link again and again."
+msgstr "A képernyőolvasót használók újra meg újra ugyanazt a linket hallják."
+
 msgid "Screen reader users often hear only the menu item text."
 msgstr "A képernyőolvasót használók gyakran csak a menüpont szövegét hallják."
 
@@ -2881,6 +3084,9 @@ msgstr "Ez a link sehová sem vezet ezen az oldalon"
 msgid "Visitors activate it and nothing happens."
 msgstr "A látogató rákattint, és semmi sem történik."
 
+msgid "Links can only reach the first one."
+msgstr "A linkek csak az elsőt érik el."
+
 msgid "Only color marks some words"
 msgstr "Néhány szót csak a szín jelöl meg"
 
@@ -2907,3 +3113,12 @@ msgstr "A vak látogatók nem értesülnek arról, amit csak a kép mutat."
 
 msgid "This text is very small"
 msgstr "Ez a szöveg nagyon kicsi"
+
+msgid "This block is locked, so BEARS did not change it. Unlock it in the editor, then try again."
+msgstr "Ez a blokk zárolva van, ezért a BEARS nem módosította. Oldd fel a szerkesztőben, majd próbáld újra."
+
+msgid "This is part of a synced pattern. Change it in the pattern."
+msgstr "Ez egy szinkronizált minta része. A mintában módosítsd."
+
+msgid "This is a footnote. Change it in the Footnotes block."
+msgstr "Ez egy lábjegyzet. A Lábjegyzetek blokkban módosítsd."

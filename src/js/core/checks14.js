@@ -91,6 +91,33 @@ export const textStretches = (allBlocks, parentOf, textOf) => {
 
 const TOKEN = /(?<![\p{L}\p{N}])(\p{Lu}[\p{Lu}\p{N}]{1,5})(?![\p{L}\p{N}])/gu;
 
+/** Words in capitals next to each other. */
+const CAPS_RUN = /(?<![\p{L}\p{N}])\p{Lu}[\p{Lu}\p{N}]*(?:\s+\p{Lu}[\p{Lu}\p{N}]*)+(?![\p{L}\p{N}])/gu;
+
+/**
+ * Where a text is in capitals for emphasis ("SPRING OPEN DAY"): three words or
+ * more, or two of which one is long. Two short ones side by side can well be
+ * abbreviations ("NHS BSA").
+ */
+const headlinesIn = (text) =>
+  [...text.matchAll(CAPS_RUN)]
+    .filter((m) => {
+      const parts = m[0].split(/\s+/);
+      return parts.length > 2 || parts.some((part) => part.length > 4);
+    })
+    .map((m) => [m.index, m.index + m[0].length]);
+
+/**
+ * A longer word in capitals that is also written normally ("GARDEN" and
+ * "garden") is a word, not an abbreviation. Short ones are left alone: "WHO"
+ * is not the word "who".
+ */
+export const isOrdinaryWord = (abbr, docText) =>
+  abbr.length > 3 &&
+  (String(docText || "").match(new RegExp(`(?<![\\p{L}\\p{N}])${abbr}(?![\\p{L}\\p{N}])`, "giu")) || []).some(
+    (found) => found !== found.toUpperCase(),
+  );
+
 /** Candidate abbreviations of a text, in order of appearance. */
 export const abbreviationsIn = (text) => {
   const out = [];
@@ -98,8 +125,10 @@ export const abbreviationsIn = (text) => {
   // A text written all in capitals is shouting, not abbreviations.
   const letters = plain.replace(/[^\p{L}]/gu, "");
   if (letters.length > 20 && letters === letters.toUpperCase()) return out;
+  const headlines = headlinesIn(plain);
   for (const m of plain.matchAll(TOKEN)) {
     const token = m[1];
+    if (headlines.some(([from, to]) => m.index >= from && m.index < to)) continue;
     if (out.includes(token) || KNOWN_ABBREVIATIONS.has(token) || isRomanNumeral(token)) continue;
     if ((token.match(/\p{Lu}/gu) || []).length < 2) continue;
     out.push(token);

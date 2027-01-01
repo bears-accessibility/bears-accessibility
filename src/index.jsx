@@ -5,6 +5,7 @@ import { useSelect } from "@wordpress/data";
 import { useEffect, useState } from "@wordpress/element";
 import "./js/core/registerExtensions";
 import "./js/audit/store";
+import AuditKeeper from "./js/audit/AuditKeeper";
 import CleanUpComponent from "./js/CleanUpComponent";
 import SideBar from "./js/SideBar";
 import PublishCheck from "./js/PublishCheck";
@@ -78,7 +79,8 @@ const BearsAccessibilityRepairSystem = () => {
 
   return (
     <>
-    {!isTemplateType(postType) && <PublishCheck iframeBody={iframeBody} />}
+    <AuditKeeper />
+    {!isTemplateType(postType) && <PublishCheck iframeBody={iframeBody} codeEditor={codeEditor} />}
     <PluginSidebar
       name="bears-accessibility"
       title={__("BEARS Accessibility", "bears-accessibility")}

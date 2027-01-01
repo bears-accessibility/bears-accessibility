@@ -43,8 +43,8 @@ const FixComponent = ({ block, iframeBody, url, ctx }) => {
     const blocks = sectionSpecs(sections, level).map(toBlock);
     // Kept with the content: this PDF is on the page (undo removes it too).
     blocks[0].attributes.metadata = { ...blocks[0].attributes.metadata, bearsPdf: url };
-    insertAfter(block, blocks);
     HighlightBlock(block, iframeBody, false);
+    return insertAfter(block, blocks);
   };
   return (
     <div>
@@ -94,7 +94,7 @@ const FixComponent = ({ block, iframeBody, url, ctx }) => {
 };
 
 const PdfContent = (block, iframeBody, ctx) => {
-  if (!isAiAvailable() || isVirtualId(block.clientId) || isReviewed(block, "PdfContent")) return null;
+  if (!isAiAvailable() || (isVirtualId(block.clientId) && block.hostName !== "core/freeform") || isReviewed(block, "PdfContent")) return null;
   const urls = block.name === "core/file"
     ? pdfLinks(`<a href="${block.attributes?.href || ""}">x</a>`)
     : textFields(block).flatMap(({ html }) => pdfLinks(html));

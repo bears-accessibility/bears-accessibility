@@ -8,9 +8,15 @@ import { hash, toPlainText } from "../../core/text";
 
 export const altKeyOf = (block) => (block.name === "core/media-text" ? "mediaAlt" : "alt");
 
+/** Pictures the AI can look at (see Image_Loader on the server): no SVG. */
+export const isAiReadableImage = (url) =>
+  !!url && !/^data:image\/svg|\.(svgz?|bmp|ico|tiff?|heic|heif)(?:[?#]|$)/i.test(url);
+
 export const imageRefOf = (block) => {
   const a = block.attributes || {};
   if (block.name === "core/media-text") return { id: a.mediaId, url: a.mediaUrl };
+  // A Cover with a video behind it has no picture to describe.
+  if (block.name === "core/cover" && a.backgroundType && a.backgroundType !== "image") return { id: undefined, url: undefined };
   return { id: a.id, url: a.url };
 };
 

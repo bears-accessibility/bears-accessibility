@@ -1,6 +1,6 @@
 import { hash, toPlainText } from "../core/text";
 import { IMAGE_BLOCKS, isMarkedDecorative } from "../core/registerExtensions";
-import { altKeyOf, imageRefOf } from "../rules/image/imageContext";
+import { altKeyOf, imageRefOf, isAiReadableImage } from "../rules/image/imageContext";
 
 /* ---------- written text alternatives that do not fit the picture ---------- */
 
@@ -13,7 +13,7 @@ export const collectAltItems = (doc) => {
     if (!IMAGE_BLOCKS.includes(block.name) || isMarkedDecorative(block)) continue;
     const { id, url } = imageRefOf(block);
     const alt = String(block.attributes?.[altKeyOf(block)] || "").trim();
-    if (!url || !alt) continue; // a missing text is a rule of its own
+    if (!isAiReadableImage(url) || !alt) continue; // a missing text is a rule of its own
     items.push({
       id: block.clientId,
       attachment_id: id || 0,

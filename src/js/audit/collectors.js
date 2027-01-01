@@ -144,7 +144,6 @@ export const collectLanguageItems = (doc, mode = "candidates") => {
       const id = languageItemId(block, path);
       items.push({ id, text, hints });
       hashes[id] = hash(text);
-      if (items.length >= 60) return { items, hashes };
     }
   }
   return { items, hashes };

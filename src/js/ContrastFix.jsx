@@ -38,9 +38,15 @@ const ContrastFix = ({ block, iframeBody, backgroundColor, currentColor, require
 
   // choice: { slug, color } for a palette color, { color, kind } otherwise.
   // Default: the closest compliant color (the smallest change to the design).
-  const [choice, setChoice] = useState(
-    closest ? { color: closest, kind: "closest" } : swatches[0] ? { slug: swatches[0].slug, color: swatches[0].color } : { color: currentColor, kind: "custom" },
-  );
+  // The same card can stay for the next part of the text: a choice made for
+  // other colors must not stick.
+  const colors = `${currentColor}|${backgroundColor}|${required}`;
+  const [chosen, setChosen] = useState({ colors: "", choice: null });
+  const choice =
+    chosen.colors === colors
+      ? chosen.choice
+      : closest ? { color: closest, kind: "closest" } : swatches[0] ? { slug: swatches[0].slug, color: swatches[0].color } : { color: currentColor, kind: "custom" };
+  const setChoice = (next) => setChosen({ colors, choice: next });
   const ratio = calculateContrast(choice.color, backgroundColor);
   const tooLow = ratio < required;
   const currentRatio = calculateContrast(currentColor, backgroundColor);

@@ -18,12 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Link_Audit_Task extends Audit_Task {
 
+	/** Longest paragraph context and rewritten sentence (characters). */
+	const MAX_CONTEXT = 1600;
+
 	public function id(): string {
 		return 'audit-links';
 	}
 
 	public function version(): string {
-		return '10';
+		return '11';
 	}
 
 	public function system_instruction(): string {
@@ -31,6 +34,7 @@ final class Link_Audit_Task extends Audit_Task {
 You review link texts in a web page for WCAG 2.2 success criterion 2.4.4 (Link Purpose, In Context) and 2.4.9 (Link Purpose, Link Only).
 
 For each link you receive its text, destination (href, internal page title if known), the paragraph it is in with the link marked as [[link text]], the nearest heading, and a local pre-check hint.
+"⏎" in a paragraph marks a line break: a sentence never continues across it, and "⏎" never appears in your answer.
 
 Verdicts:
 - "ok": the link text alone (or with its sentence) makes the destination/action clear. Do NOT report these.
@@ -102,7 +106,7 @@ TXT;
 					'internal_page_title' => self::internal_title( $href ),
 					'title_attr'          => self::text( $item['title'] ?? '', 200 ),
 					'aria_label'          => self::text( $item['aria_label'] ?? '', 200 ),
-					'sentence'            => self::text( $item['sentence'] ?? '', 600 ),
+					'sentence'            => self::text( $item['sentence'] ?? '', self::MAX_CONTEXT ),
 					'heading'             => self::text( $item['heading'] ?? '', 200 ),
 					'hint'                => self::text( $item['hint'] ?? '', 40 ),
 					'required_fix'        => in_array( $item['force_fix'] ?? '', array( 'rewrite', 'relink' ), true ) ? $item['force_fix'] : '',
@@ -196,7 +200,7 @@ TXT;
 			$known[ $id ]     = self::text( $item['text'] ?? '', 200 );
 			$duplicates[ $id ] = 'duplicate' === ( $item['hint'] ?? '' );
 			// Paragraph text outside the link: the marked [[link]] part removed.
-			$sentences[ $id ] = (string) preg_replace( '/\[\[.*?\]\]/u', ' ', self::text( $item['sentence'] ?? '', 600 ) );
+			$sentences[ $id ] = (string) preg_replace( '/\[\[.*?\]\]/u', ' ', self::text( $item['sentence'] ?? '', self::MAX_CONTEXT ) );
 		}
 
 		$items = array();
@@ -211,7 +215,11 @@ TXT;
 			$fix        = in_array( $row['fix'] ?? '', array( 'relink', 'rewrite' ), true ) ? $row['fix'] : 'replace';
 			$rejected     = '';
 			$rejected_why = 'repeats';
-			$rewrite    = self::text( $row['rewrite'] ?? '', 400 );
+			$rewrite    = self::text( $row['rewrite'] ?? '', self::MAX_CONTEXT + 1 );
+			// A cut sentence or one that runs over a line break is not usable.
+			if ( mb_strlen( $rewrite ) > self::MAX_CONTEXT || false !== mb_strpos( $rewrite, '⏎' ) ) {
+				$rewrite = '';
+			}
 
 			// rewrite: exactly one non-empty [[link]] in the new sentence.
 			if ( 'rewrite' === $fix && 1 !== preg_match_all( '/\[\[([^\[\]]+)\]\]/u', $rewrite ) ) {

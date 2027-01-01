@@ -11,23 +11,23 @@ A WordPress plugin that helps editors make their content accessible while they w
 
 BEARS supports accessibility work; it does not replace an expert review or testing with assistive technology.
 
-Version: **1.8.1** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
+Version: **1.8.2** · Requires WordPress 6.6+ (AI features: 7.0+) · PHP 7.4+ · License: GPLv2 or later
 
 ## What it checks
 
 | Area | Checks | Fix | AI |
 |---|---|---|---|
-| Images | missing, too long, file-name-like or generic alt text; linked image without alt; decorative image with alt; text on a Cover picture | write / shorten alt, mark decorative | role (decorative, functional, image of text, complex, informative) and alt text; images of text become real text, a table or a list; charts get a data table; alt texts that do not match their image |
-| Links | empty, generic ("click here", "Read more"), URL as text, duplicate texts to different targets, file links, new tab, links to a missing anchor | new link text, existing words as the link, or the sentence rewritten | meaningful-in-context check and suggestions |
+| Images | missing, too long, file-name-like or generic alt text; linked image without alt; decorative image with alt; pictures inside text; featured image; Classic galleries; text on a Cover picture | write / shorten alt, mark decorative | role (decorative, functional, image of text, complex, informative) and alt text; images of text become real text, a table or a list; charts get a data table; alt texts that do not match their image |
+| Links | empty, generic ("click here", "Read more"), symbols only, URL or file name as text, duplicate texts to different targets, file links, new tab, links to a missing anchor, duplicate anchor names, "read more" in post lists | new link text, existing words as the link, or the sentence rewritten | meaningful-in-context check and suggestions |
 | Headings and structure | empty, too long, H1 in the content, skipped levels, vague or generic heading, paragraph that looks like a heading, long text without headings, empty or generic page title | change level, make it a paragraph / heading, new wording, insert a heading, set the title | wording, "is this a heading" decision, where headings belong, page title |
 | Tables | no header, empty header cell, no caption | first row / first column as header, new header row, layout table; header text; caption | which option fits, column labels, empty header texts, caption |
 | Text | too small font size, contrast of normal and large-scale text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing, instruction relying on color or position, unexplained abbreviation (AAA), hard-to-read text (AAA), styled Unicode letters, meaning only by color | readable size, theme or closest compliant color; List block; remove underline; left / center / right; Spacer block or removal; name added to the sentence (color or position stays); full form at first use; clearer version | name of the thing, full form of an abbreviation, clearer version that keeps every number |
-| Buttons and links | button hard to see against the page (3:1), link or button without an address, empty accordion or tab title, small social icons | theme color with readable text, color picker; set the address or keep only the text | – |
+| Buttons and links | button hard to see against the page (3:1), link or button without an address, empty accordion, tab or Details title, small social icons | theme color with readable text, color picker; set the address or keep only the text | – |
 | Media | audio or video playing sound by itself, moving content that cannot be paused (GIF length measured, autoplaying video without controls), video without captions, audio or playlist without a transcript, flashing animation, video without a description, embedded content without a title | autoplay off / controls on, captions file, Transcript section, file or link, iframe title | draft transcript and video captions (audio-capable model) |
 | PDF files | a linked PDF | put its content on the page | reads the PDF (up to 5 pages) |
 | Language | foreign passages without `lang`, page language mismatch | `lang` markup | detecting foreign passages |
 
-The same checks cover images, headings, links, buttons, text, lists, tables and media written in **Custom HTML** blocks; fixes are made in the HTML itself.
+The same checks cover images, headings, links, buttons, text, lists, tables and media written in **Custom HTML** and **Classic** blocks; fixes are made in the content itself. Synced patterns are checked too, and fixed in the pattern. A block whose plugin is not active is reported.
 
 The **Fix** column works without AI; the **AI** column is what AI adds where the rules are not enough.
 

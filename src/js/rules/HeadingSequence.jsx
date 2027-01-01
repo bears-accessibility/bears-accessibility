@@ -1,14 +1,31 @@
-import { __, sprintf } from "@wordpress/i18n";
+import { __, _n, sprintf } from "@wordpress/i18n";
 import HighlightBlock from "../HighlightBlock";
+import OptionButton from "../OptionButton";
 import { SEVERITY } from "../core/settings";
 import ApplyButton from "../ApplyButton";
 import { HeadingLevelsMore } from "../core/headingLevels";
 import { headingContent, isHeadingBlock } from "../core/headingBlocks";
 import { useBlockActions } from "../core/blockActions";
 
-const FixComponent = ({ block, iframeBody, correctHeading, previous }) => {
-  const { updateBlockAttributes } = useBlockActions();
-  const from = block.attributes.level;
+/**
+ * The headings that belong to this one: the following ones of the same level
+ * and under it, up to the next heading of a higher level. They move together.
+ */
+const followersOf = (blocks, block, level) => {
+  const followers = [];
+  for (let i = blocks.indexOf(block) + 1; i > 0 && i < blocks.length; i++) {
+    const next = blocks[i];
+    if (next.name === "core/post-content" || next.name === "core/query") break;
+    if (!isHeadingBlock(next)) continue;
+    if ((next.attributes.level || 3) < level) break;
+    followers.push(next);
+  }
+  return followers;
+};
+
+const FixComponent = ({ block, iframeBody, correctHeading, previous, followers }) => {
+  const { updateBlockAttributes, updateMany } = useBlockActions();
+  const from = block.attributes.level || 3;
   return (
     <div className="bears-link-fix">
       <p>
@@ -16,14 +33,40 @@ const FixComponent = ({ block, iframeBody, correctHeading, previous }) => {
           ? sprintf(/* translators: 1: this heading level, 2: previous heading level, 3: expected level */ __("This heading is H%1$d, but after an H%2$d comes H%3$d.", "bears-accessibility"), from, previous.level, correctHeading)
           : sprintf(/* translators: 1: this heading level, 2: expected level */ __("This heading is H%1$d, but under the page title comes H%2$d.", "bears-accessibility"), from, correctHeading)}
       </p>
+      {followers.length > 0 && (
+        <p>
+          {sprintf(
+            /* translators: %d: number of headings */
+            _n(
+              "The %d heading after it that belongs to it moves up too.",
+              "The %d headings after it that belong to it move up too.",
+              followers.length,
+              "bears-accessibility",
+            ),
+            followers.length,
+          )}
+        </p>
+      )}
       <HeadingLevelsMore />
+      {followers.length > 0 && (
+        <OptionButton
+          onClick={() => {
+            updateBlockAttributes(block.clientId, { level: correctHeading });
+            HighlightBlock(block, iframeBody, false);
+          }}
+        >
+          {__("Change only this one", "bears-accessibility")}
+        </OptionButton>
+      )}
       <ApplyButton
         label={sprintf(/* translators: %d: heading level */ __("Change to H%d", "bears-accessibility"), correctHeading)}
         onClick={() => {
-          updateBlockAttributes(block.clientId, {
-            ...block.attributes,
-            level: correctHeading,
-          });
+          updateMany(
+            [block, ...followers].map((b) => ({
+              clientId: b.clientId,
+              attributes: { level: (b.attributes.level || 3) - (from - correctHeading) },
+            })),
+          );
           HighlightBlock(block, iframeBody, false);
         }}
       />
@@ -92,6 +135,7 @@ const HeadingSequence = (block, iframeBody, ctx) => {
         iframeBody={iframeBody}
         correctHeading={correctHeading}
         previous={previous}
+        followers={followersOf(ctx.doc.allBlocks, block, block.attributes.level || 3)}
       />
     ),
     block,

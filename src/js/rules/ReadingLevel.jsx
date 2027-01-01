@@ -26,7 +26,7 @@ import { contentLanguage } from "../core/language";
 import { hasLists } from "../core/wordlists";
 import { isReviewed, markReviewed } from "../core/reviewed";
 import { isAiAvailable, SEVERITY } from "../core/settings";
-import { toHtml, toPlainText } from "../core/text";
+import { toHtml, toPlainText, unwrapLang } from "../core/text";
 import { isPlainHtml } from "../core/textedit";
 import { isHardToRead, longestSentence, readability } from "../core/readability";
 import { useBlockActions } from "../core/blockActions";
@@ -96,6 +96,10 @@ const SplitHint = ({ text, lang }) => {
   );
 };
 
+/** Longest paragraph the AI tasks take whole (characters). */
+const AI_MAX_CHARS = 8000;
+const tooLongText = () => __("This paragraph is too long for the AI. Split it into shorter paragraphs first.", "bears-accessibility");
+
 /** The plain summary goes above the paragraph, so it is read first. */
 const SummaryPath = ({ block, iframeBody, lang, text, page }) => {
   const ai = useAiTask("plain-summary");
@@ -107,7 +111,8 @@ const SummaryPath = ({ block, iframeBody, lang, text, page }) => {
   };
   return (
     <>
-      {isAiAvailable() && (
+      {isAiAvailable() && text.length > AI_MAX_CHARS && <p className="bears-muted">{tooLongText()}</p>}
+      {isAiAvailable() && text.length <= AI_MAX_CHARS && (
         <AiButton describe={__("AI writes a one or two sentence summary in plain words.", "bears-accessibility")} ready={__("Check the summary before adding it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
           {__("Write the summary with AI", "bears-accessibility")}
         </AiButton>
@@ -125,7 +130,7 @@ const SummaryPath = ({ block, iframeBody, lang, text, page }) => {
         disabled={!summary.trim()}
         hint={__("Write the summary first.", "bears-accessibility")}
         onClick={() => {
-          insertBefore(block, createBlock("core/paragraph", { content: escapeHTML(summary.trim()) }));
+          if (!insertBefore(block, createBlock("core/paragraph", { content: escapeHTML(summary.trim()) }))) return false;
           // The paragraph itself stays hard to read on purpose: done here.
           markReviewed(block, "ReadingLevel");
           HighlightBlock(block, iframeBody, false);
@@ -138,14 +143,21 @@ const SummaryPath = ({ block, iframeBody, lang, text, page }) => {
 const RewritePath = ({ block, iframeBody, lang, text, page }) => {
   const { updateBlockAttributes } = useBlockActions();
   const ai = useAiTask("simplify");
-  const plain = isPlainHtml(toHtml(block.attributes?.content));
+  const html = toHtml(block.attributes?.content);
+  const inner = unwrapLang(html);
+  // A language mark around the whole text stays around the new text.
+  const mark = inner === html ? null : /<span[^>]*>/i.exec(html)[0];
+  // Links, formatting and line breaks would be lost: then only copy.
+  const plain = isPlainHtml(inner) && !/<br/i.test(inner);
+  const tooLong = text.length > AI_MAX_CHARS;
   const [copied, setCopied] = useState(false);
   const suggest = (force = false) => ai.run({ lang, text, page }, { force });
   const simpler = ai.result?.text || "";
   return (
     <>
       <SplitHint text={text} lang={lang} />
-      {isAiAvailable() && (
+      {isAiAvailable() && tooLong && <p className="bears-muted">{tooLongText()}</p>}
+      {isAiAvailable() && !tooLong && (
         <AiButton describe={__("AI rewrites it in plain words and keeps every fact.", "bears-accessibility")} ready={__("Compare the rewritten text before replacing it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result}>
           {__("Rewrite more clearly with AI", "bears-accessibility")}
         </AiButton>
@@ -172,7 +184,8 @@ const RewritePath = ({ block, iframeBody, lang, text, page }) => {
             <ApplyButton
               label={__("Replace the text", "bears-accessibility")}
               onClick={() => {
-                updateBlockAttributes(block.clientId, { content: escapeHTML(simpler) });
+                const content = escapeHTML(simpler);
+                updateBlockAttributes(block.clientId, { content: mark ? `${mark}${content}</span>` : content });
                 HighlightBlock(block, iframeBody, false);
               }}
             />

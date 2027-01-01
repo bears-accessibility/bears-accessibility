@@ -30,8 +30,9 @@ const FixComponent = ({ block, iframeBody, fields }) => {
 };
 
 const ColorOnly = (block, iframeBody) => {
-  // In Custom HTML the styled elements are part of the author's own design.
-  if (isVirtualId(block.clientId) || block.name === "core/heading" || isReviewed(block, "ColorOnly")) return null;
+  // In Custom HTML the styled elements are part of the author's own design;
+  // in a Classic block the author colored the words by hand.
+  if ((isVirtualId(block.clientId) && block.hostName !== "core/freeform") || block.name === "core/heading" || isReviewed(block, "ColorOnly")) return null;
   const fields = textFields(block).filter(({ html }) => /color/i.test(html) && colorOnlyRuns(html).length);
   if (!fields.length) return null;
   const words = fields.flatMap(({ html }) => colorOnlyRuns(html));

@@ -4,7 +4,7 @@ Tags: accessibility, wcag, alt text, block editor, ai
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Helps you make your content accessible while you write: finds problems, explains
 BEARS helps you make your posts, pages and site templates accessible **while you edit them** in the block editor and the site editor. It explains each problem in plain language and fixes it with one click – no accessibility expertise needed.
 
 * **Finds problems as you write** – missing alternative texts, low contrast, empty table headers, unclear link texts, skipped headings and more, each mapped to WCAG 2.2.
-* **Checks Custom HTML too** – images, headings, links, buttons, text (including its color and size), lists, tables and media written in Custom HTML blocks are checked like other blocks, and fixes are made in the HTML.
+* **Checks Custom HTML and Classic blocks too** – images, headings, links, buttons, text (including its color and size), lists, tables and media written in them are checked like other blocks, and fixes are made in the content.
 * **Fixes them in the content** – every fix says what it will change and is applied with one click; it is saved with your content, and BEARS adds no script or overlay to the published page.
 * **Helps with the hard parts using AI** – alternative texts, link texts, headings, captions, transcripts of recordings and clearer wording. BEARS checks the suggestions with its rules (for example, a clearer version keeps every number), and you approve them.
 * **Works without AI too** – all rule-based checks run in your browser without sending anything anywhere; no account, payment or external service is needed. AI (WordPress 7.0+) uses the provider you connect in WordPress.
@@ -24,9 +24,9 @@ BEARS supports accessibility work; it does not replace an expert review or testi
 
 = What BEARS checks (rule-based, always on) =
 
-* **Images** – missing, too long, file-name-like or generic alternative text; decorative images; linked images without a description; text on a Cover picture that is hard to read.
-* **Links** – empty links, "click here" and "Read more" texts, URLs as link text, the same text leading to different pages, file links, links opening a new tab, links to a place on the page that does not exist.
-* **Headings and structure** – empty or too long headings, a second H1, skipped heading levels, vague headings, paragraphs that look like headings, accordion and tab titles that are empty, long text without headings, an empty or generic page title.
+* **Images** – missing, too long, file-name-like or generic alternative text; decorative images; linked images without a description; pictures placed inside text; the featured image; text on a Cover picture that is hard to read.
+* **Links** – empty links, "click here" and "Read more" texts, texts made only of symbols, URLs and file names as link text, the same text leading to different pages, file links, links opening a new tab, links to a place on the page that does not exist, two places with the same anchor name.
+* **Headings and structure** – empty or too long headings, a second H1, skipped heading levels, vague headings, paragraphs that look like headings, accordion, tab and Details titles that are empty, long text without headings, an empty or generic page title.
 * **Tables** – missing header row or column, empty header cells, missing caption, layout tables.
 * **Text** – too small font size, too low color contrast for normal and large-scale text, text that looks like a list, underlined text that is not a link, justified text, empty paragraphs used as spacing, instructions that rely only on color or position ("click the green button"), unexplained abbreviations, text that is hard to read, styled Unicode letters that not every screen reader can read, words marked only by color.
 * **Buttons and links** – buttons that are hard to see against the page, links and buttons without an address, small social icons close to each other.
@@ -143,6 +143,26 @@ The provider's terms of use and privacy policy apply, for example for Google Gem
 * Deleting the plugin (Plugins → Delete) removes its settings, stored AI results and cached data.
 
 == Changelog ==
+
+= 1.8.2 =
+* Classic blocks are checked element by element, like Custom HTML: pictures, headings, links, tables, lists, colors, media that plays by itself and galleries. Fixes are made in the Classic content.
+* New checks: pictures placed inside text, footnotes, the featured image, two places with the same anchor name, Details blocks without a title, "read more" links in lists of posts, videos in Media & Text blocks, and blocks of plugins that are not active.
+* Reports links made only of symbols (such as "»"), file names used as link or alternative text, and File blocks without a name.
+* Checks synced patterns and opens the pattern to fix them.
+* Fixed: fixes keep line breaks, formatting, links, pictures, anchors and colors. A rewrite that would lose text is not offered.
+* Fixed: long texts are sent to the AI whole or in parts, or BEARS says they are too long. Nothing is cut off.
+* Fixed: the AI check covers every link, heading, table and long text on the page, and the automatic check on save also works with the BEARS panel closed.
+* Fixed: "Recheck" removes suggestions that no longer apply.
+* Fixed: dismissals are kept after reloading the editor, also without AI.
+* Fixed: locked blocks are not changed, and BEARS says why.
+* Fixed: a double click no longer presses a button on the next card.
+* Fixed: typing stays fast on long pages. The checks run when you pause.
+* Fixed: a text alternative that does not fit its picture is reported once, without also asking to shorten it.
+* Fixed: heading level fixes move the headings of the section together, and on page templates without a title one H1 is accepted.
+* Fewer false alarms: video covers, headings made of a picture with alternative text, hidden blocks, contrast inherited from a parent block, relative and full addresses of the same page, and words written in capitals for emphasis.
+* Recognizes short Hungarian pages.
+* BEARS no longer loads on the Widgets and Customizer screens.
+* The plugin description is translated. Updated the Hungarian and German translations.
 
 = 1.8.1 =
 * Even spacing on all cards of the sidebar.

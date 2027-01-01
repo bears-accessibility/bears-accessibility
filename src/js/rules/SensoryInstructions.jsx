@@ -80,7 +80,8 @@ const FixComponent = ({ block, iframeBody, sentence, phrase, lang, ctx }) => {
 
   return (
     <div>
-      {isAiAvailable() && (
+      {/* The AI gets the whole sentence or nothing: a cut one would lose text. */}
+      {isAiAvailable() && sentence.length <= 1800 && (
         <AiButton describe={__("AI suggests what the button or box is called.", "bears-accessibility")} ready={__("Check the suggested name before applying it.", "bears-accessibility")} onClick={() => suggest(!!ai.result)} busy={ai.status === "loading"} done={!!ai.result && !aiFoundNothing}>
           {mode === "name" ? __("Suggest the name with AI", "bears-accessibility") : __("Rewrite with AI", "bears-accessibility")}
         </AiButton>

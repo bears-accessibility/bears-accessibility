@@ -22,6 +22,7 @@ LOCALES = {"hu_HU": (HU, "Hungarian", []), "de_DE": (DE, "German", ["de_DE_forma
 JS_RE = re.compile(r'\b__\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"bears-accessibility"\s*,?\s*\)', re.S)
 JS_N_RE = re.compile(r'\b_n\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,[^,]+,\s*"bears-accessibility"\s*,?\s*\)', re.S)
 PHP_RE = re.compile(r"\b(?:__|esc_html__|esc_html_e|esc_attr__|esc_attr_e|_e)\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*'bears-accessibility'\s*\)", re.S)
+HEADER_RE = re.compile(r"^(Plugin Name|Description|Author|Author URI):\s*(.+?)\s*$", re.M)
 PLURAL_FORMS = "nplurals=2; plural=(n != 1);"
 
 
@@ -42,6 +43,10 @@ def extract():
     for f in [os.path.join(ROOT, "bears-accessibility.php")] + glob.glob(os.path.join(ROOT, "includes", "**", "*.php"), recursive=True):
         for m in PHP_RE.finditer(open(f, encoding="utf-8").read()):
             php[unescape(m.group(1), "'")] = None
+    # WordPress translates these plugin header fields on the Plugins screen.
+    header = open(os.path.join(ROOT, "bears-accessibility.php"), encoding="utf-8").read().split("*/", 1)[0]
+    for m in HEADER_RE.finditer(header):
+        php[m.group(2)] = None
     return list(js), list(php)
 
 

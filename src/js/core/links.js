@@ -2,7 +2,8 @@
  * Local (free, instant) link analysis – the pre-filter of R2.
  * Only links that fail here, or are too short to judge, are sent to the AI.
  */
-import { getRichTextLocations, hash, normalizeWs, parseHtml, toPlainText } from "./text";
+import { getRichTextLocations, hash, isFootnoteRef, normalizeWs, parseHtml, toPlainText } from "./text";
+import { HIDDEN } from "./sentences";
 
 /** Generic link texts (normalized, lower case). Extend per language. */
 export const GENERIC_LINK_TEXTS = new Set([
@@ -54,6 +55,8 @@ const NEW_TAB_TEXT_RE = new RegExp(
   "i",
 );
 const URL_TEXT_RE = /^(https?:\/\/|www\.)\S+$/i;
+/** "annual-report-2026", "IMG_0042", "rules.pdf": a file name, not a name. */
+const FILE_NAME_RE = /^(?=\S+$)(.*_.*|.*\.[a-z][a-z0-9]{1,3}|[^-]+(-[^-]+){2,})$/i;
 
 export const normalizeLinkText = (text) =>
   normalizeWs(text).toLowerCase().replace(/^[\s"'„”»«(]+|[\s"'„”»«).:!?…→›>]+$/g, "");
@@ -88,24 +91,69 @@ export const extractLinks = (block) => {
     }
   }
 
+  // A File block's name is the text of its link to the file.
+  if (block.name === "core/file" && (block.attributes?.href || block.attributes?.textLinkHref)) {
+    const text = toPlainText(block.attributes?.fileName).trim();
+    out.push({
+      id: `${block.clientId}|file`,
+      clientId: block.clientId,
+      path: ["fileName"],
+      index: -1,
+      kind: "file",
+      text,
+      href: block.attributes?.textLinkHref || block.attributes?.href || "",
+      target: block.attributes?.textLinkTarget || "",
+      title: "",
+      aria_label: "",
+      hasImage: false,
+      sentence: text,
+      before: "",
+      after: "",
+    });
+  }
+
   for (const { path, html } of getRichTextLocations(block)) {
     if (!html.includes("<a")) continue;
     const body = parseHtml(html);
     const fullText = normalizeWs(body.textContent);
+    // Footnote numbers are not words of the sentence: masked, same length.
+    body.querySelectorAll("sup[data-fn] a").forEach((a) => {
+      a.textContent = HIDDEN.repeat(a.textContent.length);
+    });
+    const collapse = (value) => value.replace(/[\s\u00a0]+/g, " ");
+    const breaks = [...body.querySelectorAll("br")];
     body.querySelectorAll("a").forEach((a, index) => {
+      if (isFootnoteRef(a)) return;
       const text = normalizeWs(a.textContent);
       // Plain text of the rich text before / after this link (for previews
-      // and for telling the AI exactly where the link sits).
+      // and for telling the AI exactly where the link sits), with the places
+      // of the line breaks: a sentence does not continue on the next line.
       const range = body.ownerDocument.createRange();
       range.setStart(body, 0);
       range.setEndBefore(a);
-      const before = range.toString().replace(/[\s\u00a0]+/g, " ").replace(/^ /, "");
+      const before = collapse(range.toString()).replace(/^ /, "");
+      const breaksBefore = [];
+      const breaksAfter = [];
+      for (const br of breaks) {
+        if (a.contains(br)) continue;
+        if (br.compareDocumentPosition(a) & 4 /* the link follows */) {
+          range.setStart(body, 0);
+          range.setEndBefore(br);
+          breaksBefore.push(collapse(range.toString()).replace(/^ /, "").length);
+        } else {
+          range.setStartAfter(a);
+          range.setEndBefore(br);
+          breaksAfter.push(collapse(range.toString()).length);
+        }
+      }
       range.setStartAfter(a);
       range.setEnd(body, body.childNodes.length);
-      const after = range.toString().replace(/[\s\u00a0]+/g, " ").replace(/ $/, "");
+      const after = collapse(range.toString()).replace(/ $/, "");
       out.push({
         before,
         after,
+        breaksBefore,
+        breaksAfter,
         id: `${block.clientId}|${path.join(".")}|${index}`,
         clientId: block.clientId,
         path,
@@ -117,6 +165,7 @@ export const extractLinks = (block) => {
         title: a.getAttribute("title") || "",
         aria_label: a.getAttribute("aria-label") || "",
         hasImage: !!a.querySelector("img[alt]:not([alt=''])"),
+        imageOnly: !text && !!a.querySelector("img"),
         sentence: sentenceAround(fullText, text),
       });
     });
@@ -139,12 +188,15 @@ export const classifyLink = (link, textIndex) => {
   const norm = normalizeLinkText(link.text);
   const accessibleName = link.aria_label || link.text || (link.hasImage ? "img" : "");
 
-  if (!accessibleName.trim()) return { hint: "empty", certain: true };
+  if (!accessibleName.trim()) return { hint: link.kind === "file" ? "noname" : "empty", certain: true };
+  // Only signs ("»", "→", "[+]"): no word says where it goes.
+  if (!link.hasImage && !/[\p{L}\p{N}]/u.test(accessibleName)) return { hint: "symbol", certain: true };
   if (link.aria_label) return null; // author supplied an explicit accessible name
   if (URL_TEXT_RE.test(link.text) || (link.href && link.text === link.href))
     return { hint: "url", certain: true };
   if (GENERIC_LINK_TEXTS.has(norm)) return { hint: "generic", certain: true };
   if (norm && textIndex?.get(norm)?.size > 1) return { hint: "duplicate", certain: true };
+  if (link.kind === "file" && FILE_NAME_RE.test(link.text)) return { hint: "filename", certain: true };
   if (FILE_RE.test(link.href) && !new RegExp(link.href.match(FILE_RE)[1], "i").test(link.text))
     return { hint: "file", certain: true };
   if (link.target === "_blank" && !NEW_TAB_TEXT_RE.test(link.text))
@@ -154,13 +206,24 @@ export const classifyLink = (link, textIndex) => {
 };
 
 /** normalized text -> Set of hrefs, over the whole document. */
+/** One form per destination: "/a", "https://site/a/" and "http://site/a" match. */
+const destination = (href) => {
+  try {
+    const url = new URL(href, window.location.origin);
+    if (!/^https?:$/.test(url.protocol)) return url.href;
+    return `${url.host}${url.pathname.replace(/\/+$/, "")}${url.search}${url.hash}`;
+  } catch (e) {
+    return href;
+  }
+};
+
 export const buildLinkTextIndex = (links) => {
   const index = new Map();
   for (const l of links) {
     const norm = normalizeLinkText(l.text);
     if (!norm) continue;
     if (!index.has(norm)) index.set(norm, new Set());
-    index.get(norm).add((l.href || "").replace(/\/$/, ""));
+    index.get(norm).add(l.href ? destination(l.href) : "");
   }
   return index;
 };

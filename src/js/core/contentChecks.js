@@ -119,6 +119,19 @@ export const removeUnderlines = (html) => {
   return body.innerHTML;
 };
 
+/** Are all the words of `el` already inside a `selector` element? */
+const allMarked = (el, selector) => {
+  if (el.closest(selector)) return true;
+  const walker = el.ownerDocument.createTreeWalker(el, 4 /* SHOW_TEXT */);
+  let words = false;
+  while (walker.nextNode()) {
+    if (!walker.currentNode.nodeValue.trim()) continue;
+    words = true;
+    if (!walker.currentNode.parentElement.closest(selector)) return false;
+  }
+  return words;
+};
+
 /**
  * Removes every underline and, if asked, puts bold (<strong>) or italic (<em>)
  * in its place. Text that is already bold / italic is not wrapped twice.
@@ -130,7 +143,9 @@ export const replaceUnderlines = (html, style = "none") => {
   const already = style === "bold" ? "strong, b" : "em, i";
   const body = parseHtml(html);
   for (const el of underlineElements(body)) {
-    const covered = el.closest(already) || el.querySelector(already);
+    const covered = allMarked(el, already);
+    // Partly bold already: one bold around all of it, not bold inside bold.
+    if (!covered) el.querySelectorAll(already).forEach((x) => !x.attributes.length && x.replaceWith(...x.childNodes));
     const rest = (el.getAttribute("style") || "")
       .split(";")
       .map((d) => d.trim())
@@ -216,7 +231,8 @@ export const setIframeTitle = (html, index, title) => {
 /* ------------------------------------------------------------------ */
 
 export const isEmptyParagraphHtml = (html) =>
-  !normalizeWs(parseHtml(html).textContent) && !/<(img|svg|iframe|video|audio)\b/i.test(html || "");
+  // A comment is something too: <!--more--> or <!--nextpage--> in a Classic block.
+  !normalizeWs(parseHtml(html).textContent) && !/<(img|svg|iframe|video|audio)\b|<!--/i.test(html || "");
 
 /* ------------------------------------------------------------------ */
 /* Justified text (WCAG 1.4.8)                                          */

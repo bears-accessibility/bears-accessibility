@@ -3,27 +3,59 @@
  * object for updateBlockAttributes(), or null if the edit cannot be applied
  * (content changed meanwhile, text spans several elements, etc.).
  */
-import { escapeHTML } from "@wordpress/escape-html";
-import { getRichTextLocations, parseHtml, setAtPath, toHtml, toPlainText } from "./text";
+import { appendInnerText, getRichTextLocations, parseHtml, setAtPath, setInnerText, toHtml, toPlainText } from "./text";
+import { textFields } from "./textFields";
+import { syncedRefOf } from "./synced";
 
 const getAtPath = (attributes, path) =>
   path.reduce((v, key) => (v === undefined || v === null ? v : v[key]), attributes);
 
+const innerHtml = (html, change) => {
+  const body = parseHtml(html);
+  change(body);
+  return body.innerHTML;
+};
+
+/** A link that shows only a picture gets its name from the picture's alt text. */
+const nameImage = (a, name) => {
+  const img = a.querySelector("img");
+  if (img) img.setAttribute("alt", name);
+  else a.textContent = name;
+};
+
 /** Replace the visible text of the n-th link inside a rich-text attribute. */
 export const replaceLinkText = (block, link, newText) => {
-  if (link.kind === "button") return { text: escapeHTML(newText) };
+  if (link.kind === "button" || link.kind === "file") {
+    const key = link.path[0];
+    const html = toHtml(block.attributes?.[key]);
+    return { [key]: innerHtml(html, (body) => setInnerText(body, newText) || (body.textContent = newText)) };
+  }
 
   const html = toHtml(getAtPath(block.attributes, link.path));
   const body = parseHtml(html);
   const a = body.querySelectorAll("a")[link.index];
   if (!a) return null;
-  a.textContent = newText;
+  if (!setInnerText(a, newText)) nameImage(a, newText);
   return setAtPath(block.attributes, link.path, body.innerHTML);
 };
 
 /** Append a short note to a link text, e.g. " (PDF)" or " (opens in a new tab)". */
-export const appendToLinkText = (block, link, suffix) =>
-  replaceLinkText(block, link, `${link.text}${suffix}`);
+export const appendToLinkText = (block, link, suffix) => {
+  if (link.kind === "button" || link.kind === "file") {
+    const key = link.path[0];
+    const html = toHtml(block.attributes?.[key]);
+    return { [key]: innerHtml(html, (body) => appendInnerText(body, suffix) || body.append(suffix)) };
+  }
+  const html = toHtml(getAtPath(block.attributes, link.path));
+  const body = parseHtml(html);
+  const a = body.querySelectorAll("a")[link.index];
+  if (!a) return null;
+  if (!appendInnerText(a, suffix)) {
+    const img = a.querySelector("img");
+    nameImage(a, `${img?.getAttribute("alt") || ""}${suffix}`.trim());
+  }
+  return setAtPath(block.attributes, link.path, body.innerHTML);
+};
 
 /**
  * Wrap the first occurrence of `text` (whitespace-insensitive) inside the
@@ -106,8 +138,9 @@ const wholeIn = (html, lang) => {
 export const markAllLanguage = (blocks, lang) => {
   const out = [];
   for (const block of blocks) {
+    if (syncedRefOf(block)) continue; // changed in the pattern itself
     let attrs = null;
-    for (const { path, html } of getRichTextLocations(block)) {
+    for (const { path, html } of textFields(block)) {
       if (!toPlainText(html).trim() || wholeIn(html, lang)) continue;
       attrs = {
         ...(attrs || {}),
@@ -123,7 +156,8 @@ export const markAllLanguage = (blocks, lang) => {
 export const allMarkedAs = (blocks, lang) => {
   let any = false;
   for (const block of blocks) {
-    for (const { html } of getRichTextLocations(block)) {
+    if (syncedRefOf(block)) continue;
+    for (const { html } of textFields(block)) {
       if (!toPlainText(html).trim()) continue;
       any = true;
       if (!wholeIn(html, lang)) return false;

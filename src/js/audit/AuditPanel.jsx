@@ -8,16 +8,13 @@
 import { __, _n, sprintf } from "@wordpress/i18n";
 import { speak } from "@wordpress/a11y";
 import { Button, Dropdown, Spinner } from "@wordpress/components";
-import { useEffect, useMemo, useRef } from "@wordpress/element";
+import { useMemo } from "@wordpress/element";
 import { info } from "@wordpress/icons";
-import { useDispatch, useSelect } from "@wordpress/data";
-import { getFreshResult, STORE } from "./store";
-import { buildSnapshot, isChecked, saveSnapshot } from "./persist";
-import { IMAGE_BLOCKS } from "../core/registerExtensions";
-import { imageKey } from "../rules/image/imageContext";
-import { collectLanguageItems } from "./collectors";
-import { AUDITS, auditPayload } from "./audits";
-import { runAiTask, describeError } from "../ai/client";
+import { useSelect } from "@wordpress/data";
+import { STORE } from "./store";
+import { isChecked } from "./persist";
+import { AUDITS } from "./audits";
+import { collectAll, runAudits } from "./runner";
 import { aiIcon } from "../ai/AiButton";
 import SeverityIcon from "../SeverityIcon";
 import { settings } from "../core/settings";
@@ -73,17 +70,6 @@ export const AiCheckInfo = ({ notes = [] }) => (
   />
 );
 
-/** Items and content hashes of every audit for the current document. */
-const collectAll = (doc) =>
-  Object.fromEntries(
-    Object.keys(AUDITS).map((key) => [
-      key,
-      key === "language"
-        ? collectLanguageItems(doc, settings.ai.thoroughLanguage ? "deep" : "candidates")
-        : AUDITS[key].collect(doc),
-    ]),
-  );
-
 /** "Checked: today 13:58" / "Checked: 12 Dec 2026" in the admin language. */
 const checkedAt = (seconds) => {
   if (!seconds) return "";
@@ -112,98 +98,15 @@ const checkedAt = (seconds) => {
 };
 
 const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
-  const { setRun, setResults } = useDispatch(STORE);
   const auditState = useSelect((select) => select(STORE).getState(), []);
-  const entity = useSelect((select) => select("core/editor").getCurrentPostId?.(), []);
   const collected = useMemo(() => collectAll(doc), [doc]);
 
-  // force: "Check again" re-sends every item (e.g. after the admin language
-  // changed); otherwise only changed items are sent.
-  const runOne = async (key, force = false) => {
-    const audit = AUDITS[key];
-    const { items, hashes } = collectAll(doc)[key];
-
-    const prev = auditState.runs[key] || {};
-    const prevChecked = prev.checked || {};
-
-    // Incremental: skip items already checked with identical content – in this
-    // session or in the stored earlier check (matched by content hash).
-    const changed = force ? items : items.filter((it) => !isChecked(auditState, key, it.id, hashes[it.id]));
-    const keepResults = {};
-    for (const it of items) {
-      const entry = getFreshResult({ ...auditState, dismissed: {} }, key, it.id, hashes[it.id]);
-      if (entry) keepResults[it.id] = entry;
-    }
-
-    if (!changed.length) {
-      setRun(key, { status: "done", error: null, sent: 0, total: items.length, checked: hashes });
-      setResults(key, keepResults);
-      return;
-    }
-
-    setRun(key, { status: "running", error: null, retry: 0 });
-    try {
-      // One request, or one for every `batch` items where they carry files.
-      const size = audit.batch || changed.length;
-      const result = { items: {}, _ms: 0, _cached: true };
-      for (let i = 0; i < changed.length; i += size) {
-        const part = changed.slice(i, i + size);
-        // "Check again": a real new answer, not the remembered one.
-        const payload = force ? { ...auditPayload(doc, part), fresh: true } : auditPayload(doc, part);
-        const answer = await runAiTask(audit.task, payload, {
-          onRetry: (n) => setRun(key, { retry: n }),
-          force,
-        });
-        Object.assign(result.items, answer.items || {});
-        result._ms += answer._ms || 0;
-        result._cached = result._cached && !!answer._cached;
-      }
-      const fresh = Object.fromEntries(
-        Object.entries(result.items).map(([id, value]) => [
-          id,
-          Array.isArray(value) ? { spans: value, hash: hashes[id] } : { ...value, hash: hashes[id] },
-        ]),
-      );
-      setResults(key, { ...keepResults, ...fresh });
-      setRun(key, {
-        status: "done",
-        error: null,
-        sent: changed.length,
-        total: items.length,
-        ms: result._ms,
-        cached: !!result._cached,
-        checked: { ...prevChecked, ...Object.fromEntries(changed.map((it) => [it.id, hashes[it.id]])) },
-      });
-    } catch (error) {
-      setRun(key, { status: "error", error: describeError(error) });
-    }
-  };
-
-  // Announced once when the check ends (the panel is not a live region, so
-  // content edits do not make it speak).
-  const runAll = (force = false) =>
-    Promise.all(Object.keys(AUDITS).map((key) => runOne(key, force === true))).then(() =>
-      speak(__("The AI check has finished.", "bears-accessibility"), "polite"),
-    );
-
   // Started by the user: say so (the button keeps the focus while it runs).
+  // "Check again" re-sends every item; the check on save is in AuditKeeper.
   const startCheck = (force = false) => {
     speak(__("Checking content…", "bears-accessibility"), "polite");
-    runAll(force);
+    runAudits(doc, { force: force === true });
   };
-
-  // Optional (Settings → BEARS): run the meaning check whenever the post is saved.
-  const { isSaving, isAutosaving } = useSelect((select) => ({
-    isSaving: select("core/editor").isSavingPost(),
-    isAutosaving: select("core/editor").isAutosavingPost(),
-  }), []);
-  const wasSaving = useRef(false);
-  useEffect(() => {
-    if (settings.ai.autoCheckOnSave && isSaving && !isAutosaving && !wasSaving.current) {
-      runAll();
-    }
-    wasSaving.current = isSaving;
-  }, [isSaving, isAutosaving]);
 
   const runs = Object.keys(AUDITS).map((key) => auditState.runs[key]).filter(Boolean);
   const restoredAny = Object.values(auditState.restored || {}).some((r) => Object.keys(r.checked || {}).length);
@@ -215,26 +118,6 @@ const AuditPanel = ({ doc, aiCount = 0, langNote = null, promo = false }) => {
     0,
   );
 
-  // Keep the results for the next editor load (only once this session did something).
-  const initialDismissed = useRef(Object.keys(auditState.dismissed || {}).length);
-  useEffect(() => {
-    // Stored results still loading: the dismissals that arrive are not a change.
-    if (!auditState.ready || auditState.entity !== String(entity || "")) {
-      initialDismissed.current = null;
-      return;
-    }
-    if (initialDismissed.current === null) {
-      initialDismissed.current = Object.keys(auditState.dismissed || {}).length;
-    }
-    const touched =
-      runs.some((r) => r.status === "done") ||
-      Object.keys(auditState.results?.images || {}).length > 0 ||
-      Object.keys(auditState.dismissed || {}).length !== initialDismissed.current;
-    if (touched) {
-      const imageKeys = doc.allBlocks.filter((b) => IMAGE_BLOCKS.includes(b.name)).map((b) => imageKey(b, doc));
-      saveSnapshot(auditState.entity, buildSnapshot(auditState, collected, imageKeys));
-    }
-  }, [auditState, collected]);
   const busy = runs.some((r) => r.status === "running");
   const retrying = runs.some((r) => r.status === "running" && r.retry);
   const failed = runs.filter((r) => r.status === "error");

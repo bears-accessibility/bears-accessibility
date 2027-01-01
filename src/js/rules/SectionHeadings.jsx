@@ -35,12 +35,11 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
   const actions = useBlockActions();
   const ai = useAiTask("section-headings");
 
-  const insertHeading = (clientId, headingText) => {
+  const insertHeading = (clientId, headingText) =>
     actions.insertBefore(
       { clientId },
       createBlock("core/heading", { level, content: escapeHTML(headingText.trim()) }),
     );
-  };
 
   const suggest = async (force = false) => {
     const result = await ai.run(
@@ -91,8 +90,9 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
             hint={__("Choose at least one heading.", "bears-accessibility")}
             onClick={() => {
               // From the end, so earlier insertions do not shift later positions.
-              [...aiPicks].filter((p) => p.on).sort((a, b) => b.before - a.before)
-                .forEach((p) => insertHeading(stretch.blocks[p.before].clientId, p.text));
+              const added = [...aiPicks].filter((p) => p.on).sort((a, b) => b.before - a.before)
+                .map((p) => insertHeading(stretch.blocks[p.before].clientId, p.text));
+              if (!added.some(Boolean)) return false;
               // Used up: a card that stays must not add the same headings again.
               setAiPicks([]);
               HighlightBlock(block, iframeBody, false);
@@ -125,7 +125,7 @@ const FixComponent = ({ block, iframeBody, stretch, ctx }) => {
             disabled={!text.trim() || !target}
             hint={__("Write the heading first.", "bears-accessibility")}
             onClick={() => {
-              insertHeading(target, text);
+              if (!insertHeading(target, text)) return false;
               setText("");
               HighlightBlock(block, iframeBody, false);
             }}

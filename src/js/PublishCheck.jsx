@@ -97,7 +97,14 @@ const PrePublishContent = ({ iframeBody }) => {
   );
 };
 
-const PublishCheck = ({ iframeBody }) => {
+/** The code editor has no rendered page to check: say so, not nothing. */
+const CodeEditorNote = () => (
+  <PluginPrePublishPanel title={__("Accessibility (BEARS)", "bears-accessibility")} icon="universal-access-alt" initialOpen>
+    <p>{__("BEARS checks the content in the visual editor. Switch back to the visual editor to see the issues.", "bears-accessibility")}</p>
+  </PluginPrePublishPanel>
+);
+
+const PublishCheck = ({ iframeBody, codeEditor }) => {
   const { isPublishPanel, isSaving, isAutosaving, status } = useSelect((s) => ({
     isPublishPanel: s("core/editor").isPublishSidebarOpened?.(),
     isSaving: s("core/editor").isSavingPost(),
@@ -122,7 +129,8 @@ const PublishCheck = ({ iframeBody }) => {
     wasSaving.current = isSaving && !isAutosaving;
   }, [isSaving, isAutosaving]);
 
-  return isPublishPanel ? <PrePublishContent iframeBody={iframeBody} /> : null;
+  if (!isPublishPanel) return null;
+  return codeEditor ? <CodeEditorNote /> : <PrePublishContent iframeBody={iframeBody} />;
 };
 
 export default PublishCheck;

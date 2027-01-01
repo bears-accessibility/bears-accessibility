@@ -10,6 +10,7 @@ import { chevronLeft, chevronRight } from "@wordpress/icons";
 import { __, sprintf } from "@wordpress/i18n";
 import { Button, Notice } from "@wordpress/components";
 import { select } from "@wordpress/data";
+import { cloneBlock, createBlock } from "@wordpress/blocks";
 import { MediaUpload, MediaUploadCheck } from "@wordpress/block-editor";
 import HighlightBlock from "../HighlightBlock";
 import ApplyButton from "../ApplyButton";
@@ -374,7 +375,51 @@ const CaptionsFix = ({ block, iframeBody, ctx }) => {
   );
 };
 
+/** A Video block next to the Media & Text's text, on the same side. */
+const asColumns = (block) => {
+  const a = block.attributes;
+  const video = createBlock("core/column", {}, [createBlock("core/video", { src: a.mediaUrl, id: a.mediaId })]);
+  const text = createBlock("core/column", {}, block.innerBlocks.map((b) => cloneBlock(b)));
+  const columns = a.mediaPosition === "right" ? [text, video] : [video, text];
+  return createBlock("core/columns", a.anchor ? { anchor: a.anchor } : {}, columns);
+};
+
+const MediaTextVideoFix = ({ block, iframeBody }) => {
+  const { replaceBlock } = useBlockActions();
+  return (
+    <div>
+      <p>
+        {__(
+          "A Media & Text block cannot hold captions. Move the video into a Video block next to the same text, then add captions to it.",
+          "bears-accessibility",
+        )}
+      </p>
+      <ApplyButton
+        label={__("Move it into a Video block", "bears-accessibility")}
+        onClick={() => {
+          HighlightBlock(block, iframeBody, false);
+          return replaceBlock(block.clientId, asColumns(block));
+        }}
+      />
+      <ReviewedButton block={block} iframeBody={iframeBody} ruleId="VideoCaptions" />
+    </div>
+  );
+};
+
 export const VideoCaptions = (block, iframeBody, ctx) => {
+  if (block.name === "core/media-text") {
+    if (block.attributes?.mediaType !== "video" || !block.attributes?.mediaUrl || isReviewed(block, "VideoCaptions")) return null;
+    return {
+      severity: SEVERITY.WARNING,
+      what: __("This video has no captions.", "bears-accessibility"),
+      why: __(
+        "Deaf and hard of hearing visitors need captions to follow what is said, and many people watch videos with the sound off.",
+        "bears-accessibility",
+      ),
+      fixComponent: <MediaTextVideoFix block={block} iframeBody={iframeBody} />,
+      block,
+    };
+  }
   if (block.name !== "core/video" || !block.attributes?.src) return null;
   if (isReviewed(block, "VideoCaptions")) return null;
   if (hasCaptionTrack(block.attributes.tracks)) return null;
